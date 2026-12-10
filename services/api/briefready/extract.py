@@ -156,6 +156,9 @@ _LANDING = re.compile(r"\b(?:single\s+)?landing\s+page\b", I)
 _PAGE_NAMES = re.compile(
     r"\b(home|about(?:\s+us)?|menu|contact(?:\s+us)?|services|gallery|blog|pricing|faqs?|portfolio|team|testimonials|"
     r"careers|shop|products|reviews|events|booking|locations?)\b", I)
+_PAGE_SEP = r"(?:\s*(?:,|/|&|\+)\s*(?:and\s+)?|\s+and\s+)"
+_NOT_A_PAGE = re.compile(r"\s*(?:form|details|info|number|button|widget)\b", I)
+_PAGE_LIST = re.compile(rf"{_PAGE_NAMES.pattern}(?:{_PAGE_SEP}{_PAGE_NAMES.pattern}){{2,}}(?!\s*(?:form|details|info|number|button|widget|section))", I)
 
 
 def find_pages(text: str) -> list[Finding]:
@@ -167,18 +170,27 @@ def find_pages(text: str) -> list[Finding]:
     if not out:
         for m in _LANDING.finditer(text):
             out.append(Finding("pages", "Single landing page", m.start(), m.end()))
+    def labels(names: list[re.Match[str]]) -> str:
+        out_labels: list[str] = []
+        for n in names:
+            lab = _cap(n.group(1).casefold().replace("faqs", "faq").replace("faq", "FAQ"))
+            if lab not in out_labels:
+                out_labels.append(lab)
+        return "Pages: " + ", ".join(out_labels)
+
     for s, e in _sentence_spans(text):
         sent = text[s:e]
         if not re.search(r"\bpages?\b|\bsections?\b|\btabs?\b", sent, I):
             continue
-        names = list(_PAGE_NAMES.finditer(sent))
+        # "contact form", "contact details" are features, not pages
+        names = [n for n in _PAGE_NAMES.finditer(sent) if not _NOT_A_PAGE.match(sent, n.end())]
         if len(names) >= 2 or (names and re.search(r"\bpages?\b", sent, I)):
-            labels = []
-            for n in names:
-                lab = _cap(n.group(1).casefold().replace("faqs", "faq").replace("faq", "FAQ"))
-                if lab not in labels:
-                    labels.append(lab)
-            out.append(Finding("pages", "Pages: " + ", ".join(labels), s + names[0].start(), s + names[-1].end()))
+            out.append(Finding("pages", labels(names), s + names[0].start(), s + names[-1].end()))
+    # a bare sitemap: three or more page names joined only by commas, "and", "&" or "/"
+    for m in _PAGE_LIST.finditer(text):
+        if any(f.start <= m.start() < f.end for f in out):
+            continue
+        out.append(Finding("pages", labels(list(_PAGE_NAMES.finditer(m.group(0)))), m.start(), m.end()))
     return out
 
 

@@ -30,7 +30,7 @@ def test_numbered_answers_fill_the_brief_and_quote_the_reply(graph):
     lines = brief_lines(r2)
     assert "Around 40k" in lines["Budget range"]
     assert "Within 1 month" in lines["Launch date"]
-    assert "Home, Menu, Gallery and Contact" in lines["Pages / sitemap"]
+    assert all(p in lines["Pages / sitemap"] for p in ("Home", "Menu", "Gallery", "Contact"))
     assert r2.replies == [reply]
     assert "## Client reply 1" in r2.brief.markdown
     assert r2.counts.readiness > r.counts.readiness
@@ -82,6 +82,26 @@ def test_answers_that_belong_elsewhere_are_not_forced_onto_the_question(graph):
     r2 = apply_reply(REQ, r.meta.project_type, r.items, [], f"{n}. Around 40k", refs(r), graph=graph)
     assert "Around 40k" in brief_lines(r2)["Budget range"]
     assert not any(i.field == "features" and i.value == "Around 40k" for i in r2.items)
+
+
+def test_misordered_list_answers_go_to_the_field_they_describe(graph):
+    r = analyze(REQ, graph=graph)
+    # answers typed for a different question order: features under the pages number, pages under the content number
+    order = {q.field: n for n, q in enumerate(r.questions, 1)}
+    reply = f"{order['pages']}. Online ordering and a contact form\n{order['content']}. Home, Menu, About and Contact"
+    r2 = apply_reply(REQ, r.meta.project_type, r.items, [], reply, refs(r), graph=graph)
+    lines = brief_lines(r2)
+    assert "Online ordering" not in lines["Pages / sitemap"]
+    assert "Home, Menu, About" not in lines["Content & photos"]
+    assert all(p in lines["Pages / sitemap"] for p in ("Home", "Menu", "About", "Contact"))
+    feats = {i.value for i in r2.items if i.field == "features" and i.label is Label.CONFIRMED}
+    assert any("contact" in v.casefold() for v in feats)
+
+
+def test_a_bare_list_of_page_names_is_a_sitemap():
+    pages = [i for i in extract_rules("Home, Menu, About and Contact") if i.field == "pages"]
+    assert pages and pages[0].label is Label.CONFIRMED and pages[0].value == "Pages: Home, Menu, About, Contact"
+    assert not [i for i in extract_rules("We need a contact form and an about section maybe") if i.field == "pages" and i.label is Label.CONFIRMED]
 
 
 def test_second_reply_and_tampered_reply_quotes(graph):

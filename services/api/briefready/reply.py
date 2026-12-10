@@ -67,6 +67,20 @@ def _match_option(answer: str, options: list[str]) -> str | None:
     return best if score >= 85 else None
 
 
+def _covered(hits: list[Item], field: str, s: int, e: int) -> float:
+    """Share of the answer span that confirmed findings about *other* fields explain.
+
+    "Online ordering and a contact form" is two feature hits; together they cover most
+    of the answer even though neither does alone.
+    """
+    chars: set[int] = set()
+    for h in hits:
+        if h.label is Label.CONFIRMED and h.field != field and h.quote:
+            chars.update(range(max(s, h.quote.start), min(e, h.quote.end)))
+    letters = sum(1 for k in range(s, e) if k in chars)
+    return letters / max(1, e - s)
+
+
 def _answer(reply: str, s: int, e: int, n: int, q: QuestionRef, items: list[Item], doc: int) -> _Found | None:
     """Turn the answer to question ``n`` into one finding about ``q.field``."""
     s, e = _span_strip(reply, s, e)
@@ -140,7 +154,7 @@ def _reply_findings(reply: str, doc: int, items: list[Item], questions: list[Que
             continue
         # 3. the answer is clearly about something else ("Around 40k" under the features question):
         #    the numbering is off, so trust what the words say and let the extractors handle it
-        if any(i.label is Label.CONFIRMED and len(i.quote.text) >= 0.5 * len(answer) for i in in_span) or (same and not target):
+        if _covered(in_span, q.field, s, e) >= 0.5 or (same and not target):
             continue
         # 4. read it as the answer to the question that was asked
         f = _answer(reply, s, e, n, q, items, doc)
