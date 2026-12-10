@@ -1,0 +1,213 @@
+"use client";
+
+import { ChevronDown, Gauge, Loader2 } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { Readiness } from "@/components/readiness";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { recompose } from "@/lib/api";
+import { briefToHtml } from "@/lib/format";
+import { STAGES } from "@/lib/labels";
+import { type Draft, useStore } from "@/lib/store";
+import type { Item } from "@/lib/types";
+import { BriefEditor } from "./brief-editor";
+import { ChecklistPanel } from "./checklist-panel";
+import { ExportMenu } from "./export-menu";
+import { FindingsPane } from "./findings-pane";
+import { QuestionsPanel } from "./questions-panel";
+import { RequestPane } from "./request-pane";
+
+const TYPES: { key: string; label: string }[] = [
+  { key: "website", label: "Website" },
+  { key: "mobile_app", label: "Mobile app" },
+  { key: "branding", label: "Branding & logo" },
+  { key: "content", label: "Content & social media" },
+  { key: "dashboard", label: "Dashboard & reports" },
+  { key: "general", label: "General project" },
+];
+
+type Pane = "message" | "findings" | "brief";
+
+export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (text: string, type: string) => void }) {
+  const { result, questions, checklist } = draft;
+  const tone = useStore((s) => s.tone);
+  const setTone = useStore((s) => s.setTone);
+  const applyRecompose = useStore((s) => s.applyRecompose);
+  const setQuestions = useStore((s) => s.setQuestions);
+  const setChecklist = useStore((s) => s.setChecklist);
+  const setBriefHtml = useStore((s) => s.setBriefHtml);
+
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const [pane, setPane] = useState<Pane>("findings");
+  const [tab, setTab] = useState<string>("brief");
+  const [details, setDetails] = useState(false);
+
+  const generatedHtml = useMemo(() => briefToHtml(result, questions, tone), [result, questions, tone]);
+  const html = draft.briefHtml ?? generatedHtml;
+
+  const pushItems = useCallback(
+    async (items: Item[]) => {
+      setUpdating(true);
+      try {
+        applyRecompose(await recompose(result.request, result.meta.project_type, items));
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Couldn't update the brief.");
+      } finally {
+        setUpdating(false);
+      }
+    },
+    [applyRecompose, result],
+  );
+
+  const actions = useMemo(
+    () => ({
+      onHover: setActiveId,
+      update: (id: string, patch: Partial<Item>) => pushItems(result.items.map((i) => (i.id === id ? { ...i, ...patch } : i))),
+      remove: (id: string) => pushItems(result.items.filter((i) => i.id !== id)),
+    }),
+    [pushItems, result.items],
+  );
+
+  const select = (id: string) => {
+    setActiveId(id);
+    setPane("findings");
+    requestAnimationFrame(() => document.getElementById(`finding-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
+
+  const totalMs = result.meta.stages.reduce((a, s) => a + s.ms, 0);
+  const c = result.counts;
+
+  return (
+    <div className="mx-auto w-full max-w-[1500px] px-4 pb-16 sm:px-6">
+      {/* summary header */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-border py-5">
+        <div className="min-w-0">
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<button className="mb-1 inline-flex items-center gap-1 rounded text-sm text-muted-foreground hover:text-foreground" />}>
+              Detected: <span className="font-semibold text-foreground">{result.meta.project_type_label}</span>
+              <ChevronDown className="size-3.5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              {TYPES.map((t) => (
+                <DropdownMenuItem key={t.key} disabled={t.key === result.meta.project_type} onClick={() => onReanalyze(result.request, t.key)}>
+                  Review as {t.label.toLowerCase()}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <h1 className="truncate text-2xl font-bold tracking-tight sm:text-[1.75rem]">{result.brief.title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+            <span className="font-semibold text-ok-ink">{c.confirmed} confirmed</span>,{" "}
+            <span className="font-semibold text-vague-ink">{c.unclear} unclear</span>,{" "}
+            <span className="font-semibold text-gap-ink">{c.missing} missing</span>
+            {updating ? (
+              <span className="ml-2 inline-flex items-center gap-1"><Loader2 className="size-3.5 animate-spin" /> Updating</span>
+            ) : null}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Readiness value={c.readiness} />
+          <Button variant="ghost" size="sm" onClick={() => setDetails(true)}>
+            <Gauge /> How this was made
+          </Button>
+          <ExportMenu html={html} title={result.brief.title} questions={questions} checklist={checklist} tone={tone} />
+        </div>
+      </div>
+
+      {result.meta.warnings.filter((w) => !w.startsWith("The request contains")).map((w) => (
+        <p key={w} className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">{w}</p>
+      ))}
+
+      {/* mobile pane switcher */}
+      <div role="tablist" aria-label="Sections" className="sticky top-14 z-20 -mx-4 mt-3 flex gap-1 border-b border-border bg-background/95 px-4 py-2 backdrop-blur lg:hidden">
+        {([
+          ["message", "Message"],
+          ["findings", `Findings`],
+          ["brief", "Brief & questions"],
+        ] as [Pane, string][]).map(([k, label]) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={pane === k}
+            onClick={() => setPane(k)}
+            className={`flex-1 rounded-md px-2 py-1.5 text-sm font-medium ${pane === k ? "bg-foreground text-background" : "text-muted-foreground"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)_minmax(0,1.25fr)] lg:gap-7">
+        <div className={`${pane === "message" ? "block" : "hidden"} lg:block`}>
+          <div className="lg:sticky lg:top-20">
+            <RequestPane request={result.request} items={result.items} meta={result.meta} activeId={activeId} onHover={setActiveId} onSelect={select} />
+          </div>
+        </div>
+        <div className={`${pane === "findings" ? "block" : "hidden"} lg:block`}>
+          <FindingsPane items={result.items} activeId={activeId} actions={actions} />
+        </div>
+        <div className={`${pane === "brief" ? "block" : "hidden"} lg:block`}>
+          <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
+            <TabsList className="w-full">
+              <TabsTrigger value="brief">Brief</TabsTrigger>
+              <TabsTrigger value="checklist">Checklist <span className="ml-1 text-muted-foreground tabular-nums">{checklist.length}</span></TabsTrigger>
+              <TabsTrigger value="questions">Questions <span className="ml-1 text-muted-foreground tabular-nums">{questions.length}</span></TabsTrigger>
+            </TabsList>
+            <TabsContent value="brief" keepMounted className="mt-3">
+              <BriefEditor
+                html={html}
+                edited={draft.briefHtml !== null}
+                stale={draft.briefStale}
+                onChange={(h) => setBriefHtml(h)}
+                onReset={() => setBriefHtml(null)}
+              />
+            </TabsContent>
+            <TabsContent value="checklist" className="mt-3">
+              <ChecklistPanel items={checklist} onChange={setChecklist} />
+            </TabsContent>
+            <TabsContent value="questions" className="mt-3">
+              <QuestionsPanel questions={questions} tone={tone} onTone={setTone} onChange={setQuestions} />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+
+      {/* print-only copy of the brief */}
+      <div className="print-area hidden" dangerouslySetInnerHTML={{ __html: `<div class="brief-doc">${html}</div>` }} />
+
+      <Dialog open={details} onOpenChange={setDetails}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>How this brief was made</DialogTitle>
+            <DialogDescription>Every step ran on the server in {Math.round(totalMs)} ms.</DialogDescription>
+          </DialogHeader>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt className="text-muted-foreground">Extraction</dt>
+            <dd>{result.meta.mode === "ai" ? `Rules + AI (${result.meta.ai_provider})` : "Rules only (no AI key configured)"}</dd>
+            <dt className="text-muted-foreground">Decision graph</dt>
+            <dd>{result.meta.graph_source === "neo4j" ? "Neo4j (live)" : "Bundled copy"}</dd>
+            <dt className="text-muted-foreground">Quotes rejected</dt>
+            <dd>{result.meta.rejected_quotes} (any AI quote not found in the message is dropped)</dd>
+            <dt className="text-muted-foreground">Personal details masked</dt>
+            <dd>{result.meta.pii_masked}</dd>
+          </dl>
+          <ol className="mt-2 space-y-1 text-sm">
+            {STAGES.map((s, i) => {
+              const ms = result.meta.stages.filter((x) => s.server.includes(x.stage)).reduce((a, x) => a + x.ms, 0);
+              return (
+                <li key={s.key} className="flex justify-between gap-3 border-b border-border/60 py-1">
+                  <span>{i + 1}. {s.label}</span>
+                  <span className="tabular-nums text-muted-foreground">{ms.toFixed(1)} ms</span>
+                </li>
+              );
+            })}
+          </ol>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
