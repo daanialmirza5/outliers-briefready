@@ -16,7 +16,7 @@ project_types:
   mobile_app:
     label: Mobile app
     keywords: [app, mobile app, android, ios, iphone, play store, app store, application]
-    pack: general
+    pack: software
   branding:
     label: Branding & logo
     keywords: [logo, branding, brand identity, visiting card, business card, letterhead, brand kit]
@@ -28,7 +28,7 @@ project_types:
   dashboard:
     label: Dashboard & reports
     keywords: [dashboard, analytics, reports, report, power bi, excel, google sheets, kpi, admin dashboard]
-    pack: general
+    pack: software
   general:
     label: General project
     keywords: []
@@ -256,6 +256,8 @@ decisions:
 packs:
   website: [goal, audience, pages, features, cms, content, design_style, references, platform, domain_hosting,
             budget, deadline, revisions, approver, seo, maintenance]
-  general: [goal, audience, scope, features, content, design_style, references, platform, deliverables_format,
-            budget, deadline, revisions, approver]
+  software: [goal, audience, scope, features, content, design_style, references, platform, deliverables_format,
+             budget, deadline, revisions, approver]
+  general: [goal, audience, scope, content, design_style, references, deliverables_format, budget, deadline,
+            revisions, approver]
 

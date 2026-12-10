@@ -47,6 +47,26 @@ def _num(word: str) -> int | None:
     return NUMWORDS.get(w)
 
 
+HEDGE = re.compile(
+    r"\b(?:maybe|may\s+be|might|possibly|perhaps|probably|if\s+possible|optional(?:ly)?|thinking\s+of|planning\s+to|"
+    r"not\s+sure|later\s+on|in\s+future|shayad|ho\s+sake\s+to)\b", I)
+HEDGE_AFTER = re.compile(r"^\W{0,3}(?:maybe|if\s+possible|later|optional|in\s+(?:the\s+)?future)\b", I)
+
+
+def _hedged(text: str, start: int, end: int) -> tuple[int, int] | None:
+    """If the finding is hedged ("maybe ...", "... if possible"), return the widened span that includes the hedge."""
+    lo = max(0, start - 30)
+    parts = re.split(r"[.!?;\n]|,\s|\bbut\b|\band\b", text[lo:start])
+    window_start = start - len(parts[-1])
+    m = HEDGE.search(text, window_start, start)
+    if m:
+        return m.start(), end
+    after = HEDGE_AFTER.search(text[end : end + 20])
+    if after:
+        return start, end + after.end()
+    return None
+
+
 def _negated(text: str, start: int) -> bool:
     window = text[max(0, start - 28) : start]
     window = re.split(r"[.!?;\n]|,\s|\bbut\b", window)[-1]
@@ -112,7 +132,8 @@ def _date_hint(phrase: str) -> str:
 def find_deadline(text: str) -> list[Finding]:
     out = []
     for m in _DEADLINE_ABS.finditer(text):
-        out.append(Finding("deadline", _cap(m.group(0)), m.start(), m.end(), reason=_date_hint(m.group(0))))
+        value = re.sub(r"^(?:need(?:ed)?\s+it\s+|launch(?:ing)?\s+|ready\s+|live\s+)", "", m.group(0), flags=I)
+        out.append(Finding("deadline", _cap(value), m.start(), m.end(), reason=_date_hint(m.group(0))))
     for m in _DEADLINE_REL.finditer(text):
         n = m.group(1).casefold()
         if "few" in n:
@@ -177,7 +198,7 @@ FEATURES: list[tuple[str, str]] = [
     ("Live chat / chatbot", r"live\s+chat|chat\s?bot|chat\s+support"),
     ("Search", r"search\s+(?:bar|function|feature|option|box)"),
     ("Multiple languages", r"(?:hindi|english|marathi|tamil|telugu|bengali|bangla|gujarati|kannada|malayalam|punjabi|urdu)\s+(?:and|&|,|\+)\s+(?:hindi|english|marathi|tamil|telugu|bengali|bangla|gujarati|kannada|malayalam|punjabi|urdu)|multi-?lingual|bilingual|multiple\s+languages"),
-    ("Digital menu", r"(?:digital|online)\s+menu|menu\s+(?:page|card|display)|show\s+(?:our|the|my)\s+menu|display\s+(?:our|the|my)\s+menu"),
+    ("Digital menu", r"(?:digital|online)\s+menu|menu\s+(?:page|card|display)|(?:show|see|view|check)\s+(?:our|the|my)\s+menu|display\s+(?:our|the|my)\s+menu"),
     ("Push notifications", r"push\s+notifications?|notifications?"),
     ("Delivery tracking", r"(?:order|delivery)\s+tracking|track\s+(?:orders?|deliver(?:y|ies))"),
     ("Social media links", r"instagram\s+(?:feed|link|integration)|social\s+(?:media\s+)?(?:links|icons|integration)"),
@@ -207,12 +228,14 @@ BUSINESS = (r"cafe|café|restaurant|bakery|clinic|hospital|dental\s+clinic|salon
 _BIZ_ADJ = r"(?:small\s+|new\s+|local\s+|family\s+|own\s+|upcoming\s+|little\s+|home\s+)?"
 
 PATTERNS: list[tuple[str, str, str]] = [
+    ("audience", rf"\b(?:mere|meri|mera|hamare|hamara|humare|apne|apni)\s+{_BIZ_ADJ}({BUSINESS})\s+(?:ke\s+liye|ka|ki|ke|wale)\b", "{1}"),
     ("audience", rf"\b(?:i|we)\s+(?:run|own|have|manage|started|opened|am\s+opening|are\s+opening|'m\s+opening|'re\s+opening)\s+(?:a|an|my|our)\s+{_BIZ_ADJ}({BUSINESS})\b", "{1}"),
     # field, regex, value ("{0}" = whole match, "{1}" = group 1, plain text = fixed)
     ("cms", r"(?:update|change|edit|add|manage)\s+(?:the\s+|our\s+|my\s+)?(?:menu|content|prices?|photos|products|items|offers|blog\s+posts?|text)\s+(?:myself|ourselves|on\s+my\s+own|on\s+our\s+own|by\s+myself|easily|khud)", "Client edits content themselves"),
     ("cms", r"(?:menu|prices?|offers?|content|products)\s+(?:changes?|is\s+updated|are\s+updated|gets?\s+updated)\s+(?:every|each|daily|weekly|monthly|often|frequently|regularly)(?:\s+(?:day|week|month))?", "{0} (needs easy editing)"),
     ("cms", r"\bcms\b|content\s+management", "CMS required"),
     ("content", r"\b(?:i|we)(?:'ll|\s+will|\s+can|\s+shall)?\s+(?:provide|give|send|share|supply)\s+(?:you\s+)?((?:all\s+)?(?:the\s+)?(?:content|photos|images|pictures|text|logo|menu|details)(?:\s*(?:,|and|&)\s*(?:the\s+)?(?:content|photos|images|pictures|text|logo|menu))*)", "Client provides {1}"),
+    ("content", r"\b(photos|pics|content|logo|text|images)\s+(?:(?:main|mai|hum|ham|me)\s+)?(?:de\s+dunga|de\s+denge|de\s+dungi|dunga|denge|bhej\s+dunga|bhej\s+denge|provide\s+kar\s+dunga)", "Client provides {1}"),
     ("content", r"content\s+writing|copywriting|(?:you|u)\s+(?:write|create)\s+(?:the\s+)?(?:content|text|copy)|need\s+(?:the\s+)?(?:content|text)\s+(?:written|writing)", "Content writing needed"),
     ("content", r"\b(?:already\s+)?(?:have|got)\s+(?:a\s+|our\s+|my\s+)?logo", "Client has a logo"),
     ("content", r"\b(?:don'?t|do\s+not)\s+have\s+(?:a\s+)?logo|no\s+logo", "No logo yet"),
@@ -222,7 +245,7 @@ PATTERNS: list[tuple[str, str, str]] = [
     ("domain_hosting", r"\b(?:need|want|buy|book|register|get)\s+((?:a\s+|the\s+)?(?:new\s+)?(?:domain|hosting)(?:\s+(?:name|and\s+hosting|&\s+hosting|and\s+domain))?)", "Needs {1} set up"),
     ("domain_hosting", r"(?<![@\w.])(?:www\.)?[a-z0-9-]{2,}\.(?:com|in|co\.in|org|net|io|shop|store|cafe)\b(?![@\w])", "Domain: {0}"),
     ("revisions", r"\b(\d+|one|two|three|four|five|unlimited)\s+(?:rounds?\s+of\s+)?(?:revisions?|changes|iterations|corrections)\b", "{0}"),
-    ("approver", r"\b(?:my|our)\s+(partner|boss|manager|wife|husband|father|dad|mother|mom|brother|sister|team|owner|director|founder|co-?founder|principal)\s+(?:will|would|has\s+to|needs\s+to|should)\s+(?:approve|decide|check|review|sign\s+off|finali[sz]e|see\s+it)", "Approved by: {1}"),
+    ("approver", r"\b(?:my|our)\s+(partner|boss|manager|wife|husband|father|dad|mother|mom|brother|sister|team|owner|director|founder|co-?founder|principal)\s+(?:will|would|has\s+to|needs\s+to|should)\s+(?:approve|decide|check|review|sign\s+off|finali[sz]e|see\s+it)", "{1} approves"),
     ("approver", r"\bi(?:'ll|\s+will)\s+(?:approve|decide|take\s+the\s+final\s+call)|final\s+(?:approval|decision|say)\s+(?:is\s+|will\s+be\s+)?(?:mine|with\s+me|by\s+me)", "Client approves personally"),
     ("seo", r"\bseo\b", "SEO required"),
     ("seo", r"google\s+(?:business|my\s+business|maps?\s+listing|listing)", "Google Business Profile"),
@@ -244,6 +267,8 @@ def find_patterns(text: str) -> list[Finding]:
             if fld == "domain_hosting" and tmpl.startswith("Domain:") and "@" in text[max(0, m.start() - 1) : m.start()]:
                 continue
             groups = [m.group(0)] + [g or "" for g in m.groups()]
+            if fld == "content":
+                groups = [g.lower() for g in groups]
             value = tmpl.format(*groups) if "{" in tmpl else tmpl
             out.append(Finding(fld, _cap(value), m.start(), m.end()))
     return out
@@ -306,6 +331,13 @@ def extract_rules(text: str) -> list[Item]:
     findings = (
         find_budget(text) + find_deadline(text) + find_pages(text) + find_features(text) + find_patterns(text) + find_vague(text)
     )
+    for f in findings:  # "maybe order online" is a wish, not a confirmed requirement
+        span = _hedged(text, f.start, f.end) if f.label is Label.CONFIRMED and f.field != "audience" and not f.value.startswith("Not needed") else None
+        if span:
+            f.start, f.end = span
+            f.label = Label.UNCLEAR
+            f.reason = "The client sounds unsure about this, so it needs a yes or no."
+            f.could_mean = ["Must-have at launch", "Nice to have later", "Not needed"]
     items: list[Item] = []
     counters: dict[str, int] = {}
     for f in _dedupe(findings):

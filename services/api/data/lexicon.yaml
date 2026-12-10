@@ -23,7 +23,7 @@ groups:
     reason: There is no number, so the scope can't be sized against it.
     could_mean: ["Under ₹15k", "₹15k–₹40k", "Above ₹40k"]
     terms: [flexible, budget is flexible, reasonable, affordable, cheap, low budget, low cost, not too expensive,
-            budget friendly, budget-friendly, within budget, best price, kam budget, sasta, kam paise]
+            budget friendly, budget-friendly, within budget, best price, kam budget, budget kam hai, budget kam, sasta, kam paise, zyada budget nahi]
 
   scope:
     field: features
