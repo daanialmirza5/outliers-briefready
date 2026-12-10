@@ -1,0 +1,41 @@
+# Run BriefReady locally:  docker compose up --build   ->  http://localhost:3000
+# Ports taken? API_PORT=8010 WEB_PORT=3010 docker compose up --build
+#
+# Rules-only by default (no keys needed). To turn on AI extraction or the Neo4j
+# decision graph, copy services/api/.env.example to services/api/.env and fill it in.
+# Local Neo4j:  docker compose --profile graph up --build
+#   then set NEO4J_URI=bolt://neo4j:7687 and NEO4J_PASSWORD in services/api/.env
+
+services:
+  api:
+    build: ./services/api
+    ports: ["${API_PORT:-8000}:8000"]
+    env_file:
+      - path: ./services/api/.env
+        required: false
+    environment:
+      ALLOWED_ORIGINS: http://localhost:3000
+    restart: unless-stopped
+
+  web:
+    build: ./apps/web
+    ports: ["${WEB_PORT:-3000}:3000"]
+    environment:
+      API_URL: http://api:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:5-community
+    profiles: [graph]
+    ports: ["7474:7474", "7687:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-briefready-local}
+    volumes:
+      - neo4j-data:/data
+
+volumes:
+  neo4j-data:

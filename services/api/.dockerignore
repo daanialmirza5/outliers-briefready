@@ -1,0 +1,14 @@
+.venv
+.vercel
+.env*
+!.env.example
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.hypothesis
+tests
+evals
+api
+Dockerfile
+.dockerignore
