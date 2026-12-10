@@ -34,6 +34,17 @@ export function analyze(text: string, projectType?: string) {
   return post<AnalyzeResponse>("/api/analyze", { text, project_type: projectType ?? null });
 }
 
-export function recompose(request: string, projectType: string, items: Item[]) {
-  return post<AnalyzeResponse>("/api/recompose", { request, project_type: projectType, items });
+export function recompose(request: string, projectType: string, items: Item[], replies: string[] = []) {
+  return post<AnalyzeResponse>("/api/recompose", { request, project_type: projectType, items, replies });
+}
+
+export interface QuestionRef {
+  field: string | null;
+  quote: string | null;
+  text: string;
+}
+
+/** Fold the client's latest reply into the findings. `questions` are in the order they were sent. */
+export function reply(request: string, projectType: string, items: Item[], replies: string[], text: string, questions: QuestionRef[]) {
+  return post<AnalyzeResponse>("/api/reply", { request, project_type: projectType, items, replies, reply: text, questions });
 }

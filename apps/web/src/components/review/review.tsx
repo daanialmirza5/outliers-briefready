@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Gauge, Loader2 } from "lucide-react";
+import { ChevronDown, Gauge, Loader2, MessageSquareReply } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Readiness } from "@/components/readiness";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { recompose } from "@/lib/api";
+import { recompose, reply } from "@/lib/api";
 import { briefToHtml } from "@/lib/format";
 import { STAGES } from "@/lib/labels";
 import { type Draft, useStore } from "@/lib/store";
@@ -18,7 +18,9 @@ import { ChecklistPanel } from "./checklist-panel";
 import { ExportMenu } from "./export-menu";
 import { FindingsPane } from "./findings-pane";
 import { QuestionsPanel } from "./questions-panel";
+import { ReplyDialog } from "./reply-dialog";
 import { RequestPane } from "./request-pane";
+import { WhatChanged } from "./what-changed";
 
 const TYPES: { key: string; label: string }[] = [
   { key: "website", label: "Website" },
@@ -36,6 +38,9 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
   const tone = useStore((s) => s.tone);
   const setTone = useStore((s) => s.setTone);
   const applyRecompose = useStore((s) => s.applyRecompose);
+  const applyReply = useStore((s) => s.applyReply);
+  const dismissChanges = useStore((s) => s.dismissChanges);
+  const [replyOpen, setReplyOpen] = useState(false);
   const setQuestions = useStore((s) => s.setQuestions);
   const setChecklist = useStore((s) => s.setChecklist);
   const setBriefHtml = useStore((s) => s.setBriefHtml);
@@ -49,18 +54,43 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
   const generatedHtml = useMemo(() => briefToHtml(result, questions, tone), [result, questions, tone]);
   const html = draft.briefHtml ?? generatedHtml;
 
+  const replies = useMemo(() => result.replies ?? [], [result.replies]);
+
   const pushItems = useCallback(
     async (items: Item[]) => {
       setUpdating(true);
       try {
-        applyRecompose(await recompose(result.request, result.meta.project_type, items));
+        applyRecompose(await recompose(result.request, result.meta.project_type, items, replies));
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Couldn't update the brief.");
       } finally {
         setUpdating(false);
       }
     },
-    [applyRecompose, result],
+    [applyRecompose, result, replies],
+  );
+
+  const sendReply = useCallback(
+    async (text: string) => {
+      setUpdating(true);
+      try {
+        const refs = questions.map((q) => ({ field: q.field, quote: q.quote ?? null, text: q.text.friendly }));
+        const r = await reply(result.request, result.meta.project_type, result.items, replies, text, refs);
+        applyReply(r);
+        const ch = r.changes ?? [];
+        const settled = ch.filter((c) => c.kind !== "still_open").length;
+        if (settled) toast.success(`Brief updated: ${settled} point${settled === 1 ? "" : "s"} settled from the reply.`);
+        else toast.message("Reply added, but it didn't settle any open point.");
+        setPane("message");
+        return true;
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Couldn't read the reply.");
+        return false;
+      } finally {
+        setUpdating(false);
+      }
+    },
+    [applyReply, questions, replies, result],
   );
 
   const actions = useMemo(
@@ -111,6 +141,9 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Readiness value={c.readiness} />
+          <Button variant="outline" size="sm" onClick={() => setReplyOpen(true)}>
+            <MessageSquareReply /> Client replied
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => setDetails(true)}>
             <Gauge /> How this was made
           </Button>
@@ -121,6 +154,10 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
       {result.meta.warnings.filter((w) => !w.startsWith("The request contains")).map((w) => (
         <p key={w} className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">{w}</p>
       ))}
+
+      {draft.replyChanges && replies.length > 0 ? (
+        <WhatChanged changes={draft.replyChanges} replyNumber={replies.length} onDismiss={dismissChanges} />
+      ) : null}
 
       {/* mobile pane switcher */}
       <div role="tablist" aria-label="Sections" className="sticky top-14 z-20 -mx-4 mt-3 flex gap-1 border-b border-border bg-background/95 px-4 py-2 backdrop-blur lg:hidden">
@@ -144,7 +181,16 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)_minmax(0,1.25fr)] lg:gap-7">
         <div className={`${pane === "message" ? "block" : "hidden"} lg:block`}>
           <div className="lg:sticky lg:top-20">
-            <RequestPane request={result.request} items={result.items} meta={result.meta} activeId={activeId} onHover={setActiveId} onSelect={select} />
+            <RequestPane
+              request={result.request}
+              replies={replies}
+              items={result.items}
+              meta={result.meta}
+              activeId={activeId}
+              onHover={setActiveId}
+              onSelect={select}
+              onReply={() => setReplyOpen(true)}
+            />
           </div>
         </div>
         <div className={`${pane === "findings" ? "block" : "hidden"} lg:block`}>
@@ -178,6 +224,15 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
 
       {/* print-only copy of the brief */}
       <div className="print-area hidden" dangerouslySetInnerHTML={{ __html: `<div class="brief-doc">${html}</div>` }} />
+
+      <ReplyDialog
+        open={replyOpen}
+        onOpenChange={setReplyOpen}
+        questions={questions}
+        tone={tone}
+        replyNumber={replies.length + 1}
+        onSubmit={sendReply}
+      />
 
       <Dialog open={details} onOpenChange={setDetails}>
         <DialogContent className="sm:max-w-md">

@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { AnalyzeResponse, Question, Tone, UIChecklistItem, UIQuestion } from "./types";
+import type { AnalyzeResponse, Change, Question, Tone, UIChecklistItem, UIQuestion } from "./types";
 
 export interface Draft {
   id: string;
@@ -15,6 +15,8 @@ export interface Draft {
   briefHtml: string | null;
   /** the result changed after the user edited the brief by hand */
   briefStale: boolean;
+  /** what the client's latest reply changed; kept across later edits until dismissed */
+  replyChanges?: Change[] | null;
 }
 
 interface State {
@@ -26,6 +28,8 @@ interface State {
   setTone: (t: Tone) => void;
   loadResult: (r: AnalyzeResponse) => void;
   applyRecompose: (r: AnalyzeResponse) => void;
+  applyReply: (r: AnalyzeResponse) => void;
+  dismissChanges: () => void;
   setQuestions: (q: UIQuestion[]) => void;
   setChecklist: (c: UIChecklistItem[]) => void;
   setBriefHtml: (html: string | null) => void;
@@ -91,6 +95,27 @@ export const useStore = create<State>()(
           checklist: mergeChecklist(cur.checklist, r),
           briefStale: cur.briefHtml !== null,
         };
+        set({ current: d, drafts: upsert(get().drafts, d) });
+      },
+      applyReply: (r) => {
+        const cur = get().current;
+        if (!cur) return;
+        const d: Draft = {
+          ...cur,
+          title: r.brief.title,
+          result: r,
+          // answered questions drop out; the client was sent these, so don't keep stale ones
+          questions: mergeQuestions(cur.questions, r.questions),
+          checklist: mergeChecklist(cur.checklist, r),
+          briefStale: cur.briefHtml !== null,
+          replyChanges: r.changes ?? [],
+        };
+        set({ current: d, drafts: upsert(get().drafts, d) });
+      },
+      dismissChanges: () => {
+        const cur = get().current;
+        if (!cur) return;
+        const d = { ...cur, replyChanges: null };
         set({ current: d, drafts: upsert(get().drafts, d) });
       },
       setQuestions: (questions) => {

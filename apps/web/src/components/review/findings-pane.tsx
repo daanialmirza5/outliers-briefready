@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleDashed, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, User, Waves } from "lucide-react";
+import { Check, CircleDashed, MessageSquareReply, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, User, Waves } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,17 @@ function InlineEdit({ initial, placeholder, onSave, onCancel }: { initial: strin
 }
 
 function SourceBadge({ item }: { item: Item }) {
+  const doc = item.quote?.doc ?? 0;
+  if (doc > 0 && item.source !== "user")
+    return (
+      <Tooltip>
+        <TooltipTrigger render={<span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-muted-foreground" />}>
+          <MessageSquareReply className="size-3" />
+          Reply {doc}
+        </TooltipTrigger>
+        <TooltipContent>From the client&apos;s reply {doc}. The quote is their exact words.</TooltipContent>
+      </Tooltip>
+    );
   if (item.source === "rules") return null;
   const user = item.source === "user";
   return (

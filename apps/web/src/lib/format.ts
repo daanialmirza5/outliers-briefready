@@ -28,8 +28,12 @@ export function briefToHtml(res: AnalyzeResponse, questions: UIQuestion[], tone:
     parts.push(`<ol>${questions.map((q) => `<li><p>${esc(q.text[tone] || q.text.friendly)}</p></li>`).join("")}</ol>`);
   }
   parts.push(`<h2>Original request</h2>`);
-  const paras = res.request.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join("");
-  parts.push(`<blockquote>${paras}</blockquote>`);
+  const quoteBlock = (text: string) => `<blockquote>${text.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join("")}</blockquote>`;
+  parts.push(quoteBlock(res.request));
+  (res.replies ?? []).forEach((r, i) => {
+    parts.push(`<h2>Client reply ${i + 1}</h2>`);
+    parts.push(quoteBlock(r));
+  });
   return parts.join("");
 }
 

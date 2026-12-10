@@ -6,6 +6,20 @@ export interface Quote {
   text: string;
   start: number;
   end: number;
+  /** 0 = the original request, n = the client's n-th reply */
+  doc?: number;
+}
+
+export type ChangeKind = "answered" | "clarified" | "updated" | "added" | "still_open";
+
+export interface Change {
+  field: string;
+  field_label: string;
+  kind: ChangeKind;
+  before: Label | null;
+  after: Label;
+  value: string;
+  quote: string | null;
 }
 
 export interface Item {
@@ -80,6 +94,10 @@ export interface AnalyzeResponse {
   brief: Brief;
   counts: Counts;
   meta: Meta;
+  /** the client's replies so far, in order (quote.doc n points at replies[n-1]) */
+  replies?: string[];
+  /** what the latest reply changed; empty after a plain recompose */
+  changes?: Change[];
 }
 
 export interface Sample {

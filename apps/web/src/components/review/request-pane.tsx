@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { MessageSquareReply, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useMemo } from "react";
 import { LABELS } from "@/lib/labels";
 import type { Item, Meta } from "@/lib/types";
@@ -31,51 +31,100 @@ function segments(text: string, items: Item[]): Segment[] {
   return out;
 }
 
+function Highlighted({
+  text,
+  items,
+  activeId,
+  onHover,
+  onSelect,
+  className,
+}: {
+  text: string;
+  items: Item[];
+  activeId: string | null;
+  onHover: (id: string | null) => void;
+  onSelect: (id: string) => void;
+  className: string;
+}) {
+  const segs = useMemo(() => segments(text, items), [text, items]);
+  return (
+    <p className={`client-voice whitespace-pre-wrap break-words ${className}`}>
+      {segs.map((s) =>
+        s.label ? (
+          <mark
+            key={s.start}
+            className={`hl ${LABELS[s.label].hl} text-inherit`}
+            data-active={activeId !== null && s.ids.includes(activeId)}
+            onMouseEnter={() => onHover(s.ids[0])}
+            onMouseLeave={() => onHover(null)}
+            onClick={() => onSelect(s.ids[0])}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect(s.ids[0]))}
+            tabIndex={0}
+            role="button"
+            aria-label={`${LABELS[s.label].name}: ${text.slice(s.start, s.end)}. Show finding.`}
+          >
+            {text.slice(s.start, s.end)}
+          </mark>
+        ) : (
+          <span key={s.start}>{text.slice(s.start, s.end)}</span>
+        ),
+      )}
+    </p>
+  );
+}
+
+const docOf = (i: Item) => i.quote?.doc ?? 0;
+
 export function RequestPane({
   request,
+  replies,
   items,
   meta,
   activeId,
   onHover,
   onSelect,
+  onReply,
 }: {
   request: string;
+  replies: string[];
   items: Item[];
   meta: Meta;
   activeId: string | null;
   onHover: (id: string | null) => void;
   onSelect: (id: string) => void;
+  onReply: () => void;
 }) {
-  const segs = useMemo(() => segments(request, items), [request, items]);
   const missing = items.filter((i) => i.label === "missing");
+  const byDoc = useMemo(() => {
+    const m = new Map<number, Item[]>();
+    items.forEach((i) => m.set(docOf(i), [...(m.get(docOf(i)) ?? []), i]));
+    return m;
+  }, [items]);
 
   return (
     <div className="flex flex-col gap-5">
       <div>
         <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Client&apos;s message</h2>
-        <p className="client-voice text-[1.12rem] leading-[1.85] whitespace-pre-wrap break-words">
-          {segs.map((s) =>
-            s.label ? (
-              <mark
-                key={s.start}
-                className={`hl ${LABELS[s.label].hl} text-inherit`}
-                data-active={activeId !== null && s.ids.includes(activeId)}
-                onMouseEnter={() => onHover(s.ids[0])}
-                onMouseLeave={() => onHover(null)}
-                onClick={() => onSelect(s.ids[0])}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect(s.ids[0]))}
-                tabIndex={0}
-                role="button"
-                aria-label={`${LABELS[s.label].name}: ${request.slice(s.start, s.end)}. Show finding.`}
-              >
-                {request.slice(s.start, s.end)}
-              </mark>
-            ) : (
-              <span key={s.start}>{request.slice(s.start, s.end)}</span>
-            ),
-          )}
-        </p>
+        <Highlighted text={request} items={byDoc.get(0) ?? []} activeId={activeId} onHover={onHover} onSelect={onSelect} className="text-[1.12rem] leading-[1.85]" />
       </div>
+
+      {replies.map((r, n) => (
+        <div key={n} className="border-l-2 border-border pl-4">
+          <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+            <MessageSquareReply className="size-4" /> Client&apos;s reply {n + 1}
+          </h2>
+          <Highlighted text={r} items={byDoc.get(n + 1) ?? []} activeId={activeId} onHover={onHover} onSelect={onSelect} className="text-[1.05rem] leading-[1.8]" />
+        </div>
+      ))}
+
+      <button
+        type="button"
+        onClick={onReply}
+        className="flex items-center gap-2 self-start rounded-lg border border-dashed border-border px-3 py-2 text-sm font-medium text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+      >
+        <MessageSquareReply className="size-4" />
+        {replies.length ? "Client replied again? Add their answer" : "Client replied? Add their answer"}
+      </button>
 
       {missing.length > 0 && (
         <div>
