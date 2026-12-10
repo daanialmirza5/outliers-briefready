@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { MicButton } from "@/components/mic-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Tone, UIQuestion } from "@/lib/types";
@@ -86,10 +87,13 @@ export function ReplyDialog({
           <span id="reply-hint" className={`text-xs tabular-nums ${tooLong ? "font-semibold text-destructive" : "text-muted-foreground"}`}>
             {tooLong ? `${text.length.toLocaleString()} / ${MAX.toLocaleString()}: please shorten it` : "Ctrl + Enter to update the brief"}
           </span>
-          <Button onClick={submit} disabled={!t || busy || tooLong}>
-            {busy ? <Loader2 className="animate-spin" /> : null}
-            {busy ? "Reading the reply…" : "Update the brief"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <MicButton onText={(s) => setText((cur) => (cur ? `${cur.replace(/\s+$/, "")} ${s}` : s))} />
+            <Button onClick={submit} disabled={!t || busy || tooLong}>
+              {busy ? <Loader2 className="animate-spin" /> : null}
+              {busy ? "Reading the reply…" : "Update the brief"}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

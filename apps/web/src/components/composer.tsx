@@ -2,6 +2,7 @@
 
 import { Coffee, Dumbbell, Loader2, MessageCircle, Palette } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { MicButton } from "@/components/mic-button";
 import { Button } from "@/components/ui/button";
 import { SAMPLES } from "@/lib/samples";
 import { useStore } from "@/lib/store";
@@ -72,10 +73,18 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
             <span id="request-hint" className={`text-xs tabular-nums ${input.length > MAX ? "text-destructive font-semibold" : "text-muted-foreground"}`}>
               {input.length > MAX ? `${input.length.toLocaleString()} / ${MAX.toLocaleString()}: please shorten it` : `${input.length.toLocaleString()} characters. Press Ctrl + Enter to review`}
             </span>
-            <Button type="submit" size="lg" disabled={!input.trim() || busy || input.length > MAX} className="px-4 text-[0.95rem]">
-              {busy ? <Loader2 className="animate-spin" /> : null}
-              {busy ? "Reviewing…" : "Review request"}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <MicButton
+                onText={(t) => {
+                  const cur = useStore.getState().input;
+                  setInput(cur ? `${cur.replace(/\s+$/, "")} ${t}` : t);
+                }}
+              />
+              <Button type="submit" size="lg" disabled={!input.trim() || busy || input.length > MAX} className="px-4 text-[0.95rem]">
+                {busy ? <Loader2 className="animate-spin" /> : null}
+                {busy ? "Reviewing…" : "Review request"}
+              </Button>
+            </div>
           </div>
         </div>
         {error ? (

@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronDown, ClipboardList, Copy, Download, FileText, MessageCircle, Printer } from "lucide-react";
+import { ChevronDown, ClipboardList, Copy, Download, FileText, Link2, MessageCircle, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { checklistText, copyText, download, htmlToText, questionsMessage, slug } from "@/lib/format";
+import { shareUrl } from "@/lib/share";
 import type { Tone, UIChecklistItem, UIQuestion } from "@/lib/types";
 
 export function ExportMenu({
@@ -36,6 +37,9 @@ export function ExportMenu({
         <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuItem onClick={() => copy(htmlToText(html, false), "Brief copied as plain text")}>
             <FileText /> Copy brief as plain text
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => copy(shareUrl(title, html), "Read-only link copied. The brief travels inside the link.")}>
+            <Link2 /> Copy read-only link
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => copy(questionsMessage(questions, tone), "Questions copied. Paste them into WhatsApp.")}>
             <MessageCircle /> Copy questions for WhatsApp
