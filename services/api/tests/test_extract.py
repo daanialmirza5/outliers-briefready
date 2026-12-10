@@ -68,3 +68,44 @@ def test_relative_deadline_and_page_names():
     items = extract_rules(text)
     assert by_field(items, "pages")[0].value == "Pages: Home, About, Menu, Contact"
     assert by_field(items, "deadline", Label.CONFIRMED)[0].value == "Within 3 weeks"
+
+
+def test_budget_range_with_one_unit():
+    items = extract_rules("Budget 25-30k. Need it before Diwali.")
+    assert by_field(items, "budget", Label.CONFIRMED)[0].value == "25-30k"
+
+
+def test_budget_not_fixed_is_unclear():
+    items = extract_rules("Payment gateway needed. Budget not fixed yet.")
+    assert by_field(items, "budget", Label.UNCLEAR)
+    assert not by_field(items, "budget", Label.CONFIRMED)
+
+
+def test_timeline_wording_is_a_deadline():
+    items = extract_rules("Budget 2 lakh. Timeline 3 months.")
+    assert by_field(items, "deadline", Label.CONFIRMED)[0].value == "Within 3 months"
+    assert by_field(extract_rules("Deliver in 10 days."), "deadline", Label.CONFIRMED)[0].value == "Within 10 days"
+
+
+def test_open_or_rough_deadlines_are_unclear():
+    for text in ("Board will approve. Deadline is flexible.", "we need it maybe in a month or so",
+                 "Need it in a month or so.", "We need it before the season starts."):
+        items = extract_rules(text)
+        assert by_field(items, "deadline", Label.UNCLEAR), text
+        assert not by_field(items, "deadline", Label.CONFIRMED), text
+
+
+def test_roles_that_sign_off():
+    assert by_field(extract_rules("Our CFO will sign off."), "approver")[0].value == "CFO approves"
+    assert by_field(extract_rules("Board will approve."), "approver")[0].value == "Board approves"
+
+
+def test_enquire_is_an_enquiry_form():
+    items = extract_rules("people can see our tour packages and enquire you know")
+    assert "Contact / enquiry form" in {i.value for i in by_field(items, "features", Label.CONFIRMED)}
+
+
+def test_generic_words_are_not_findings():
+    items = extract_rules("Can you make something nice for my business? Looking for someone to make an app.")
+    assert not by_field(items, "audience", Label.CONFIRMED)
+    assert not by_field(items, "scope", Label.CONFIRMED)

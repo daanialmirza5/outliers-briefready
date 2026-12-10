@@ -87,9 +87,14 @@ _MONEY = (rf"(?:(?:{_CUR}){_SP}(?:{_N})(?:{_SP}(?:{_UNIT})\b)?|(?:{_N}){_SP}(?:{
           rf"(?:{_N}){_SP}(?:rupees|rs\.?|inr)\b|\${_SP}(?:{_N}){_SP}k?)")
 _MONEY_RANGE = re.compile(
     rf"(?:(?:around|approx\.?|approximately|about|under|below|up ?to|max(?:imum)?|within|less than|not more than|roughly|~)\s*)?"
-    rf"{_MONEY}(?:\s*(?:-|–|to)\s*(?:{_MONEY}|(?:{_N})\s*(?:{_UNIT})?\b))?",
+    # "25-30k": the unit is written once, after the second number
+    rf"(?:(?:{_CUR}){_SP})?(?:(?:{_N}){_SP}(?:-|–|to){_SP}(?:{_N}){_SP}(?:{_UNIT})\b|"
+    rf"{_MONEY}(?:\s*(?:-|–|to)\s*(?:{_MONEY}|(?:{_N})\s*(?:{_UNIT})?\b))?)",
     I,
 )
+_BUDGET_OPEN = re.compile(
+    r"\b(?:budget|cost|price)\s+(?:is\s+)?(?:not\s+(?:yet\s+)?(?:fixed|decided|final(?:i[sz]ed)?|set|sure)|undecided|tbd|open)"
+    r"(?:\s+yet)?|\bno\s+(?:fixed\s+)?budget\b|\bbudget\s+(?:abhi\s+)?(?:fix\s+)?nahi\b", I)
 
 
 def find_budget(text: str) -> list[Finding]:
@@ -99,6 +104,10 @@ def find_budget(text: str) -> list[Finding]:
         if re.fullmatch(r"\d+(?:\.\d+)?\s*l", s, I) and "budget" not in text.casefold():
             continue  # "5 l" without any budget context is too ambiguous
         out.append(Finding("budget", _cap(s), m.start(), m.start() + len(s)))
+    for m in _BUDGET_OPEN.finditer(text):
+        out.append(Finding("budget", _cap(m.group(0)), m.start(), m.end(), Label.UNCLEAR,
+                           "The client hasn't set a budget yet, so the scope can't be sized against it.",
+                           ["Under ₹15k", "₹15k–₹40k", "Above ₹40k"]))
     return out
 
 
@@ -112,7 +121,12 @@ _DEADLINE_ABS = re.compile(
     rf"live\s+(?:by|before|on)|ready\s+(?:by|before)|need(?:ed)?\s+it\s+(?:by|before)|due)\s+(?:the\s+)?(?:{_DATE})",
     I,
 )
-_DEADLINE_REL = re.compile(rf"\b(?:within|in|under|in\s+the\s+next)\s+(?:the\s+)?(?:next\s+)?({NUM_ALT}|few|a\s+few)\s+(days?|weeks?|months?)\b", I)
+_DEADLINE_REL = re.compile(
+    rf"\b(?:within|in|under|in\s+the\s+next|timeline(?:\s+(?:is|of))?:?|time\s?frame(?:\s+is)?:?|deliver(?:y)?\s+in)\s+"
+    rf"(?:the\s+)?(?:next\s+)?(?:about\s+|around\s+|roughly\s+)?({NUM_ALT}|few|a\s+few|a|an)\s+(days?|weeks?|months?)\b(\s+or\s+so)?", I)
+_DEADLINE_OPEN = re.compile(
+    r"\b(?:deadline|timeline|time\s?frame|date)\s+(?:is\s+)?(?:flexible|open|not\s+(?:yet\s+)?(?:fixed|decided|final))|"
+    r"\bno\s+(?:fixed\s+)?(?:deadline|rush|hurry)\b|\bbefore\s+the\s+(?:season|festival|launch|event)(?:\s+starts)?\b", I)
 _DEADLINE_HI = re.compile(r"\b(\d+|ek|do|teen|char|paanch)\s+(din|dino|hafte|hafton|mahine|mahino)\s+(?:mein|me|main|tak|ke andar)\b", I)
 _HI_NUM = {"ek": 1, "do": 2, "teen": 3, "char": 4, "paanch": 5}
 _HI_UNIT = {"din": "days", "dino": "days", "hafte": "weeks", "hafton": "weeks", "mahine": "months", "mahino": "months"}
@@ -138,12 +152,17 @@ def find_deadline(text: str) -> list[Finding]:
         out.append(Finding("deadline", _cap(value), m.start(), m.end(), reason=_date_hint(m.group(0))))
     for m in _DEADLINE_REL.finditer(text):
         n = m.group(1).casefold()
-        if "few" in n:
-            out.append(Finding("deadline", _cap(m.group(0)), m.start(), m.end(), Label.UNCLEAR,
-                               '"A few" weeks could be 2 or 6; the schedule needs a number.',
+        value = re.sub(r"^time\s?line(?:\s+(?:is|of))?:?|^time\s?frame(?:\s+is)?:?|^deliver(?:y)?\s+in", "Within", m.group(0), flags=I)
+        if "few" in n or m.group(3):
+            out.append(Finding("deadline", _cap(value), m.start(), m.end(), Label.UNCLEAR,
+                               '"A few" or "or so" gives a rough range; the schedule needs a fixed number.',
                                ["Within 2 weeks", "Within 4 weeks", "Within 6 weeks"]))
         else:
-            out.append(Finding("deadline", _cap(m.group(0)), m.start(), m.end()))
+            out.append(Finding("deadline", _cap(value), m.start(), m.end()))
+    for m in _DEADLINE_OPEN.finditer(text):
+        out.append(Finding("deadline", _cap(m.group(0)), m.start(), m.end(), Label.UNCLEAR,
+                           "No date is fixed, so the work can't be scheduled or priced.",
+                           ["Within 2 weeks", "Within 1 month", "A specific launch date"]))
     for m in _DEADLINE_HI.finditer(text):
         n = _HI_NUM.get(m.group(1).casefold(), m.group(1))
         out.append(Finding("deadline", f"Within {n} {_HI_UNIT[m.group(2).casefold()]}", m.start(), m.end()))
@@ -200,7 +219,8 @@ FEATURES: list[tuple[str, str]] = [
     ("Table / appointment booking", r"(?:table|appointment|online|slot)\s+booking|book(?:ing)?\s+(?:a\s+)?(?:table|appointment|slot|session)s?|reservations?|appointments?|bookings?"),
     ("Online payments", r"payment\s+gateway|online\s+payments?|pay\s+online|payments?|razorpay|paytm|upi|stripe|phonepe|gpay"),
     ("User login / accounts", r"log\s?-?in|sign\s?-?up|user\s+accounts?|customer\s+accounts?|registration"),
-    ("Contact / enquiry form", r"contact\s+form|enquiry\s+form|inquiry\s+form|query\s+form|lead\s+form|feedback\s+form"),
+    ("Contact / enquiry form", r"contact\s+form|enquiry\s+form|inquiry\s+form|query\s+form|lead\s+form|feedback\s+form|"
+                               r"(?:can|to|and|should)\s+(?:send\s+an?\s+)?(?:enquir(?:e|y)|inquir(?:e|y))\b|enquiry\s+button"),
     ("WhatsApp chat button", r"whats\s?app"),
     ("Google Maps / location", r"google\s+maps?|location\s+map|\bmap\b|directions"),
     ("Photo gallery", r"(?:photo|image|picture)\s+gallery|gallery"),
@@ -260,6 +280,7 @@ PATTERNS: list[tuple[str, str, str]] = [
     ("domain_hosting", r"(?<![@\w.])(?:www\.)?[a-z0-9-]{2,}\.(?:com|in|co\.in|org|net|io|shop|store|cafe)\b(?![@\w])", "Domain: {0}"),
     ("revisions", r"\b(\d+|one|two|three|four|five|unlimited)\s+(?:rounds?\s+of\s+)?(?:revisions?|changes|iterations|corrections)\b", "{0}"),
     ("approver", r"\b(?:my|our)\s+(partner|boss|manager|wife|husband|father|dad|mother|mom|brother|sister|team|owner|director|founder|co-?founder|principal)(?:\s+\w+)?\s+(?:will|would|has\s+to|needs\s+to|should)\s+(?:approve|decide|check|review|sign\s+off|finali[sz]e|see\s+it)", "{1} approves"),
+    ("approver", r"\b(?:(?:my|our|the)\s+)?(board|management|committee|investors|ceo|cfo|cto|coo|md|managing\s+director|head\s+office|marketing\s+head|marketing\s+team|hr\s+head)\s+(?:will|would|has\s+to|needs\s+to|should|must)\s+(?:approve|decide|review|sign\s+off|finali[sz]e|give\s+(?:the\s+)?(?:final\s+)?(?:approval|go-?ahead))", "{1} approves"),
     ("approver", r"\bi(?:'ll|\s+will)\s+(?:approve|decide|take\s+the\s+final\s+call)|final\s+(?:approval|decision|say)\s+(?:is\s+|will\s+be\s+)?(?:mine|with\s+me|by\s+me)", "Client approves personally"),
     ("seo", r"\bseo\b", "SEO required"),
     ("seo", r"google\s+(?:business|my\s+business|maps?\s+listing|listing)", "Google Business Profile"),
@@ -268,10 +289,12 @@ PATTERNS: list[tuple[str, str, str]] = [
     ("audience", r"\b(?:target(?:ing)?|aimed\s+at|mainly\s+for)\s+(students|kids|children|parents|families|tourists|college\s+students|working\s+professionals|women|seniors|doctors|patients|local\s+customers|corporate\s+clients|young\s+people)\b", "Audience: {1}"),
     ("goal", r"\b(?:to|so\s+that|so)\s+(?:(?:people|customers|clients|users|visitors|patients|students)\s+can\s+)?(get\s+more\s+(?:customers|orders|bookings|leads|sales|clients|students|visibility)|increase\s+(?:sales|orders|bookings|footfall|visibility)|generate\s+leads|take\s+(?:online\s+)?orders|accept\s+(?:online\s+)?(?:orders|bookings)|showcase\s+(?:my|our)\s+(?:work|products|menu|portfolio)|sell\s+(?:online|products|my\s+products)|book\s+(?:a\s+table|appointments?|online)|order\s+online|find\s+us(?:\s+online|\s+on\s+google)?|go\s+online|build\s+(?:trust|our\s+brand|brand\s+awareness)|promote\s+(?:my|our)\s+(?:business|brand|cafe|products))", "{1}"),
     ("scope", r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty)\s+(instagram\s+posts?|social\s+media\s+posts?|posts?|reels?|videos?|blog\s+posts?|blogs?|articles?|posters?|banners?|flyers?|logos?|screens?|slides?|thumbnails?|stories|designs?)\b", "{0}"),
-    ("scope", r"\b(?:a|an|one|new)\s+(logo|brochure|business\s+card|visiting\s+card|poster|flyer|banner|menu\s+card|presentation|pitch\s+deck|mobile\s+app|android\s+app|ios\s+app|dashboard|landing\s+page|app)\b", "{1}"),
+    # a bare "an app" only restates the project type, so it is not a scope finding
+    ("scope", r"\b(?:a|an|one|new)\s+(logo|brochure|business\s+card|visiting\s+card|poster|flyer|banner|menu\s+card|presentation|pitch\s+deck|mobile\s+app|android\s+app|ios\s+app|dashboard|landing\s+page)\b", "{1}"),
     ("deliverables_format", r"\b(png|jpe?g|svg|pdf|ai\s+file|eps|psd|source\s+files?|editable\s+files?|figma\s+file|mp4)\b", "{1}"),
 ]
 _PATTERNS = [(f, re.compile(rx, I), v) for f, rx, v in PATTERNS]
+_GENERIC_BIZ = {"business", "company", "firm", "brand"}
 
 
 def find_patterns(text: str) -> list[Finding]:
@@ -281,6 +304,10 @@ def find_patterns(text: str) -> list[Finding]:
             if fld == "domain_hosting" and tmpl.startswith("Domain:") and "@" in text[max(0, m.start() - 1) : m.start()]:
                 continue
             groups = [m.group(0)] + [g or "" for g in m.groups()]
+            if fld == "audience" and groups[1].casefold() in _GENERIC_BIZ:
+                continue  # "for my business" says nothing about who the work is for
+            if fld == "approver" and groups[1].casefold() in {"ceo", "cfo", "cto", "coo", "md"}:
+                groups[1] = groups[1].upper()
             if fld == "content":
                 groups = [g.lower() for g in groups]
             value = tmpl.format(*groups) if "{" in tmpl else tmpl

@@ -21,6 +21,7 @@ from .ai_extract import ai_extract, merge
 from .extract import HEDGE, _cap, extract_rules
 from .gaps import decision_status
 from .graph import DecisionGraph, get_graph
+from .guard import drop_injected, injection_spans
 from .lexicon import load_lexicon
 from .llm import ai_available
 from .models import AnalyzeResponse, Change, Item, Label, QuestionRef, Quote, Source
@@ -37,6 +38,8 @@ LATER = re.compile(r"\b(?:later|baad\s+mein|phase\s*(?:2|two)|next\s+phase|in\s+
 YESNO_Q = re.compile(r"(?:^|[,.?]\s*)(?:do|does|did|will|would|should|is|are|can|could|have|has|shall)\s+(?:you|we|it|they|there)\b", I)
 EITHER_OR = re.compile(r",\s*or\b|\bor\s+(?:should|would|will|do|shall|can|someone|is|are)\b", I)  # "you, or someone else?"
 HEDGE_OPTIONS = ["Must-have at launch", "Nice to have later", "Not needed"]
+# something concrete: a number, a link, a named reference, a colour
+SPECIFIC = re.compile(r"\d|https?://|\b\w+\.(?:com|in|io|co)\b|(?-i:\blike\s+[A-Z])|\b(?:black|white|blue|green|red|yellow|orange|pink|purple|brown|grey|gray|gold|beige|maroon|navy)\b", I)
 
 # fields where several confirmed values can coexist; every other field holds one decision
 MULTI = {"features", "references", "content", "pages"}
@@ -99,6 +102,9 @@ def _answer(reply: str, s: int, e: int, n: int, q: QuestionRef, items: list[Item
         return _Found(it, target.id if target and label is Label.CONFIRMED else None)
 
     short = len(text.split()) <= 3
+    # "something nice and modern": a few words, still only vague ones, nothing concrete to hold on to
+    if not short and len(text.split()) <= 6 and load_lexicon().find(text) and not SPECIFIC.search(text):
+        short = True
     if target and target.could_mean == HEDGE_OPTIONS:  # "Should X be must-have at launch?"
         if LATER.search(text):
             return make(Label.CONFIRMED, f"Later phase: {target.value}")
@@ -120,8 +126,9 @@ def _answer(reply: str, s: int, e: int, n: int, q: QuestionRef, items: list[Item
 def _reply_findings(reply: str, doc: int, items: list[Item], questions: list[QuestionRef], graph: DecisionGraph, type_key: str):
     rule_items = [
         i.model_copy(update={"id": f"c{doc}-{i.id}", "quote": i.quote.model_copy(update={"doc": doc}) if i.quote else None})
-        for i in extract_rules(reply)
+        for i in drop_injected(extract_rules(reply), reply)
     ]
+    injected = injection_spans(reply)
     found: list[_Found] = []
     covered: set[str] = set()
     for m in NUMBERED.finditer(reply):
@@ -132,6 +139,8 @@ def _reply_findings(reply: str, doc: int, items: list[Item], questions: list[Que
         if not q.field:
             continue
         s, e = _span_strip(reply, m.start(2), m.end(2))
+        if any(s < ie and is_ < e for is_, ie in injected):
+            continue
         answer = reply[s:e]
         in_span = [i for i in rule_items if i.quote and s <= i.quote.start < e]
         same = [i for i in in_span if i.field == q.field]

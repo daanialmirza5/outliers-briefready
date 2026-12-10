@@ -22,7 +22,7 @@ from .compose import build_checklist, compose_brief, confirmed_only, counts
 from .extract import extract_rules
 from .gaps import find_gaps
 from .graph import DecisionGraph, classify, get_graph
-from .guard import check_injection
+from .guard import check_injection, drop_injected
 from .llm import ai_available
 from .models import AnalyzeResponse, Brief, ChecklistItem, Counts, Item, Meta, Question, StageTiming
 from .pii import mask
@@ -101,8 +101,9 @@ def build_app(graph: DecisionGraph):
             return {"ai_attempts": s.get("ai_attempts", 1) + 1, "ai_rejected": []}
 
     def verify_node(s: State) -> dict[str, Any]:
-        # rules items are exact by construction; AI items were verified in ai_extract
-        return {"items": merge(s.get("rules_items", []), s.get("ai_items", []))}
+        # rules items are exact by construction; AI items were verified in ai_extract.
+        # Anything quoted from an injection sentence is dropped: it is an instruction, not a requirement.
+        return {"items": drop_injected(merge(s.get("rules_items", []), s.get("ai_items", [])), s["request"])}
 
     def needs_retry(s: State) -> str:
         if s.get("ai_rejected") and 0 < s.get("ai_attempts", 0) <= MAX_AI_RETRIES:
