@@ -1,0 +1,105 @@
+export type Label = "confirmed" | "unclear" | "missing";
+export type Source = "rules" | "ai" | "user";
+export type Tone = "friendly" | "formal" | "hinglish";
+
+export interface Quote {
+  text: string;
+  start: number;
+  end: number;
+}
+
+export interface Item {
+  id: string;
+  field: string;
+  field_label: string;
+  label: Label;
+  value: string;
+  quote: Quote | null;
+  source: Source;
+  reason: string;
+  could_mean: string[];
+  verified: boolean;
+  impact: number;
+}
+
+export interface Question {
+  id: string;
+  field: string;
+  text: Record<Tone, string>;
+  why: string;
+  score: number;
+  based_on: Label;
+  quote: string | null;
+}
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  status: "confirmed" | "needs_confirmation";
+  field: string | null;
+}
+
+export interface BriefSection {
+  key: string;
+  title: string;
+  lines: string[];
+  confirmed: boolean;
+}
+
+export interface Brief {
+  title: string;
+  sections: BriefSection[];
+  markdown: string;
+}
+
+export interface Meta {
+  project_type: string;
+  project_type_label: string;
+  mode: "ai" | "rules";
+  ai_provider: string | null;
+  graph_source: "neo4j" | "bundled";
+  stages: { stage: string; ms: number }[];
+  pii_masked: number;
+  injection_flagged: boolean;
+  rejected_quotes: number;
+  warnings: string[];
+}
+
+export interface Counts {
+  confirmed: number;
+  unclear: number;
+  missing: number;
+  readiness: number;
+}
+
+export interface AnalyzeResponse {
+  request: string;
+  items: Item[];
+  questions: Question[];
+  checklist: ChecklistItem[];
+  brief: Brief;
+  counts: Counts;
+  meta: Meta;
+}
+
+export interface Sample {
+  id: string;
+  title: string;
+  emoji: string;
+  text: string;
+}
+
+/** A question as the user sees it: server questions plus their own, in their order. */
+export interface UIQuestion {
+  id: string;
+  field: string | null;
+  text: Record<Tone, string>;
+  why: string;
+  custom?: boolean;
+  quote?: string | null;
+}
+
+export interface UIChecklistItem extends ChecklistItem {
+  done: boolean;
+  custom?: boolean;
+}
