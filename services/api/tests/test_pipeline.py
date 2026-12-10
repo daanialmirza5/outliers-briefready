@@ -80,3 +80,15 @@ def test_recompose_drops_tampered_quotes(graph):
         tampered.append(it)
     r2 = recompose(r.request, "website", tampered, graph=graph)
     assert "50 pages" not in section_text(r2)
+
+
+def test_recompose_marks_user_resolved_quotes_as_added_by_you(graph):
+    r = analyze("Need a modern website for my cafe quickly", graph=graph)
+    resolved = []
+    for it in r.items:
+        if it.label is Label.UNCLEAR and it.quote is not None:
+            it = it.model_copy(update={"label": Label.CONFIRMED, "value": "Minimal, lots of white space", "source": Source.USER})
+        resolved.append(it)
+    assert any(i.source is Source.USER for i in resolved)
+    r2 = recompose(r.request, r.meta.project_type, resolved, graph=graph)
+    assert "Minimal, lots of white space (added by you)" in section_text(r2)

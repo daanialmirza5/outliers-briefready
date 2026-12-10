@@ -188,7 +188,7 @@ def recompose(request: str, project_type: str, items: list[Item], graph: Decisio
     present = [i for i in clean if i.label.value != "missing"]
     full = find_gaps(present, graph, project_type)
     questions = build_questions(full, graph, project_type)
-    confirmed = [c for c in confirmed_only([i for i in full if i.quote is not None])]
+    confirmed = confirmed_only([i for i in full if i.quote is not None and i.source.value != "user"])
     confirmed += _user_confirmed(full)
     brief = compose_brief(confirmed, graph, project_type, request, questions)
     ptype = graph.project_type(project_type)
@@ -199,11 +199,16 @@ def recompose(request: str, project_type: str, items: list[Item], graph: Decisio
 
 
 def _user_confirmed(items: list[Item]):
-    """Details the user typed in themselves (no quote) are allowed in the brief, labelled as the user's input."""
+    """Details the user confirmed or typed in are allowed in the brief, always labelled as the user's input.
+
+    This covers both a new detail with no quote and a quoted phrase the user resolved
+    (for example picking one meaning of "simple"): the value is the user's decision, not the client's words.
+    """
     from .models import ConfirmedItem, Quote
 
     out = []
     for it in items:
-        if it.source.value == "user" and it.label.value == "confirmed" and it.quote is None and it.value.strip():
-            out.append(ConfirmedItem(field=it.field, value=f"{it.value} (added by you)", quote=Quote(text="", start=0, end=0)))
+        if it.source.value == "user" and it.label.value == "confirmed" and it.value.strip():
+            quote = it.quote or Quote(text="", start=0, end=0)
+            out.append(ConfirmedItem(field=it.field, value=f"{it.value} (added by you)", quote=quote))
     return out
