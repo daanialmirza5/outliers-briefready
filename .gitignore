@@ -1,0 +1,30 @@
+# deps
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.mypy_cache/
+
+# builds
+.next/
+out/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+
+# env & secrets
+.env
+.env.*
+!.env.example
+*.secrets.env
+
+# platform
+.vercel/
+.DS_Store
+Thumbs.db
+*.log
