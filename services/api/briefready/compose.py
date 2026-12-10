@@ -40,6 +40,7 @@ def compose_brief(
     request: str,
     questions: list[Question] | None = None,
     tone: str = "friendly",
+    replies: list[str] | None = None,
 ) -> Brief:
     for c in confirmed:  # defence in depth: refuse anything that is not a ConfirmedItem
         if not isinstance(c, ConfirmedItem):
@@ -85,8 +86,16 @@ def compose_brief(
         md.extend(f"{n}. {q.text.get(tone) or q.text['friendly']}" for n, q in enumerate(questions, 1))
         md.append("")
     md.append("## Original request")
-    md.extend("> " + line if line.strip() else ">" for line in request.splitlines())
+    md.extend(_blockquote(request))
+    for n, reply in enumerate(replies or [], 1):
+        md.append("")
+        md.append(f"## Client reply {n}")
+        md.extend(_blockquote(reply))
     return Brief(title=title, sections=sections, markdown="\n".join(md).rstrip() + "\n")
+
+
+def _blockquote(text: str) -> list[str]:
+    return ["> " + line if line.strip() else ">" for line in text.splitlines()]
 
 
 def build_checklist(items: list[Item], graph: DecisionGraph, type_key: str) -> list[ChecklistItem]:
@@ -96,7 +105,7 @@ def build_checklist(items: list[Item], graph: DecisionGraph, type_key: str) -> l
     for it in items:
         if it.label is not Label.CONFIRMED or not it.verified:
             continue
-        if it.field == "features" and not it.value.startswith("Not needed"):
+        if it.field == "features" and not it.value.startswith(("Not needed", "Later phase")):
             text = f"Build: {it.value}"
         elif it.field == "scope":
             text = f"Deliver: {it.value}"

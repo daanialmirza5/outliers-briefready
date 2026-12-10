@@ -81,8 +81,10 @@ def _cap(s: str) -> str:
 # ---------------------------------------------------------------- budget
 _N = r"\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 _UNIT = r"k|thousand|lakhs?|lacs?|l|cr|crores?"
-_CUR = r"₹|rs\.?|inr|rupees"
-_MONEY = rf"(?:(?:{_CUR})\s*(?:{_N})(?:\s*(?:{_UNIT})\b)?|(?:{_N})\s*(?:{_UNIT})\b(?:\s*(?:rupees|rs\.?|inr))?|(?:{_N})\s*(?:rupees|rs\.?|inr)\b|\$\s*(?:{_N})\s*k?)"
+_CUR = r"₹|\brs\.?|\binr|\brupees"  # \b: the "rs" at the end of "orders" is not rupees
+_SP = r"[ \t]*"  # never across a line break ("orders\n3." is not "Rs 3")
+_MONEY = (rf"(?:(?:{_CUR}){_SP}(?:{_N})(?:{_SP}(?:{_UNIT})\b)?|(?:{_N}){_SP}(?:{_UNIT})\b(?:{_SP}(?:rupees|rs\.?|inr))?|"
+          rf"(?:{_N}){_SP}(?:rupees|rs\.?|inr)\b|\${_SP}(?:{_N}){_SP}k?)")
 _MONEY_RANGE = re.compile(
     rf"(?:(?:around|approx\.?|approximately|about|under|below|up ?to|max(?:imum)?|within|less than|not more than|roughly|~)\s*)?"
     rf"{_MONEY}(?:\s*(?:-|–|to)\s*(?:{_MONEY}|(?:{_N})\s*(?:{_UNIT})?\b))?",
@@ -245,7 +247,7 @@ PATTERNS: list[tuple[str, str, str]] = [
     ("domain_hosting", r"\b(?:need|want|buy|book|register|get)\s+((?:a\s+|the\s+)?(?:new\s+)?(?:domain|hosting)(?:\s+(?:name|and\s+hosting|&\s+hosting|and\s+domain))?)", "Needs {1} set up"),
     ("domain_hosting", r"(?<![@\w.])(?:www\.)?[a-z0-9-]{2,}\.(?:com|in|co\.in|org|net|io|shop|store|cafe)\b(?![@\w])", "Domain: {0}"),
     ("revisions", r"\b(\d+|one|two|three|four|five|unlimited)\s+(?:rounds?\s+of\s+)?(?:revisions?|changes|iterations|corrections)\b", "{0}"),
-    ("approver", r"\b(?:my|our)\s+(partner|boss|manager|wife|husband|father|dad|mother|mom|brother|sister|team|owner|director|founder|co-?founder|principal)\s+(?:will|would|has\s+to|needs\s+to|should)\s+(?:approve|decide|check|review|sign\s+off|finali[sz]e|see\s+it)", "{1} approves"),
+    ("approver", r"\b(?:my|our)\s+(partner|boss|manager|wife|husband|father|dad|mother|mom|brother|sister|team|owner|director|founder|co-?founder|principal)(?:\s+\w+)?\s+(?:will|would|has\s+to|needs\s+to|should)\s+(?:approve|decide|check|review|sign\s+off|finali[sz]e|see\s+it)", "{1} approves"),
     ("approver", r"\bi(?:'ll|\s+will)\s+(?:approve|decide|take\s+the\s+final\s+call)|final\s+(?:approval|decision|say)\s+(?:is\s+|will\s+be\s+)?(?:mine|with\s+me|by\s+me)", "Client approves personally"),
     ("seo", r"\bseo\b", "SEO required"),
     ("seo", r"google\s+(?:business|my\s+business|maps?\s+listing|listing)", "Google Business Profile"),

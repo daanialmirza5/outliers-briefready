@@ -30,3 +30,13 @@ def test_samples_and_graph():
     assert len(client.get("/samples").json()) == 4
     g = client.get("/graph/website").json()
     assert g["source"] == "bundled" and any(d["key"] == "budget" for d in g["decisions"])
+
+
+def test_reply_endpoint():
+    r = client.post("/analyze", json={"text": "Need a website for my bakery quickly"}).json()
+    body = {"request": r["request"], "project_type": r["meta"]["project_type"], "items": r["items"],
+            "reply": "1. Around 30k", "questions": [{"field": q["field"], "quote": q["quote"], "text": q["text"]["friendly"]} for q in r["questions"]]}
+    res = client.post("/reply", json=body)
+    assert res.status_code == 200
+    data = res.json()
+    assert data["replies"] == ["1. Around 30k"] and data["changes"]

@@ -30,13 +30,18 @@ Tone = Literal["friendly", "formal", "hinglish"]
 
 
 class Quote(BaseModel):
-    """An exact span of the original request."""
+    """An exact span of the client's own words.
+
+    ``doc`` says which text the span belongs to: 0 is the original request,
+    n is the client's n-th reply. Offsets are always into that text.
+    """
 
     model_config = ConfigDict(frozen=True)
 
     text: str
     start: int = Field(ge=0)
     end: int = Field(ge=0)
+    doc: int = Field(default=0, ge=0)
 
 
 class Item(BaseModel):
@@ -135,6 +140,18 @@ class AnalyzeRequest(BaseModel):
     project_type: str | None = None
 
 
+class Change(BaseModel):
+    """What one client reply changed, for the "What changed" panel."""
+
+    field: str
+    field_label: str
+    kind: Literal["answered", "clarified", "updated", "added", "still_open"]
+    before: Label | None
+    after: Label
+    value: str
+    quote: str | None = None
+
+
 class AnalyzeResponse(BaseModel):
     request: str
     items: list[Item]
@@ -143,6 +160,11 @@ class AnalyzeResponse(BaseModel):
     brief: Brief
     counts: Counts
     meta: Meta
+    replies: list[str] = Field(default_factory=list)
+    changes: list[Change] = Field(default_factory=list)
+
+
+MAX_REPLIES = 10
 
 
 class RecomposeRequest(BaseModel):
@@ -151,3 +173,23 @@ class RecomposeRequest(BaseModel):
     request: str = Field(max_length=8000)
     project_type: str
     items: list[Item]
+    replies: list[str] = Field(default_factory=list, max_length=MAX_REPLIES)
+
+
+class QuestionRef(BaseModel):
+    """A question in the order the user sent it, so "1. ..." in the reply can be matched to it."""
+
+    field: str | None = None
+    quote: str | None = None
+    text: str = ""
+
+
+class ReplyRequest(BaseModel):
+    """The client answered: fold their reply into the findings."""
+
+    request: str = Field(max_length=8000)
+    project_type: str
+    items: list[Item]
+    replies: list[str] = Field(default_factory=list, max_length=MAX_REPLIES - 1)
+    reply: str = Field(min_length=1, max_length=8000)
+    questions: list[QuestionRef] = Field(default_factory=list, max_length=30)

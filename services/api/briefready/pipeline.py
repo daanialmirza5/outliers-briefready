@@ -170,17 +170,35 @@ def analyze(text: str, project_type: str | None = None, graph: DecisionGraph | N
     )
 
 
-def recompose(request: str, project_type: str, items: list[Item], graph: DecisionGraph | None = None) -> AnalyzeResponse:
-    """Rebuild gaps, questions, checklist and brief after the user edits items in the UI."""
-    from .rank import build_questions
+def sanitize_quotes(items: list[Item], docs: list[str]) -> list[Item]:
+    """Drop any quote that is not an exact span of the text it claims to come from (request or a reply)."""
     from .verify import quote_is_valid
 
+    out = []
+    for it in items:
+        q = it.quote
+        if q is not None and (q.doc >= len(docs) or not quote_is_valid(docs[q.doc], q)):
+            it = it.model_copy(update={"quote": None, "verified": False})
+        out.append(it)
+    return out
+
+
+def recompose(
+    request: str,
+    project_type: str,
+    items: list[Item],
+    graph: DecisionGraph | None = None,
+    replies: list[str] | None = None,
+    stage: str = "recompose",
+) -> AnalyzeResponse:
+    """Rebuild gaps, questions, checklist and brief after the user edits items in the UI."""
+    from .rank import build_questions
+
     graph = graph or get_graph()
+    replies = list(replies or [])
     t0 = time.perf_counter()
     clean: list[Item] = []
-    for it in items:
-        if it.quote is not None and not quote_is_valid(request, it.quote):
-            it = it.model_copy(update={"quote": None, "verified": False})
+    for it in sanitize_quotes(items, [request, *replies]):
         if it.source.value == "user" and it.quote is None and it.label.value == "confirmed":
             # a user-confirmed detail without a quote is the user's own decision; keep it but mark it
             it = it.model_copy(update={"verified": True, "quote": None})
@@ -190,12 +208,12 @@ def recompose(request: str, project_type: str, items: list[Item], graph: Decisio
     questions = build_questions(full, graph, project_type)
     confirmed = confirmed_only([i for i in full if i.quote is not None and i.source.value != "user"])
     confirmed += _user_confirmed(full)
-    brief = compose_brief(confirmed, graph, project_type, request, questions)
+    brief = compose_brief(confirmed, graph, project_type, request, questions, replies=replies)
     ptype = graph.project_type(project_type)
     meta = Meta(project_type=ptype.key, project_type_label=ptype.label, mode="rules", graph_source=graph.source,
-                stages=[StageTiming(stage="recompose", ms=round((time.perf_counter() - t0) * 1000, 2))])
+                stages=[StageTiming(stage=stage, ms=round((time.perf_counter() - t0) * 1000, 2))])
     return AnalyzeResponse(request=request, items=full, questions=questions, checklist=build_checklist(full, graph, project_type),
-                           brief=brief, counts=counts(full, graph, project_type), meta=meta)
+                           brief=brief, counts=counts(full, graph, project_type), meta=meta, replies=replies)
 
 
 def _user_confirmed(items: list[Item]):

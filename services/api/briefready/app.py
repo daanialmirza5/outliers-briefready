@@ -15,8 +15,9 @@ from fastapi.responses import JSONResponse
 from . import __version__
 from .graph import get_graph
 from .llm import ai_available, providers
-from .models import AnalyzeRequest, AnalyzeResponse, RecomposeRequest
+from .models import AnalyzeRequest, AnalyzeResponse, RecomposeRequest, ReplyRequest
 from .pipeline import analyze, recompose
+from .reply import apply_reply
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -70,7 +71,13 @@ def analyze_endpoint(req: AnalyzeRequest) -> AnalyzeResponse:
 
 @app.post("/recompose", response_model=AnalyzeResponse)
 def recompose_endpoint(req: RecomposeRequest) -> AnalyzeResponse:
-    return recompose(req.request, req.project_type, req.items)
+    return recompose(req.request, req.project_type, req.items, replies=req.replies)
+
+
+@app.post("/reply", response_model=AnalyzeResponse)
+def reply_endpoint(req: ReplyRequest) -> AnalyzeResponse:
+    """The client answered: fold the reply into the findings and return the updated brief plus what changed."""
+    return apply_reply(req.request, req.project_type, req.items, req.replies, req.reply, req.questions)
 
 
 @app.get("/samples")
