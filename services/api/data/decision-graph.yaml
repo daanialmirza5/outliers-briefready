@@ -1,0 +1,261 @@
+# Decision graph: which decisions each kind of project needs before it can be quoted and built.
+# Loaded into Neo4j by graph/seed_neo4j.py; also used directly as the bundled fallback.
+#
+# (:ProjectType)-[:REQUIRES]->(:Decision)-[:BLOCKS]->(:Milestone)
+# (:Decision)-[:DEPENDS_ON]->(:Decision)
+# (:Decision)-[:ASKED_BY]->(:Question)
+
+milestones: [Quote, Design, Build, Launch]
+
+project_types:
+  website:
+    label: Website
+    keywords: [website, web site, site, landing page, web page, webpage, homepage, home page, online store,
+               ecommerce site, e-commerce site, portfolio site, wordpress, shopify, domain]
+    pack: website
+  mobile_app:
+    label: Mobile app
+    keywords: [app, mobile app, android, ios, iphone, play store, app store, application]
+    pack: general
+  branding:
+    label: Branding & logo
+    keywords: [logo, branding, brand identity, visiting card, business card, letterhead, brand kit]
+    pack: general
+  content:
+    label: Content & social media
+    keywords: [content, blog posts, articles, copywriting, social media, instagram, reels, posts, captions, youtube]
+    pack: general
+  dashboard:
+    label: Dashboard & reports
+    keywords: [dashboard, analytics, reports, report, power bi, excel, google sheets, kpi, admin dashboard]
+    pack: general
+  general:
+    label: General project
+    keywords: []
+    pack: general
+
+decisions:
+  goal:
+    label: Business goal
+    why: Decides what the work must achieve, so every later choice can be judged against it.
+    impact: 4
+    blocks: [Quote, Design]
+    synonyms: [goal, purpose, objective, want customers to, get more customers, increase sales, generate leads, bookings, enquiries]
+    questions:
+      friendly: "What's the main thing you want this to achieve, e.g. more orders, bookings, enquiries or just being findable online?"
+      formal: "What is the primary objective of the project (for example online orders, bookings, enquiries or information)?"
+      hinglish: "Iska main goal kya hai? Online orders, bookings, enquiries, ya sirf information dikhana?"
+
+  audience:
+    label: Business & audience
+    why: Who the work is for shapes the tone, content and features.
+    impact: 3
+    blocks: [Design]
+    synonyms: [customers, audience, users, visitors, students, clients, people in, for my]
+    questions:
+      friendly: "Who are your main customers, and is there anything special about them we should design for?"
+      formal: "Could you describe your business and its primary audience?"
+      hinglish: "Aapke main customers kaun hain? Unke hisaab se design karna hai."
+
+  pages:
+    label: Pages / sitemap
+    why: The number of pages is the biggest driver of effort and price.
+    impact: 5
+    depends_on: [goal]
+    blocks: [Quote, Design, Build]
+    deliverable: Sitemap with the agreed list of pages
+    synonyms: [pages, sitemap, home page, about page, contact page, menu page, sections]
+    questions:
+      friendly: "Which pages do you need? For example Home, About, Menu, Gallery and Contact."
+      formal: "Please list the pages the website should include (for example Home, About, Services, Contact)."
+      hinglish: "Website mein kaun kaun se pages chahiye? Jaise Home, About, Menu, Contact."
+
+  features:
+    label: Key features
+    why: Features like ordering, booking or payments can multiply the effort.
+    impact: 5
+    depends_on: [goal]
+    blocks: [Quote, Build]
+    deliverable: Agreed feature list (e.g. contact form, booking, ordering)
+    synonyms: [features, functionality, online ordering, booking, payment, login, contact form, whatsapp, gallery, blog, cart]
+    questions:
+      friendly: "Which features must it have on day one, e.g. online ordering, table booking, payments or a contact form?"
+      formal: "Which functional features are required at launch (for example ordering, bookings, payments, contact forms)?"
+      hinglish: "Kaunse features zaroori hain? Online order, table booking, payment, ya sirf contact form?"
+
+  cms:
+    label: Content updates after launch
+    why: If the client edits content themselves, an admin panel or CMS is needed.
+    impact: 3
+    depends_on: [features]
+    blocks: [Build]
+    synonyms: [update myself, admin panel, cms, change the menu, edit content, update prices, menu changes every week]
+    questions:
+      friendly: "After launch, will you want to update things like the menu, prices or photos yourself?"
+      formal: "Will your team need to edit content after launch? If so, how often?"
+      hinglish: "Launch ke baad menu, prices ya photos aap khud update karenge?"
+
+  content:
+    label: Content & photos
+    why: Missing text and photos are the most common cause of delays.
+    impact: 4
+    blocks: [Design, Launch]
+    deliverable: Text, photos and logo (and who provides them)
+    synonyms: [content, photos, images, text, logo, pictures, copy, will provide, content writing]
+    questions:
+      friendly: "Will you provide the text and photos, or should we write content and arrange photos too?"
+      formal: "Who will provide the written content, images and logo?"
+      hinglish: "Text aur photos aap denge, ya content likhna aur photos arrange karna bhi humein hai?"
+
+  design_style:
+    label: Look & feel
+    why: Without examples, design rounds multiply.
+    impact: 3
+    blocks: [Design]
+    deliverable: Homepage design mock-up for approval
+    synonyms: [design, look, style, colours, theme, modern, minimal, branding]
+    questions:
+      friendly: "Can you share 2–3 websites or apps whose look you like, and any brand colours?"
+      formal: "Please share two or three reference designs and any brand colours or guidelines."
+      hinglish: "2–3 aisi websites bhejiye jinka design aapko pasand hai, aur brand colours bhi."
+
+  references:
+    label: Reference examples
+    why: A reference turns taste into something concrete, but only if it is clear what to copy.
+    impact: 2
+    depends_on: [design_style]
+    blocks: [Design]
+    synonyms: [like, similar to, same as, inspired by, reference, example]
+    questions:
+      friendly: "Is there a site you'd like this to resemble? What exactly do you like about it?"
+      formal: "Are there reference examples, and which aspects of them should we follow?"
+      hinglish: "Koi reference website hai? Usmein kya pasand hai, design ya features?"
+
+  platform:
+    label: Platform / technology
+    why: WordPress, Shopify or custom code changes cost, timeline and who can maintain it.
+    impact: 3
+    depends_on: [features, cms]
+    blocks: [Quote, Build]
+    synonyms: [wordpress, shopify, wix, react, custom, platform, technology, android, ios]
+    questions:
+      friendly: "Do you have a preference for the platform (WordPress, Shopify, custom), or should we suggest one?"
+      formal: "Is there a required platform or technology, or would you like a recommendation?"
+      hinglish: "Platform ki koi preference hai (WordPress, Shopify, custom), ya hum suggest karein?"
+
+  domain_hosting:
+    label: Domain & hosting
+    why: Someone has to buy and own the domain and hosting; it affects launch and running costs.
+    impact: 3
+    blocks: [Launch]
+    deliverable: Domain and hosting set up (owned by the client)
+    synonyms: [domain, hosting, server, .com, .in, website address]
+    questions:
+      friendly: "Do you already have a domain name and hosting, or should we set them up for you?"
+      formal: "Do you already own a domain and hosting, or should these be included?"
+      hinglish: "Domain aur hosting pehle se hai, ya hum setup karein?"
+
+  budget:
+    label: Budget range
+    why: Without a budget range, the scope can't be sized or prioritised.
+    impact: 5
+    depends_on: [pages, features]
+    blocks: [Quote]
+    synonyms: [budget, price, cost, rupees, rs, inr, lakh, k, quote, payment terms]
+    questions:
+      friendly: "What budget range do you have in mind, roughly? Even a range like ₹15k–₹40k helps a lot."
+      formal: "Could you share an approximate budget range for this project?"
+      hinglish: "Budget roughly kitna socha hai? ₹15k–₹40k jaisa range bhi chalega."
+
+  deadline:
+    label: Launch date
+    why: A date decides the schedule, the team size and sometimes the price.
+    impact: 5
+    depends_on: [pages, features, content]
+    blocks: [Quote, Launch]
+    synonyms: [deadline, launch, live by, date, weeks, days, month, by, before, asap, urgent]
+    questions:
+      friendly: "By what date do you need it live? Is that date fixed, e.g. for an opening or event?"
+      formal: "What is the required launch date, and is it a fixed deadline?"
+      hinglish: "Kis date tak live chahiye? Woh date fixed hai, jaise koi opening ya event?"
+
+  revisions:
+    label: Revision rounds
+    why: Unlimited revisions are the most common source of disputes.
+    impact: 3
+    blocks: [Quote, Design]
+    deliverable: Agreed number of revision rounds
+    synonyms: [revisions, changes, iterations, rounds, feedback]
+    questions:
+      friendly: "How many rounds of changes would you like included? Two rounds is common."
+      formal: "How many revision rounds should be included in the quote?"
+      hinglish: "Kitne rounds ke changes include karein? Usually 2 rounds hote hain."
+
+  approver:
+    label: Decision maker
+    why: Knowing who approves avoids late surprises and re-work.
+    impact: 3
+    blocks: [Design, Launch]
+    synonyms: [approve, decide, partner, owner, boss, final say, sign off]
+    questions:
+      friendly: "Who will give the final approval: you, or someone else as well?"
+      formal: "Who is the final decision maker for approvals?"
+      hinglish: "Final approval kaun dega? Sirf aap, ya koi aur bhi?"
+
+  seo:
+    label: SEO & Google listing
+    why: Basic SEO is quick; ongoing SEO is a separate service.
+    impact: 2
+    depends_on: [pages, content]
+    blocks: [Launch]
+    deliverable: Basic on-page SEO and Google Business Profile link
+    synonyms: [seo, google, search, ranking, google maps listing]
+    questions:
+      friendly: "Do you want basic SEO set up at launch, or ongoing work to rank higher on Google?"
+      formal: "Should SEO be limited to launch setup, or include ongoing optimisation?"
+      hinglish: "Launch par basic SEO chahiye, ya Google ranking ke liye ongoing kaam bhi?"
+
+  maintenance:
+    label: Support after launch
+    why: Support after launch has to be agreed and priced up front.
+    impact: 2
+    blocks: [Launch]
+    deliverable: Post-launch support period agreed
+    synonyms: [maintenance, support, amc, updates, after launch]
+    questions:
+      friendly: "After launch, would you like us to handle updates and fixes, e.g. a monthly support plan?"
+      formal: "Is post-launch maintenance required? If so, for how long?"
+      hinglish: "Launch ke baad maintenance/support chahiye? Kitne time ke liye?"
+
+  scope:
+    label: Scope of work
+    why: An exact list of what will be delivered is the base of any quote.
+    impact: 5
+    depends_on: [goal]
+    blocks: [Quote, Build]
+    deliverable: Exact list of deliverables and quantities
+    synonyms: [deliverables, scope, need, logo, posts, reels, screens, app, dashboard, quantity]
+    questions:
+      friendly: "Could you list exactly what you need delivered, with quantities (e.g. 1 logo + 10 posts)?"
+      formal: "Please list all deliverables with quantities."
+      hinglish: "Exact kya kya deliver karna hai, quantity ke saath bata dijiye (jaise 1 logo + 10 posts)."
+
+  deliverables_format:
+    label: Formats & handover
+    why: File formats, source files and platforms decide what 'done' means.
+    impact: 3
+    depends_on: [scope]
+    blocks: [Launch]
+    deliverable: Final files / handover in the agreed formats
+    synonyms: [png, jpg, svg, pdf, source files, figma, formats, play store, handover]
+    questions:
+      friendly: "In what format do you need the final work, e.g. PNG, PDF, source files, or published live?"
+      formal: "What final formats and handover are expected (for example source files or publishing)?"
+      hinglish: "Final files kis format mein chahiye? PNG, PDF, source files, ya live publish?"
+
+packs:
+  website: [goal, audience, pages, features, cms, content, design_style, references, platform, domain_hosting,
+            budget, deadline, revisions, approver, seo, maintenance]
+  general: [goal, audience, scope, features, content, design_style, references, platform, deliverables_format,
+            budget, deadline, revisions, approver]
+

@@ -1,0 +1,52 @@
+# Vague-wording lexicon.
+# Each group maps loose phrases to the decision they leave open.
+# Terms are matched case-insensitively on word boundaries; longer terms win.
+
+groups:
+  speed:
+    field: deadline
+    reason: No date or duration is given, so the work can't be scheduled or priced.
+    could_mean: ["Within 1 week", "Within 2 weeks", "Within 1 month"]
+    terms: [asap, a.s.a.p, as soon as possible, quickly, quick, urgent, urgently, soon, fast delivery, immediately,
+            at the earliest, right away, jaldi, jaldi se, jaldi chahiye, turant]
+
+  style:
+    field: design_style
+    reason: Style words mean different things to different people; they need examples.
+    could_mean: ["Minimal, lots of white space", "Bold colours and big photos", "Like a reference site you share"]
+    terms: [modern, sleek, clean, simple, minimal, minimalist, attractive, beautiful, premium, classy,
+            professional looking, professional, eye-catching, eye catching, unique, creative, cool, stylish,
+            trendy, fancy, elegant, aesthetic, catchy, simple sa, achha sa, accha sa, badhiya, mast]
+
+  budget:
+    field: budget
+    reason: There is no number, so the scope can't be sized against it.
+    could_mean: ["Under ₹15k", "₹15k–₹40k", "Above ₹40k"]
+    terms: [flexible, budget is flexible, reasonable, affordable, cheap, low budget, low cost, not too expensive,
+            budget friendly, budget-friendly, within budget, best price, kam budget, sasta, kam paise]
+
+  scope:
+    field: features
+    reason: An open-ended scope can grow without limit; it needs an exact list.
+    could_mean: ["Only the features listed so far", "A standard package you propose", "A full list from the client"]
+    terms: [etc, etc., and so on, all the features, all features, everything, basic features, standard features,
+            all necessary features, full functionality, user friendly, user-friendly, easy to use, advanced features]
+
+  pages_vague:
+    field: pages
+    reason: The number of pages decides effort and price, and it isn't fixed.
+    could_mean: ["1 page (single landing page)", "About 5 pages", "10+ pages"]
+    terms: [some pages, few pages, a few pages, couple of pages, multiple pages, many pages, kuch pages]
+
+  seo_vague:
+    field: seo
+    reason: '"Ranking on Google" can mean basic setup or months of ongoing SEO work.'
+    could_mean: ["Basic on-page SEO at launch", "Google Business Profile setup", "Ongoing monthly SEO"]
+    terms: [seo friendly, seo-friendly, good seo, rank on google, top of google, first page of google,
+            rank higher, google ranking, best seo]
+
+  quality:
+    field: design_style
+    reason: '"Best" or "high quality" is not measurable without examples or criteria.'
+    could_mean: ["Matches a reference site", "Passes an agreed checklist", "Approved by the client after 2 rounds"]
+    terms: [the best, high quality, top quality, world class, world-class, perfect, amazing, awesome, superb]

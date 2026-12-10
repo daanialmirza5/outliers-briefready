@@ -1,0 +1,162 @@
+"""Decision graph access.
+
+``BundledGraph`` reads ``data/decision-graph.yaml``. ``Neo4jGraph`` (see
+``neo4j_graph.py``) serves the same interface from Neo4j with a vector index.
+``get_graph()`` picks Neo4j when it is configured and reachable, and falls back
+to the bundled copy otherwise, so the user always gets a brief.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal, Protocol
+
+import yaml
+
+from .embed import cosine, embed
+
+log = logging.getLogger(__name__)
+DATA = Path(__file__).resolve().parent.parent / "data"
+
+
+@dataclass(frozen=True)
+class Decision:
+    key: str
+    label: str
+    why: str
+    impact: int
+    questions: dict[str, str]
+    depends_on: tuple[str, ...] = ()
+    blocks: tuple[str, ...] = ()
+    deliverable: str | None = None
+    synonyms: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ProjectType:
+    key: str
+    label: str
+    keywords: tuple[str, ...]
+    pack: str
+
+
+@dataclass
+class GraphData:
+    types: dict[str, ProjectType]
+    decisions: dict[str, Decision]
+    packs: dict[str, list[str]]
+    vectors: dict[str, list[float]] = field(default_factory=dict)
+
+
+class DecisionGraph(Protocol):
+    source: Literal["neo4j", "bundled"]
+
+    def project_type(self, key: str) -> ProjectType: ...
+    def all_types(self) -> list[ProjectType]: ...
+    def pack(self, type_key: str) -> list[Decision]: ...
+    def decision(self, key: str) -> Decision | None: ...
+    def dependents(self, key: str, type_key: str) -> int: ...
+    def match_decisions(self, phrase: str, type_key: str, k: int = 3) -> list[tuple[str, float]]: ...
+
+
+def load_graph_data(path: Path | None = None) -> GraphData:
+    raw = yaml.safe_load((path or DATA / "decision-graph.yaml").read_text(encoding="utf-8"))
+    decisions = {
+        k: Decision(
+            key=k,
+            label=v["label"],
+            why=v["why"],
+            impact=int(v["impact"]),
+            questions=dict(v["questions"]),
+            depends_on=tuple(v.get("depends_on", [])),
+            blocks=tuple(v.get("blocks", [])),
+            deliverable=v.get("deliverable"),
+            synonyms=tuple(v.get("synonyms", [])),
+        )
+        for k, v in raw["decisions"].items()
+    }
+    types = {
+        k: ProjectType(key=k, label=v["label"], keywords=tuple(v.get("keywords", [])), pack=v["pack"])
+        for k, v in raw["project_types"].items()
+    }
+    packs = {k: list(v) for k, v in raw["packs"].items()}
+    for name, keys in packs.items():
+        unknown = [k for k in keys if k not in decisions]
+        if unknown:
+            raise ValueError(f"pack {name} references unknown decisions {unknown}")
+    vectors = {k: embed(" ".join([d.label, *d.synonyms])) for k, d in decisions.items()}
+    return GraphData(types=types, decisions=decisions, packs=packs, vectors=vectors)
+
+
+class BundledGraph:
+    source: Literal["neo4j", "bundled"] = "bundled"
+
+    def __init__(self, data: GraphData | None = None):
+        self.data = data or load_graph_data()
+
+    def project_type(self, key: str) -> ProjectType:
+        return self.data.types.get(key) or self.data.types["general"]
+
+    def all_types(self) -> list[ProjectType]:
+        return list(self.data.types.values())
+
+    def pack(self, type_key: str) -> list[Decision]:
+        pack_name = self.project_type(type_key).pack
+        return [self.data.decisions[k] for k in self.data.packs[pack_name]]
+
+    def decision(self, key: str) -> Decision | None:
+        return self.data.decisions.get(key)
+
+    def dependents(self, key: str, type_key: str) -> int:
+        return sum(1 for d in self.pack(type_key) if key in d.depends_on)
+
+    def match_decisions(self, phrase: str, type_key: str, k: int = 3) -> list[tuple[str, float]]:
+        q = embed(phrase)
+        keys = [d.key for d in self.pack(type_key)]
+        scored = sorted(((key, cosine(q, self.data.vectors[key])) for key in keys), key=lambda t: -t[1])
+        return scored[:k]
+
+
+def classify(text: str, graph: DecisionGraph) -> str:
+    """Pick the project type with the strongest keyword evidence."""
+    low = text.casefold()
+    best, best_score = "general", 0.0
+    for t in graph.all_types():
+        score = 0.0
+        for i, kw in enumerate(t.keywords):
+            hits = len(re.findall(rf"(?<![a-z]){re.escape(kw)}(?![a-z])", low))
+            weight = 2.5 if i == 0 else (1.5 if " " in kw else 1.0)  # first keyword is the type's main noun
+            score += hits * weight
+        if score > best_score:
+            best, best_score = t.key, score
+    return best
+
+
+@lru_cache(maxsize=1)
+def _bundled() -> BundledGraph:
+    return BundledGraph()
+
+
+_neo4j_failed_at: float | None = None
+
+
+def get_graph() -> DecisionGraph:
+    """Neo4j if configured and healthy, otherwise the bundled graph."""
+    global _neo4j_failed_at
+    import time
+
+    if os.getenv("NEO4J_URI") and os.getenv("NEO4J_PASSWORD"):
+        if _neo4j_failed_at is None or time.time() - _neo4j_failed_at > 60:
+            try:
+                from .neo4j_graph import get_neo4j_graph
+
+                return get_neo4j_graph()
+            except Exception as exc:  # pragma: no cover - depends on network
+                _neo4j_failed_at = time.time()
+                log.warning("Neo4j unavailable, using bundled graph: %s", exc)
+    return _bundled()
