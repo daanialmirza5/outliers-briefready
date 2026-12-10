@@ -70,7 +70,7 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
           />
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-3 py-2.5">
             <span id="request-hint" className={`text-xs tabular-nums ${input.length > MAX ? "text-destructive font-semibold" : "text-muted-foreground"}`}>
-              {input.length > MAX ? `${input.length.toLocaleString()} / ${MAX.toLocaleString()}: please shorten it` : `${input.length.toLocaleString()} characters · Ctrl + Enter to review`}
+              {input.length > MAX ? `${input.length.toLocaleString()} / ${MAX.toLocaleString()}: please shorten it` : `${input.length.toLocaleString()} characters. Press Ctrl + Enter to review`}
             </span>
             <Button type="submit" size="lg" disabled={!input.trim() || busy || input.length > MAX} className="px-4 text-[0.95rem]">
               {busy ? <Loader2 className="animate-spin" /> : null}

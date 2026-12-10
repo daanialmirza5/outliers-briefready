@@ -78,12 +78,12 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
       id={`finding-${item.id}`}
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, height: 0 }}
+      exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0, marginTop: -8 }}
       transition={{ duration: 0.2 }}
       onMouseEnter={() => actions.onHover(item.id)}
       onMouseLeave={() => actions.onHover(null)}
       onFocus={() => actions.onHover(item.id)}
-      className={`group relative scroll-mt-24 rounded-lg py-3 pr-2 pl-4 transition-colors ${
+      className={`group relative scroll-mt-24 overflow-hidden rounded-lg py-3 pr-2 pl-4 transition-colors ${
         isMissing ? "gap-slot bg-card/60" : "bg-card"
       } ${active ? "ring-2 ring-foreground" : ""}`}
     >

@@ -160,14 +160,15 @@
 }
 
 /* "To be confirmed" inside the brief editor */
+/* "To be confirmed": an empty blank on a form, deliberately not one of the three highlighter colours */
 .brief-doc mark {
-  background: var(--vague);
-  color: var(--vague-ink);
+  background: transparent;
+  color: var(--muted-foreground);
+  border: 1px dashed color-mix(in oklab, var(--muted-foreground) 55%, transparent);
   border-radius: 0.3em;
-  padding: 0.02em 0.35em;
-  font-weight: 600;
+  padding: 0 0.4em;
+  font-weight: 500;
 }
-.dark .brief-doc mark { color: var(--vague-ink); }
 .brief-doc h1 { font-size: 1.55rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; margin: 0 0 0.4rem; }
 .brief-doc h2 { font-size: 1.02rem; font-weight: 700; margin: 1.15rem 0 0.35rem; }
 .brief-doc p { margin: 0.3rem 0; line-height: 1.55; }
@@ -203,5 +204,5 @@
   body * { visibility: hidden !important; }
   .print-area, .print-area * { visibility: visible !important; }
   .print-area { display: block !important; position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0 8mm; color: #000; background: #fff; }
-  .print-area mark { background: #fff2a8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-area mark { background: none !important; color: #444 !important; border: 1px dashed #888; border-radius: 3px; padding: 0 3px; }
 }
