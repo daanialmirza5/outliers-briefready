@@ -67,10 +67,16 @@ def _hedged(text: str, start: int, end: int) -> tuple[int, int] | None:
     return None
 
 
+def _negation_start(text: str, start: int) -> int | None:
+    """Where the negation before ``start`` begins ("No online payments"), or None if there is none."""
+    lo = max(0, start - 28)
+    window = re.split(r"[.!?;\n]|,\s|\bbut\b", text[lo:start])[-1]
+    m = NEGATION.search(window)
+    return start - len(window) + m.start() if m else None
+
+
 def _negated(text: str, start: int) -> bool:
-    window = text[max(0, start - 28) : start]
-    window = re.split(r"[.!?;\n]|,\s|\bbut\b", window)[-1]
-    return bool(NEGATION.search(window))
+    return _negation_start(text, start) is not None
 
 
 def _cap(s: str) -> str:
@@ -244,13 +250,22 @@ _FEATURES = [(name, re.compile(rf"\b(?:{rx})", I)) for name, rx in FEATURES]
 def find_features(text: str) -> list[Finding]:
     out = []
     for name, rx in _FEATURES:
+        wanted = excluded = False  # the first "wanted" and the first "excluded" mention; both kept so a contradiction shows
         for m in rx.finditer(text):
-            if _negated(text, m.start()):
-                out.append(Finding("features", f"Not needed: {name.lower()}", m.start(), m.end(),
-                                   reason="The client excluded this, which narrows the scope."))
-            else:
+            neg = _negation_start(text, m.start())
+            if neg is not None:
+                # quote from the negation when it is right before the feature, so it reads "No online payments"
+                gap = text[neg : m.start()]
+                start = neg if len(gap) <= 20 and not re.search(r"\b(?:or|and)\b|,", gap, I) else m.start()
+                if not excluded:
+                    out.append(Finding("features", f"Not needed: {name.lower()}", start, m.end(),
+                                       reason="The client excluded this, which narrows the scope."))
+                excluded = True
+            elif not wanted:
                 out.append(Finding("features", name, m.start(), m.end()))
-            break  # one finding per feature
+                wanted = True
+            if wanted and excluded:
+                break
     return out
 
 

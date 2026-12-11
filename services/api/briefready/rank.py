@@ -37,21 +37,62 @@ def _join_options(opts: list[str]) -> str:
     return " / ".join(opts[:3])
 
 
+_CONFLICT_Q = {
+    "friendly": 'You mentioned both {a} and {b}. Which one should we go with?',
+    "formal": 'The message mentions both {a} and {b}. Could you confirm which one applies?',
+    "hinglish": 'Aapne {a} aur {b} dono likha hai. Inme se final kaunsa hai?',
+}
+_CONFLICT_FEATURE_Q = {
+    "friendly": 'You mentioned {a} but also {b}. Do you need {f} at launch, later, or not at all?',
+    "formal": 'The message says {a} and also {b}. Is {f} required at launch, in a later phase, or not at all?',
+    "hinglish": 'Aapne {a} aur {b} dono likha hai. {F} launch par chahiye, baad mein, ya bilkul nahi?',
+}
+CONFLICT_BONUS = 1.0  # a contradiction blocks the quote more than any single open point
+
+
+def _conflict_questions(items: list[Item], graph: DecisionGraph, type_key: str) -> list[Question]:
+    groups: dict[str, list[Item]] = {}
+    for it in items:
+        if it.conflict and it.label is Label.UNCLEAR:
+            groups.setdefault(it.conflict, []).append(it)
+    out = []
+    for cid, group in groups.items():
+        if len(group) < 2:
+            continue
+        first, second = group[0], group[1]
+        d = graph.decision(first.field)
+        a = f'"{first.quote.text if first.quote else first.value}"'
+        b = f'"{second.quote.text if second.quote else second.value}"'
+        if first.field == "features":
+            f = first.value.split(":", 1)[-1].strip().lower()
+            text = {t: q.format(a=a, b=b, f=f, F=f[:1].upper() + f[1:]) for t, q in _CONFLICT_FEATURE_Q.items()}
+        else:
+            text = {t: q.format(a=a, b=b) for t, q in _CONFLICT_Q.items()}
+        impact = d.impact if d else first.impact
+        score = impact + CONFLICT_BONUS + (0.05 * graph.dependents(first.field, type_key) if d else 0)
+        out.append(Question(id=f"q-{cid}", field=first.field, text=text, why="The client said two different things; the quote depends on which is right.",
+                            score=round(score, 3), based_on=Label.UNCLEAR, quote=first.quote.text if first.quote else None))
+    return out
+
+
 def build_questions(items: list[Item], graph: DecisionGraph, type_key: str) -> list[Question]:
     status = decision_status([i for i in items if i.label is not Label.MISSING])
+    conflict_qs = _conflict_questions(items, graph, type_key)
     first_unclear: dict[str, Item] = {}
     for it in items:
-        if it.label is Label.UNCLEAR and it.field not in first_unclear:
+        if it.label is Label.UNCLEAR and it.field not in first_unclear and not it.conflict:
             first_unclear[it.field] = it
 
     pack_keys = [d.key for d in graph.pack(type_key)]
     candidates = list(dict.fromkeys(pack_keys + list(first_unclear)))  # pack order, then extra unclear fields
 
-    questions: list[Question] = []
+    questions: list[Question] = list(conflict_qs)
     for key in candidates:
         st = status.get(key, Label.MISSING)
         if st is Label.CONFIRMED:
             continue
+        if st is Label.UNCLEAR and key not in first_unclear:
+            continue  # only conflict items are unclear here, and their question is already asked
         d = graph.decision(key)
         if d is None:
             continue

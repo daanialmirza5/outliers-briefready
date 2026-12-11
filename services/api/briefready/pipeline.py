@@ -1,7 +1,7 @@
 """The 8-stage brief pipeline as a LangGraph state graph.
 
 intake -> classify -> (extract_rules || extract_ai) -> verify -> [retry_ai -> verify]
-       -> label_gaps -> rank -> compose
+       -> conflicts -> label_gaps -> rank -> compose
 
 The AI branch is optional. If no provider is configured, or it fails, the
 rules branch alone still produces a complete brief.
@@ -19,12 +19,13 @@ from langgraph.graph import END, START, StateGraph
 
 from .ai_extract import ai_extract, merge
 from .compose import build_checklist, compose_brief, confirmed_only, counts
+from .conflicts import detect, resolve, summarize
 from .extract import extract_rules
 from .gaps import find_gaps
 from .graph import DecisionGraph, classify, get_graph
 from .guard import check_injection, drop_injected
 from .llm import ai_available
-from .models import AnalyzeResponse, Brief, ChecklistItem, Counts, Item, Meta, Question, StageTiming
+from .models import AnalyzeResponse, Brief, ChecklistItem, Conflict, Counts, Item, Meta, Question, StageTiming
 from .pii import mask
 from .text import clean_input
 
@@ -48,6 +49,7 @@ class State(TypedDict, total=False):
     checklist: list[ChecklistItem]
     brief: Brief
     counts: Counts
+    conflicts: list[Conflict]
     timings: Annotated[list[StageTiming], operator.add]
     warnings: Annotated[list[str], operator.add]
 
@@ -108,7 +110,10 @@ def build_app(graph: DecisionGraph):
     def needs_retry(s: State) -> str:
         if s.get("ai_rejected") and 0 < s.get("ai_attempts", 0) <= MAX_AI_RETRIES:
             return "retry_ai"
-        return "label_gaps"
+        return "conflicts"
+
+    def conflicts_node(s: State) -> dict[str, Any]:
+        return {"items": detect(s["items"], [s["request"]])}
 
     def gaps_node(s: State) -> dict[str, Any]:
         return {"items": find_gaps(s["items"], graph, s["project_type"])}
@@ -121,12 +126,13 @@ def build_app(graph: DecisionGraph):
     def compose_node(s: State) -> dict[str, Any]:
         items, t = s["items"], s["project_type"]
         brief = compose_brief(confirmed_only(items), graph, t, s["request"], s["questions"])
-        return {"brief": brief, "checklist": build_checklist(items, graph, t), "counts": counts(items, graph, t)}
+        return {"brief": brief, "checklist": build_checklist(items, graph, t), "counts": counts(items, graph, t),
+                "conflicts": summarize(items, graph, t)}
 
     g = StateGraph(State)
     for name, fn in [
         ("intake", intake), ("classify", classify_node), ("extract_rules", rules_node), ("extract_ai", ai_node),
-        ("verify", verify_node), ("retry_ai", retry_node), ("label_gaps", gaps_node), ("rank", rank_node),
+        ("verify", verify_node), ("retry_ai", retry_node), ("conflicts", conflicts_node), ("label_gaps", gaps_node), ("rank", rank_node),
         ("compose", compose_node),
     ]:
         g.add_node(name, _timed(name, fn))
@@ -135,8 +141,9 @@ def build_app(graph: DecisionGraph):
     g.add_edge("classify", "extract_rules")
     g.add_edge("classify", "extract_ai")
     g.add_edge(["extract_rules", "extract_ai"], "verify")
-    g.add_conditional_edges("verify", needs_retry, {"retry_ai": "retry_ai", "label_gaps": "label_gaps"})
+    g.add_conditional_edges("verify", needs_retry, {"retry_ai": "retry_ai", "conflicts": "conflicts"})
     g.add_edge("retry_ai", "verify")
+    g.add_edge("conflicts", "label_gaps")
     g.add_edge("label_gaps", "rank")
     g.add_edge("rank", "compose")
     g.add_edge("compose", END)
@@ -167,7 +174,7 @@ def analyze(text: str, project_type: str | None = None, graph: DecisionGraph | N
     )
     return AnalyzeResponse(
         request=s["request"], items=s["items"], questions=s["questions"], checklist=s["checklist"],
-        brief=s["brief"], counts=s["counts"], meta=meta,
+        brief=s["brief"], counts=s["counts"], meta=meta, conflicts=s.get("conflicts", []),
     )
 
 
@@ -204,7 +211,7 @@ def recompose(
             # a user-confirmed detail without a quote is the user's own decision; keep it but mark it
             it = it.model_copy(update={"verified": True, "quote": None})
         clean.append(it)
-    present = [i for i in clean if i.label.value != "missing"]
+    present = detect(resolve([i for i in clean if i.label.value != "missing"]), [request, *replies])
     full = find_gaps(present, graph, project_type)
     questions = build_questions(full, graph, project_type)
     confirmed = confirmed_only([i for i in full if i.quote is not None and i.source.value != "user"])
@@ -214,7 +221,8 @@ def recompose(
     meta = Meta(project_type=ptype.key, project_type_label=ptype.label, mode="rules", graph_source=graph.source,
                 stages=[StageTiming(stage=stage, ms=round((time.perf_counter() - t0) * 1000, 2))])
     return AnalyzeResponse(request=request, items=full, questions=questions, checklist=build_checklist(full, graph, project_type),
-                           brief=brief, counts=counts(full, graph, project_type), meta=meta, replies=replies)
+                           brief=brief, counts=counts(full, graph, project_type), meta=meta, replies=replies,
+                           conflicts=summarize(full, graph, project_type))
 
 
 def _user_confirmed(items: list[Item]):

@@ -33,6 +33,7 @@ export const STAGES: { key: string; label: string; server: string[] }[] = [
   { key: "classify", label: "Detect project type", server: ["classify"] },
   { key: "extract", label: "Extract requirements", server: ["extract_rules", "extract_ai"] },
   { key: "verify", label: "Verify every quote", server: ["verify", "retry_ai"] },
+  { key: "conflicts", label: "Check for contradictions", server: ["conflicts"] },
   { key: "label", label: "Label and find gaps", server: ["label_gaps"] },
   { key: "rank", label: "Rank client questions", server: ["rank"] },
   { key: "brief", label: "Write the brief", server: ["compose"] },

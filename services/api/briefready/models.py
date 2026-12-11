@@ -58,6 +58,8 @@ class Item(BaseModel):
     could_mean: list[str] = Field(default_factory=list)
     verified: bool = False
     impact: int = Field(default=3, ge=1, le=5)
+    # items that contradict each other share a conflict id; none of them reaches the brief until one is chosen
+    conflict: str | None = Field(default=None, max_length=40)
 
 
 class ConfirmedItem(BaseModel):
@@ -152,6 +154,18 @@ class Change(BaseModel):
     quote: str | None = None
 
 
+class Conflict(BaseModel):
+    """Two statements in the client's own words that cannot both be true, or a scope the budget may not cover."""
+
+    id: str
+    kind: Literal["contradiction", "risk"]
+    field: str
+    field_label: str = ""
+    message: str
+    quotes: list[str] = Field(default_factory=list)
+    item_ids: list[str] = Field(default_factory=list)
+
+
 class AnalyzeResponse(BaseModel):
     request: str
     items: list[Item]
@@ -162,6 +176,7 @@ class AnalyzeResponse(BaseModel):
     meta: Meta
     replies: list[str] = Field(default_factory=list)
     changes: list[Change] = Field(default_factory=list)
+    conflicts: list[Conflict] = Field(default_factory=list)
 
 
 MAX_REPLIES = 10

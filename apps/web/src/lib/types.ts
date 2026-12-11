@@ -34,6 +34,18 @@ export interface Item {
   could_mean: string[];
   verified: boolean;
   impact: number;
+  /** items that contradict each other share an id; none reaches the brief until one is chosen */
+  conflict?: string | null;
+}
+
+export interface Conflict {
+  id: string;
+  kind: "contradiction" | "risk";
+  field: string;
+  field_label: string;
+  message: string;
+  quotes: string[];
+  item_ids: string[];
 }
 
 export interface Question {
@@ -98,6 +110,8 @@ export interface AnalyzeResponse {
   replies?: string[];
   /** what the latest reply changed; empty after a plain recompose */
   changes?: Change[];
+  /** contradictions in the client's words, and budget-vs-scope risks */
+  conflicts?: Conflict[];
 }
 
 export interface Sample {

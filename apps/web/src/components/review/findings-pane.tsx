@@ -21,6 +21,17 @@ export interface FindingActions {
   remove: (id: string) => void;
 }
 
+const HEDGE = ["Must-have at launch", "Nice to have later", "Not needed"];
+
+/** A "could mean" choice as the value it stands for: for hedged items the choice qualifies the thing itself. */
+export function choiceValue(item: Item, opt: string): string {
+  if (item.could_mean.length !== HEDGE.length || !HEDGE.every((h, i) => item.could_mean[i] === h)) return opt;
+  const base = item.value.replace(/^(not needed|later phase):\s*/i, "").trim();
+  const name = base.charAt(0).toUpperCase() + base.slice(1);
+  if (opt === HEDGE[0]) return name;
+  return `${opt === HEDGE[1] ? "Later phase" : "Not needed"}: ${name}`;
+}
+
 const ICON: Record<Label, React.ComponentType<{ className?: string }>> = {
   confirmed: Check,
   unclear: Waves,
@@ -108,6 +119,9 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
               {item.field_label || item.field}
             </span>
             <SourceBadge item={item} />
+            {item.conflict && item.label === "unclear" ? (
+              <span className="rounded bg-vague/25 px-1.5 py-0.5 text-[0.7rem] font-semibold text-vague-ink">Contradiction</span>
+            ) : null}
           </div>
 
           {isMissing ? (
@@ -128,7 +142,7 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
                     <button
                       key={opt}
                       type="button"
-                      onClick={() => actions.update(item.id, { label: "confirmed", value: opt, source: "user", verified: true })}
+                      onClick={() => actions.update(item.id, { label: "confirmed", value: choiceValue(item, opt), source: "user", verified: true })}
                       className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium hover:border-foreground/40 hover:bg-accent"
                     >
                       {opt}

@@ -15,6 +15,7 @@ import { type Draft, useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 import { BriefEditor } from "./brief-editor";
 import { ChecklistPanel } from "./checklist-panel";
+import { ConflictsPanel } from "./conflicts-panel";
 import { DecisionMap } from "./decision-map";
 import { ExportMenu } from "./export-menu";
 import { FindingsPane } from "./findings-pane";
@@ -195,6 +196,7 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
           </div>
         </div>
         <div className={`${pane === "findings" ? "block" : "hidden"} lg:block`}>
+          <ConflictsPanel conflicts={result.conflicts ?? []} items={result.items} actions={actions} onSelect={select} />
           <FindingsPane items={result.items} activeId={activeId} actions={actions} />
         </div>
         <div className={`${pane === "brief" ? "block" : "hidden"} lg:block`}>
