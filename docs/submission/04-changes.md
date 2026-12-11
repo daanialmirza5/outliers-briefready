@@ -9,6 +9,7 @@ Moved earlier
 Added
 - Client answer link: tap-to-answer page for the client that sends a numbered WhatsApp reply the reply loop reads.
 - Import of WhatsApp chats, emails, Word and PDF files, read in the browser.
+- Installable web app (manifest, service worker) with an Android share target: share a WhatsApp message or exported chat straight into BriefReady.
 - Read-only share link (brief inside the URL fragment, no server storage), voice dictation in English or Hindi, readiness score, and an evaluation harness with a held-out set.
 
 Changed, with reasons

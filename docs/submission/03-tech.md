@@ -22,6 +22,6 @@ Backend (services/api)
 Quality and delivery
 - pytest + Hypothesis (67 tests, 3 of them against a live Neo4j), ruff
 - Evaluation harness: 20 dev requests + 4 replies and a 12-request held-out set, all written examples labelled before their first run. Held-out: 96% precision, 71% recall of stated details, 100% of quotes exact, 0 invented quotes
-- Browser end-to-end test (puppeteer-core, 14 steps) of paste → review → edit → copy → reply → share → map → answer link on a phone → chat import → contradiction → mobile, run against the live site
+- Browser end-to-end test (puppeteer-core, 15 steps) of paste → review → edit → copy → reply → share → map → answer link on a phone → chat import → contradiction → installable share target → mobile, run against the live site
 - promptfoo suite for the AI prompt; n8n nightly check of the live engine
 - GitHub Actions CI (lint, tests, eval, type check, build, Docker build), Docker Compose for one-command local runs, Vercel for both web and API

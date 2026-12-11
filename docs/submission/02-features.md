@@ -3,6 +3,7 @@ Completed features (all live at https://outliers-briefready.vercel.app, no login
 Core workflow
 - Paste a client request (or dictate it in English or Hindi) and get a review in about 2 seconds
 - Or import the conversation: a WhatsApp chat export or copied messages (pick who the client is; only their messages are kept, without names or times), an email, a Word file or a PDF. Files are read in the browser and never uploaded
+- Installable app: on Android, BriefReady appears in the share sheet, so a WhatsApp message or an exported chat can be shared straight into it (nothing is uploaded)
 - Every point labelled Confirmed, Unclear or Missing
 - Confirmed and Unclear items quote the client's exact words; each quote is checked in code against the original text
 - Unclear items explain why and offer "could mean…" options to pick from
@@ -32,5 +33,5 @@ Safety and privacy
 Engineering
 - LangGraph pipeline of 9 stages (rules and AI extraction in parallel, verify → retry loop, conflict check), works fully without AI
 - Neo4j decision graph with a native vector index and seed script; bundled copy as fallback
-- 67 API tests, an evaluation harness with a dev set and a held-out set, a 14-step browser test run against the live site, promptfoo checks for the AI prompt, an n8n nightly live check
+- 67 API tests, an evaluation harness with a dev set and a held-out set, a 15-step browser test run against the live site, promptfoo checks for the AI prompt, an n8n nightly live check
 - GitHub Actions CI, Docker Compose, deployed on Vercel

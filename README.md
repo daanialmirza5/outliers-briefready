@@ -22,6 +22,7 @@ Built solo by Daanial Baig (Team Outliers) for Round 2 of the We Code Coders hac
 **Review a request**
 - Paste a message, or dictate one in English or Hindi. Ctrl+Enter starts the review. Four written sample requests let you try it in one click.
 - Or **import** the conversation: a WhatsApp chat export (Android or iPhone), copied WhatsApp messages, an email (.eml), a Word file or a PDF. Files are read in your browser and never uploaded. For a chat, pick who the client is; only their messages are kept, without names or times.
+- Or **share it from WhatsApp**: install BriefReady on Android (**Install app**, or Add to Home screen) and it appears in the share sheet. Share a message, or use *Export chat*, and it opens with the text in the box. The service worker hands the file to the page; nothing is uploaded.
 - Watch the pipeline run step by step: mask personal details, detect the project type, extract, verify every quote, label, rank and write.
 - See the original message highlighted:
   - green for confirmed, yellow for unclear

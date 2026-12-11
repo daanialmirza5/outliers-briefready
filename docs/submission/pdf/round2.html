@@ -110,7 +110,7 @@
   <div class="grid3" style="margin-top:6mm">
     <div class="card"><h4><span class="chip c-blue">Shipped early</span></h4><p><b>Client-reply loop</b> (planned for Round 3) and the <b>decision map</b> ("if time allows"). Paste the client's answer; settled points move to Confirmed quoting the reply.</p></div>
     <div class="card"><h4><span class="chip c-blue">Moved earlier</span></h4><p><b>Contradiction check.</b> "Live by 20 January" vs "within 2 weeks", a feature asked for and ruled out, a budget too small for the scope. Kept out of the brief until one side is chosen.</p></div>
-    <div class="card"><h4><span class="chip c-blue">Added</span></h4><p><b>Client answer link</b> (tap-to-answer form, sent back on WhatsApp), <b>import</b> of a WhatsApp chat, email, Word or PDF, read in the browser, plus a share link and dictation.</p></div>
+    <div class="card"><h4><span class="chip c-blue">Added</span></h4><p><b>Client answer link</b> (tap-to-answer form, sent back on WhatsApp), <b>import</b> of a WhatsApp chat, email, Word or PDF, read in the browser, and an <b>installable app</b> that WhatsApp can share into.</p></div>
   </div>
   <h3>Still open, stated plainly</h3>
   <ul class="tight" style="font-size:9pt">
@@ -226,6 +226,8 @@
       <div class="shot"><img src="../../screenshots/answer-form.png" alt="Client answer form on a phone"></div>
       <p class="cap"><b>Answer link.</b> The questions become a phone page with tap-to-answer choices from the decision graph, "Not sure yet" and free text. The client sends the answers back on WhatsApp; pasting them settles each point through the reply loop.</p>
       <p style="font-size:8.6pt">The form lives in the link's <code>#fragment</code>: no account, no database, nothing stored. In a check on the live site, answering the 7 questions with the offered choices took the cafe brief from 19% to 64% ready.</p>
+      <h3>Share straight from WhatsApp</h3>
+      <p style="font-size:8.6pt">BriefReady installs as an app. On Android it then appears in the share sheet: share a client's message, or <i>Export chat</i>, and it opens with the text in the box. The service worker hands the file to the page; nothing is uploaded.</p>
     </div>
   </div>
   <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>6 / 13</span></div>
@@ -324,7 +326,7 @@
         <tr><td>67 API tests (pytest + Hypothesis), ruff</td><td>CI</td></tr>
         <tr><td>Evaluation; fails on any invented quote or safety miss</td><td>CI</td></tr>
         <tr><td>TypeScript, ESLint, Next.js build, Docker build</td><td>CI</td></tr>
-        <tr><td>Browser test of 14 steps on the live site</td><td>by hand</td></tr>
+        <tr><td>Browser test of 15 steps on the live site</td><td>by hand</td></tr>
         <tr><td>promptfoo checks of the AI prompt</td><td>with a key</td></tr>
         <tr><td>n8n nightly check of the live engine</td><td>optional</td></tr>
       </table>
@@ -374,7 +376,7 @@
     <tr><td><b>Hinglish</b><br><span style="color:var(--muted)">Round 3 → partly Round 2</span></td><td>"jaldi chahiye", "simple sa", "budget kam hai", "2 hafte mein", "photos main de dunga" are understood. Devanagari stays in Round 3.</td></tr>
   </table>
   <h3>Added</h3>
-  <p style="font-size:9pt">Client answer link (tap-to-answer form, answers sent back on WhatsApp); import of WhatsApp chats, emails, Word files and PDFs in the browser; read-only share link (brief inside the URL fragment); voice dictation in English or Hindi; readiness score; "I know this" for missing decisions; evaluation harness with a frozen first run and a held-out set.</p>
+  <p style="font-size:9pt">Client answer link (tap-to-answer form, answers sent back on WhatsApp); import of WhatsApp chats, emails, Word files and PDFs in the browser; installable app that receives messages and chats shared from WhatsApp on Android; read-only share link (brief inside the URL fragment); voice dictation in English or Hindi; readiness score; "I know this" for missing decisions; evaluation harness with a frozen first run and a held-out set.</p>
   <h3>Changed</h3>
   <ul class="tight" style="font-size:9pt">
     <li>LiteLLM, Presidio, spaCy and bge-small replaced by lighter equivalents (page 10).</li>

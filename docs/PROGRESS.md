@@ -32,6 +32,7 @@ The plan's feature table (page 8), turned into a checklist. Each row names the c
 | ✅ | Conflict detector: contradictions become one pointed question and stay out of the brief | [`44317dd`](https://github.com/daanialmirza5/outliers-briefready/commit/44317dd) | `tests/test_conflicts.py` (including cases that must not be flagged); `e2e/happy.mjs`: "contradictions in the request become the first question" |
 | ✅ | Client answer link: tap-to-answer page that sends a numbered WhatsApp reply | [`2168768`](https://github.com/daanialmirza5/outliers-briefready/commit/2168768) | `tests/test_answer_options.py`; `e2e/happy.mjs`: "client answer link" round trip on a phone-sized screen |
 | ✅ | Import a WhatsApp chat, email, Word or PDF, read in the browser | [`5f9a069`](https://github.com/daanialmirza5/outliers-briefready/commit/5f9a069) | `e2e/happy.mjs`: "import a WhatsApp chat export and keep only the client" |
+| ✅ | Installable app with an Android share target (share a message or exported chat into BriefReady) | [`1ca157b`](https://github.com/daanialmirza5/outliers-briefready/commit/1ca157b) | `e2e/happy.mjs`: "installable app: a chat shared from WhatsApp opens in the box" (no installability errors; multipart share → text in the box; cache emptied) |
 
 ## Technology stack (plan page 9)
 
