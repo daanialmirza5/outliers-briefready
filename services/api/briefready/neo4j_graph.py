@@ -15,13 +15,15 @@ vector search runs in Neo4j on every call.
 
 from __future__ import annotations
 
+import logging
 import os
 from functools import lru_cache
 from typing import Literal
 
-from .embed import DIM, embed
+from .embed import DIM, cosine, embed
 from .graph import Decision, GraphData, ProjectType
 
+log = logging.getLogger(__name__)
 INDEX = "decision_embedding"
 TONES = ("friendly", "formal", "hinglish")
 
@@ -153,15 +155,24 @@ class Neo4jGraph:
 
     def match_decisions(self, phrase: str, type_key: str, k: int = 3) -> list[tuple[str, float]]:
         """GraphRAG lookup: the vector index finds the nearest decisions, filtered to this project's pack."""
-        recs, _, _ = self.driver.execute_query(
-            f"""
-            CALL db.index.vector.queryNodes('{INDEX}', $n, $vec) YIELD node, score
-            MATCH (:ProjectType {{key: $type}})-[:REQUIRES]->(node)
-            RETURN node.key AS key, score ORDER BY score DESC LIMIT $k
-            """,
-            {"n": len(self.data.decisions), "vec": embed(phrase), "type": self.project_type(type_key).key, "k": k},
-            database_=self.database,
-        )
+        q = embed(phrase)
+        try:
+            recs, _, _ = self.driver.execute_query(
+                f"""
+                CALL db.index.vector.queryNodes('{INDEX}', $n, $vec) YIELD node, score
+                MATCH (:ProjectType {{key: $type}})-[:REQUIRES]->(node)
+                RETURN node.key AS key, score ORDER BY score DESC LIMIT $k
+                """,
+                {"n": len(self.data.decisions), "vec": q, "type": self.project_type(type_key).key, "k": k},
+                database_=self.database,
+            )
+        except Exception as exc:  # Neo4j went away after the structure was cached
+            log.warning("Neo4j vector query failed, matching in memory: %s", exc)
+            scored = (
+                (d.key, cosine(q, self.data.vectors.get(d.key) or embed(" ".join([d.label, *d.synonyms]))))
+                for d in self.pack(type_key)
+            )
+            return sorted(scored, key=lambda t: -t[1])[:k]
         # Neo4j reports cosine similarity as (1 + cos) / 2; return plain cosine like the bundled graph
         return [(r["key"], 2.0 * float(r["score"]) - 1.0) for r in recs]
 
