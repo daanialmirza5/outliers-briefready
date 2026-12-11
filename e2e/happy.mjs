@@ -173,6 +173,18 @@ try {
     const after = await p.$eval('[aria-live="polite"]', (e) => e.innerText);
     console.log(`    ${n} questions answered by tapping | before: ${before} | after: ${after}`);
   });
+  await step('import a WhatsApp chat export and keep only the client', async () => {
+    const fresh = await b.createBrowserContext();
+    const q = await fresh.newPage();
+    q.on('pageerror', (e) => errors.push('import pageerror: ' + e.message));
+    await q.goto(URL, { waitUntil: 'networkidle0' });
+    await (await q.$('input[type=file]')).uploadFile(fileURLToPath(new globalThis.URL('./fixtures/whatsapp-chat.txt', import.meta.url)));
+    await (await q.waitForSelector('xpath/.//div[@aria-labelledby="chat-who"]//button[starts-with(normalize-space(.), "Priya Bakes")]')).click();
+    const v = await q.$eval('#request', (e) => e.value);
+    if (/\d{1,2}:\d{2}|Me:|Media omitted|deleted|I usually charge/.test(v) || !v.includes('Budget around 25k')) throw new Error('chat not reduced to the client: ' + v.slice(0, 80));
+    console.log(`    kept ${v.split('\n').length} client messages`);
+    await fresh.close();
+  });
   await step('contradictions in the request become the first question', async () => {
     const fresh = await b.createBrowserContext();
     const q = await fresh.newPage();
