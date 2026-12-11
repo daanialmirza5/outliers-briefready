@@ -141,6 +141,54 @@ try {
     await p.screenshot({ path: OUT + '7-map.png' });
     console.log(`    ${nodes} decisions on the map`);
   });
+  await step('client answer link: the client taps answers, the reply settles them', async () => {
+    await (await p.waitForSelector('xpath/.//button[@role="tab" and starts-with(normalize-space(.), "Questions")]')).click();
+    await (await p.waitForSelector('xpath/.//button[contains(., "Answer link")]')).click();
+    await new Promise((r) => setTimeout(r, 400));
+    const link = await p.evaluate(() => navigator.clipboard.readText());
+    if (!link.includes('/answer#a=')) throw new Error('no answer link on clipboard: ' + link.slice(0, 60));
+    const c = await ctx.newPage();
+    c.on('pageerror', (e) => errors.push('answer pageerror: ' + e.message));
+    await c.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await c.evaluateOnNewDocument(() => { window.open = (u) => { window.__opened = u; return null; }; });
+    await c.goto(link, { waitUntil: 'networkidle0' });
+    await c.waitForSelector('ol > li');
+    const n = await c.$$eval('ol > li', (l) => l.length);
+    for (let i = 1; i <= n; i++) {
+      const first = await c.$(`ol > li:nth-child(${i}) [role="group"] button`);
+      await first.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await first.tap();
+    }
+    await c.screenshot({ path: OUT + '8-answer-form.png' });
+    await (await c.waitForSelector('xpath/.//button[contains(., "Send on WhatsApp")]')).tap();
+    const msg = decodeURIComponent((await c.evaluate(() => window.__opened)).split('text=')[1]);
+    if (msg.split('\n').length !== n || !msg.startsWith('1. ')) throw new Error('answer message not numbered: ' + msg.slice(0, 80));
+    await c.close();
+    const before = await p.$eval('[aria-live="polite"]', (e) => e.innerText);
+    await (await p.waitForSelector('xpath/.//button[contains(., "Client replied")]')).click();
+    await p.waitForSelector('#client-reply');
+    await p.type('#client-reply', msg);
+    await (await p.waitForSelector('xpath/.//button[normalize-space()="Update the brief"]')).click();
+    await p.waitForFunction(() => document.body.innerText.includes('What reply 2 changed'), { timeout: 30000 });
+    const after = await p.$eval('[aria-live="polite"]', (e) => e.innerText);
+    console.log(`    ${n} questions answered by tapping | before: ${before} | after: ${after}`);
+  });
+  await step('contradictions in the request become the first question', async () => {
+    const fresh = await b.createBrowserContext();
+    const q = await fresh.newPage();
+    q.on('pageerror', (e) => errors.push('conflict pageerror: ' + e.message));
+    await q.setViewport({ width: 1440, height: 900 });
+    await q.goto(URL, { waitUntil: 'networkidle0' });
+    await q.type('#request', 'Website for my bakery. Budget is 40k. Our budget is 1 lakh max. We need it live by 20 January.');
+    await q.keyboard.down('Control'); await q.keyboard.press('Enter'); await q.keyboard.up('Control');
+    await q.waitForFunction(() => document.body.innerText.includes('Check before quoting'), { timeout: 30000 });
+    const t = await q.evaluate(() => document.body.innerText);
+    if (!/Contradiction\s*·\s*Budget range/.test(t)) throw new Error('budget contradiction not shown');
+    const brief = await q.$eval('.ProseMirror', (e) => e.innerText);
+    if (!/Budget range: To be confirmed/.test(brief)) throw new Error('a contradicted budget reached the brief');
+    await q.screenshot({ path: OUT + '9-conflict.png' });
+    await fresh.close();
+  });
   await step('mobile layout renders', async () => {
     await p.setViewport({ width: 390, height: 844, isMobile: true });
     await new Promise((r) => setTimeout(r, 500));
