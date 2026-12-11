@@ -126,13 +126,14 @@ API_URL=http://localhost:8000 npm run dev
 
 ```bash
 cd services/api
-uv run ruff check . && uv run pytest -q              # 52 tests; 3 need a Neo4j test database
+uv run ruff check . && uv run pytest -q              # 53 tests; 3 need a Neo4j test database
 uv run python evals/run_eval.py                      # dev-set report; fails on any invented quote
 uv run python evals/run_eval.py --cases evals/holdout.yaml
 
 cd apps/web && npx tsc --noEmit && npm run lint && npm run build
 
 cd e2e && npm install && node happy.mjs              # browser happy path against the live site
+node render-pdf.mjs                                  # rebuild the Round 2 PDF; fails on overflow
 ```
 
 GitHub Actions runs lint, tests, the eval, type checks, the web build and the Docker build on every push.
@@ -147,9 +148,10 @@ services/api/        FastAPI + LangGraph brief engine
   evals/             labelled cases, held-out cases, eval script, promptfoo suite
   tests/             pytest + Hypothesis
 graph/seed.py        Neo4j seed and vector index
-e2e/                 browser happy-path test
+e2e/                 browser happy-path test, PDF renderer
 integrations/n8n/    nightly live check (optional)
 docs/                architecture, changes from the plan, progress, eval reports, submission texts
+docs/submission/     Outliers_BriefReady_Round2.pdf and the form answers
 ```
 
 ## Honest notes

@@ -18,7 +18,7 @@ Backend (services/api)
 - Client-reply loop: numbered answers matched to questions by position, with guards for answers that belong to another field, bare yes/no, and vague answers; free-text answers caught by the extractors; every new item quotes the reply
 
 Quality and delivery
-- pytest + Hypothesis (52 tests), ruff
+- pytest + Hypothesis (53 tests), ruff
 - Evaluation harness: 20 dev requests + 4 replies and a 12-request held-out set, all written examples labelled before their first run. Held-out: 96% precision, 71% recall of stated details, 100% of quotes exact, 0 invented quotes
 - Browser end-to-end test (puppeteer-core) of paste → review → edit → copy → reply → share → map → mobile, run against the live site
 - promptfoo suite for the AI prompt; n8n nightly check of the live engine

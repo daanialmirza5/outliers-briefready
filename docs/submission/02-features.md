@@ -29,5 +29,5 @@ Safety and privacy
 Engineering
 - 8-stage LangGraph pipeline (rules and AI extraction in parallel, verify → retry loop), works fully without AI
 - Neo4j decision graph with a native vector index and seed script; bundled copy as fallback
-- 52 API tests, an evaluation harness with a dev set and a held-out set, a browser end-to-end test, promptfoo checks for the AI prompt, an n8n nightly live check
+- 53 API tests, an evaluation harness with a dev set and a held-out set, a browser end-to-end test, promptfoo checks for the AI prompt, an n8n nightly live check
 - GitHub Actions CI, Docker Compose, deployed on Vercel
