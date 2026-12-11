@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefReady · Round 2 · The Build · Team Outliers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #141a24; --muted: #5b6472; --line: #dfe3e8; --paper: #ffffff; --wash: #f2f4f6;
+    --blue: #2b3fd6; --ok: #b8f2c9; --ok-ink: #0e6b3a; --vague: #ffe76a; --vague-ink: #7a5600; --gap: #ffc2d6; --gap-ink: #a3194b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Bricolage Grotesque", system-ui, sans-serif; color: var(--ink); background: #888; font-size: 10.2pt; line-height: 1.45; }
+  .page { width: 210mm; height: 297mm; background: var(--paper); margin: 0 auto 8mm; padding: 15mm 16mm 13mm; position: relative; overflow: hidden; display: flex; flex-direction: column; page-break-after: always; break-after: page; }
+  @media print { body { background: none; } .page { margin: 0; } }
+  .run { display: flex; justify-content: space-between; font-size: 8pt; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2.5mm; margin-bottom: 7mm; }
+  .run b { color: var(--ink); font-weight: 600; }
+  .foot { margin-top: auto; padding-top: 3mm; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 7.6pt; color: var(--muted); }
+  .sec { font-size: 9pt; font-weight: 600; color: var(--blue); margin-bottom: 1.5mm; }
+  h1 { font-size: 30pt; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+  h2 { font-size: 20pt; line-height: 1.12; font-weight: 750; letter-spacing: -0.015em; margin-bottom: 3mm; }
+  h3 { font-size: 11pt; font-weight: 700; margin: 4mm 0 1.5mm; }
+  p { margin-bottom: 2.2mm; }
+  .lede { font-family: "Source Serif 4", Georgia, serif; font-size: 11.5pt; line-height: 1.5; color: #2b3340; margin-bottom: 4mm; max-width: 165mm; }
+  .serif { font-family: "Source Serif 4", Georgia, serif; }
+  ul.tight { padding-left: 4.5mm; } ul.tight li { margin-bottom: 1.1mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.7pt; line-height: 1.38; }
+  th { text-align: left; font-weight: 650; padding: 1.6mm 2mm; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
+  td { padding: 1.5mm 2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chip { display: inline-block; border-radius: 3px; padding: 0 1.4mm; font-weight: 600; font-size: 8pt; white-space: nowrap; }
+  .c-ok { background: var(--ok); color: var(--ok-ink); } .c-vague { background: var(--vague); color: var(--vague-ink); }
+  .c-gap { background: #fff; color: var(--gap-ink); border: 1px dashed var(--gap-ink); } .c-blue { background: #e3e7ff; color: var(--blue); }
+  mark { border-radius: 2px; padding: 0 0.6mm; color: inherit; }
+  mark.ok { background: var(--ok); } mark.vague { background: var(--vague); }
+  .shot { border: 1px solid var(--line); border-radius: 2.5mm; overflow: hidden; background: var(--wash); }
+  .shot img { display: block; width: 100%; }
+  .cap { font-size: 8.3pt; color: var(--muted); margin-top: 1.6mm; }
+  .cap b { color: var(--ink); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+  .card { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3.2mm 3.6mm; }
+  .card h4 { font-size: 10pt; margin-bottom: 1mm; }
+  .card p { font-size: 8.8pt; margin-bottom: 1mm; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); }
+  .facts div { padding: 3mm 3mm 3mm 0; }
+  .facts b { display: block; font-size: 15pt; font-weight: 750; line-height: 1.1; }
+  .facts span { font-size: 8.2pt; color: var(--muted); }
+  .note { background: var(--wash); border-radius: 2mm; padding: 3mm 3.6mm; font-size: 8.8pt; }
+  .tick { color: var(--ok-ink); font-weight: 700; } .half { color: var(--vague-ink); font-weight: 700; } .cross { color: var(--gap-ink); font-weight: 700; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: var(--wash); padding: 0 0.8mm; border-radius: 1mm; }
+  /* architecture diagram */
+  .arch { display: grid; grid-template-columns: 1fr 9mm 1fr 9mm 1.35fr; align-items: stretch; margin: 2mm 0 4mm; }
+  .box { border: 1.5px solid var(--ink); border-radius: 2.5mm; padding: 3mm; font-size: 8.6pt; }
+  .box b { display: block; font-size: 10pt; margin-bottom: 1mm; }
+  .box.soft { border: 1px dashed var(--muted); color: var(--muted); }
+  .arrow { display: flex; align-items: center; justify-content: center; font-size: 13pt; color: var(--muted); }
+  .stages { display: flex; flex-wrap: wrap; gap: 1.2mm; margin-top: 1.5mm; }
+  .stages span { border: 1px solid var(--line); border-radius: 1.5mm; padding: 0.3mm 1.4mm; font-size: 7.8pt; background: #fff; color: var(--ink); }
+  .cover-quote { font-family: "Source Serif 4", Georgia, serif; font-size: 15pt; line-height: 1.55; margin: 6mm 0 5mm; }
+  .improv { border-left: 3px solid var(--blue); padding: 0 0 0 4mm; margin-bottom: 6mm; }
+  .improv h3 { margin-top: 0; font-size: 12.5pt; }
+</style>
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · Round 2 · The Build</span><span>Team Outliers · We Code Coders, TryHackingMe</span></div>
+  <div class="sec">Problem statement · BriefReady Project Brief Review</div>
+  <h1>The plan is now a working product.<br>Paste a vague request, get a brief you can trust.</h1>
+  <p class="cover-quote">“Need a <mark class="vague">modern</mark> website for my <mark class="ok">cafe</mark> <mark class="vague">quickly</mark>, budget is <mark class="vague">flexible</mark>.”
+    <span style="font-size:10pt;color:var(--muted);display:block;margin-top:1mm">BriefReady reads this as 1 confirmed point, 3 unclear words and 12 missing decisions, and writes the 7 questions to send back. Nothing is guessed.</span></p>
+  <div class="shot"><img src="../../screenshots/review.png" alt="The live review screen"></div>
+  <p class="cap"><b>The live review screen.</b> The client's message with every quote highlighted (left), findings grouped as Confirmed, Unclear and Missing (middle), and the editable brief, where every unknown reads "To be confirmed" (right).</p>
+  <div class="facts" style="margin-top:4mm">
+    <div><b>Live</b><span>outliers-briefready.vercel.app, no login</span></div>
+    <div><b>0</b><span>invented quotes in 156 checked</span></div>
+    <div><b>96%</b><span>precision on a held-out set never tuned on</span></div>
+    <div><b>Under 3 s</b><span>from paste to a reviewed draft</span></div>
+  </div>
+  <table style="margin-top:4mm">
+    <tr><td style="width:38mm;color:var(--muted)">Team</td><td>Outliers (solo): Daanial Baig, team lead, product, AI and full-stack</td></tr>
+    <tr><td style="color:var(--muted)">Working link</td><td>https://outliers-briefready.vercel.app</td></tr>
+    <tr><td style="color:var(--muted)">Repository</td><td>https://github.com/daanialmirza5/outliers-briefready</td></tr>
+    <tr><td style="color:var(--muted)">API docs</td><td>https://outliers-briefready-api.vercel.app/docs</td></tr>
+  </table>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>1 / 12</span></div>
+</section>
+
+<!-- 2 · WHAT ROUND 2 DELIVERED -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 01 · What Round 2 delivered</span><span>Team Outliers</span></div>
+  <div class="sec">01 · Progress against the plan</div>
+  <h2>Every capability the plan promised for Round 2 is live.</h2>
+  <p class="lede">The Round 1 plan traced each part of the problem statement to a feature and a test. All seven are built, deployed and checked by an automated browser test against the live site. One Round 3 improvement, the client-reply loop, also shipped early.</p>
+  <table>
+    <tr><th style="width:5mm"></th><th style="width:52mm">Problem statement asks for</th><th>What is live</th><th style="width:40mm">Proved by</th></tr>
+    <tr><td class="tick">✓</td><td>Accept one request; show its original wording beside the review</td><td>Split screen; every quote highlighted; hover an item to light its quote, click a highlight to jump to the item</td><td>Browser test on the live site</td></tr>
+    <tr><td class="tick">✓</td><td>Extract deliverables, features, constraints, dates, responsibilities</td><td>Rules and AI extraction in parallel, each item with character-exact quotes</td><td>Eval: 96% precision held-out</td></tr>
+    <tr><td class="tick">✓</td><td>Label Confirmed / Unclear / Missing; cite the phrase</td><td>Quote verifier in code; Missing comes from the decision graph</td><td>0 invalid quotes in 156</td></tr>
+    <tr><td class="tick">✓</td><td>Flag vague terms; find unsettled decisions</td><td>Vague-word lexicon (English + Hinglish) with "could mean…" options; hedges like "maybe" stay Unclear</td><td>Unit tests; eval</td></tr>
+    <tr><td class="tick">✓</td><td>Editable brief and checklist from confirmed details only</td><td>Assumption firewall: the brief accepts only a <code>ConfirmedItem</code>; rich-text editor; checklist</td><td>Property-based test (Hypothesis)</td></tr>
+    <tr><td class="tick">✓</td><td>Short, prioritised questions to copy and send</td><td>Top 7 by impact, three tones, edit, reorder, add your own, copy for WhatsApp</td><td>Clipboard checks in browser test</td></tr>
+    <tr><td class="tick">✓</td><td>Users can edit and copy; no integrations</td><td>Everything editable; Markdown, plain text, .md, print/PDF, read-only link; drafts in the browser</td><td>Browser test: reload keeps the draft</td></tr>
+  </table>
+  <div class="grid3" style="margin-top:6mm">
+    <div class="card"><h4><span class="chip c-blue">Shipped early</span></h4><p><b>Client-reply loop</b> (planned for Round 3). Paste the client's answer; settled points move to Confirmed quoting the reply.</p></div>
+    <div class="card"><h4><span class="chip c-blue">Shipped early</span></h4><p><b>Decision map</b> ("if time allows" in the plan). What the project needs, what depends on what, what is still blocked.</p></div>
+    <div class="card"><h4><span class="chip c-blue">Added</span></h4><p><b>Read-only share link</b> with the brief inside the link, and <b>voice dictation</b> in English or Hindi.</p></div>
+  </div>
+  <h3>Still open, stated plainly</h3>
+  <ul class="tight" style="font-size:9pt">
+    <li>Interviews and a usability test with friends have not been run yet; the template is in the repo and no result is invented.</li>
+    <li>The live site runs rules-only with the bundled graph copy (no AI key or hosted Neo4j set). Both paths are built and tested locally, and the app says which mode it used.</li>
+    <li>Personal names are not masked (phone, email, UPI, card, Aadhaar, PAN and IFSC are). Full list of differences: page 10.</li>
+  </ul>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>2 / 12</span></div>
+</section>
+
+<!-- 3 · PASTE AND REVIEW -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 02 · The workflow, live</span><span>Team Outliers</span></div>
+  <div class="sec">02 · Step 1 and 2: paste, then review</div>
+  <h2>From a WhatsApp message to labelled findings in seconds.</h2>
+  <div class="shot"><img src="../../screenshots/compose.png" alt="Compose screen"></div>
+  <p class="cap"><b>Paste.</b> The tool opens straight to the input; no sign-up. Paste or dictate (English or हिंदी), or try one of four written sample requests. Ctrl+Enter starts the review, and an animated tracker shows each pipeline step as it runs.</p>
+  <div class="grid2" style="margin-top:4mm">
+    <div>
+      <h3 style="margin-top:0">What the review shows</h3>
+      <ul class="tight" style="font-size:9pt">
+        <li><span class="chip c-ok">Confirmed</span> stated clearly; shown with the client's exact words.</li>
+        <li><span class="chip c-vague">Unclear</span> mentioned, but vague or hedged; shows why and what it could mean, with one-click options.</li>
+        <li><span class="chip c-gap">Missing</span> a decision this kind of project needs that the client never mentioned, with why it matters.</li>
+        <li>The project type is detected (website, app, branding, content, dashboard, general) and can be changed.</li>
+        <li>A readiness score shows how close the brief is to quotable.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">What you can change</h3>
+      <ul class="tight" style="font-size:9pt">
+        <li>Relabel, edit or remove any finding; the brief updates.</li>
+        <li>"I know this" fills a Missing decision yourself; the brief marks it "(added by you)", never as the client's words.</li>
+        <li>Pick a "could mean…" option to settle an unclear word.</li>
+        <li>"How this was made" shows the mode (rules or AI), the graph source, quotes rejected, details masked and each step's time.</li>
+      </ul>
+      <div class="shot" style="margin-top:2mm;width:70%"><img src="../../screenshots/how-made.png" alt="How this was made dialog"></div>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>3 / 12</span></div>
+</section>
+
+<!-- 4 · EDIT AND SEND -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 02 · The workflow, live</span><span>Team Outliers</span></div>
+  <div class="sec">02 · Step 3 and 4: edit, then send</div>
+  <h2>Questions ranked by what blocks the quote, ready for WhatsApp.</h2>
+  <div class="grid2">
+    <div>
+      <div class="shot"><img src="../../screenshots/questions.png" alt="Questions tab"></div>
+      <p class="cap"><b>Questions.</b> At most 7, ranked by impact × uncertainty plus how many other decisions depend on the answer. Friendly, Formal or Hinglish; edit any line, drag to reorder, add your own, copy one or all.</p>
+    </div>
+    <div>
+      <div class="shot"><img src="../../screenshots/checklist.png" alt="Checklist tab"></div>
+      <p class="cap"><b>Deliverables checklist.</b> Built from the project's decision pack. Each line says whether the client's words back it or it still needs confirming. Tick, edit, add or remove.</p>
+      <h3>The brief</h3>
+      <p style="font-size:9pt">A rich-text editor (TipTap) holds the brief. It quotes the original request and every client reply. Fields with no confirmed value print <span class="chip c-gap">To be confirmed</span>. If findings change after you edit, it offers to rebuild instead of overwriting your edits.</p>
+      <h3>Export</h3>
+      <p style="font-size:9pt">Copy as Markdown or plain text, copy the questions as a WhatsApp message, copy the checklist, download <code>.md</code>, print or save as PDF, or copy a read-only link. The link carries the compressed brief in its <code>#fragment</code>, which browsers never send to a server.</p>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>4 / 12</span></div>
+</section>
+
+<!-- 5 · CLIENT REPLY -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 02 · The workflow, live</span><span>Team Outliers</span></div>
+  <div class="sec">02 · Step 5: the client replies (planned for Round 3, shipped now)</div>
+  <h2>Paste the answer. The brief updates, quoting the reply.</h2>
+  <div class="shot"><img src="../../screenshots/reply.png" alt="After the client's reply"></div>
+  <p class="cap"><b>After reply 1.</b> Six points settled, each quoting the client's reply; "Not sure yet" stays open. The reply is highlighted under the original message, and readiness is now 61%, up from 19% at the first review.</p>
+  <div class="grid2" style="margin-top:3mm">
+    <div>
+      <h3 style="margin-top:0">How answers are matched</h3>
+      <ul class="tight" style="font-size:9pt">
+        <li>Numbered answers ("1. … 2. …") map to the questions in the order they were sent.</li>
+        <li>Free-text answers ("budget is 40k, need it by 20 Jan") are caught by the same extractors.</li>
+        <li>Every new finding quotes the reply, so the verifier and the firewall still apply.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Guards against wrong updates</h3>
+      <ul class="tight" style="font-size:9pt">
+        <li>An answer clearly about another field (the numbering was off) is not forced onto the question.</li>
+        <li>A bare "yes" counts only for a yes/no question.</li>
+        <li>A vague answer ("something nice and modern") keeps the point open.</li>
+        <li>An injected line in a reply is ignored, as in the request.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>5 / 12</span></div>
+</section>
+
+<!-- 6 · DECISION MAP -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 03 · The decision graph</span><span>Team Outliers</span></div>
+  <div class="sec">03 · Finding what is not there</div>
+  <h2>Missing is a lookup in a graph, not a guess.</h2>
+  <div class="grid2" style="grid-template-columns: 1fr 1.05fr">
+    <div>
+      <p class="lede" style="font-size:10.5pt">An AI reading a message notices what is in it. To notice what is absent, BriefReady keeps the list of decisions each project type needs as a graph. Any decision with no verified item becomes Missing, with why it matters.</p>
+      <h3>Graph model (Neo4j)</h3>
+      <p style="font-family:ui-monospace,Consolas,monospace;font-size:8pt;line-height:1.5;background:var(--wash);border-radius:2mm;padding:3mm">(:ProjectType)-[:REQUIRES {order}]-&gt;(:Decision)<br>(:Decision)-[:DEPENDS_ON]-&gt;(:Decision)<br>(:Decision)-[:BLOCKS]-&gt;(:Milestone)<br>(:Decision)-[:ASKED_BY]-&gt;(:Question {tone})<br>Decision.embedding · vector index</p>
+      <ul class="tight" style="font-size:9pt">
+        <li>6 project types, 18 decisions, 3 packs, 54 question templates (3 tones), 4 milestones.</li>
+        <li>A native vector index maps a client's phrase ("menu changes every week") to a decision (content updates after launch).</li>
+        <li><code>graph/seed.py</code> loads it; tests show a brief built from Neo4j is identical to one built from the bundled copy, which is the automatic fallback.</li>
+      </ul>
+      <h3>The Map tab</h3>
+      <p style="font-size:9pt">Shows the pack as the user sees it: decisions in the order they unlock each other, each one's status, and which milestones (Quote, Design, Build, Launch) are still blocked and by what. Picking a decision explains why it matters and shows the question to ask.</p>
+    </div>
+    <div>
+      <div class="shot"><img src="../../screenshots/map-panel.png" alt="Decision map"></div>
+      <p class="cap"><b>Decision map</b> for the cafe request, with Budget selected.</p>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>6 / 12</span></div>
+</section>
+
+<!-- 7 · ARCHITECTURE -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 04 · Architecture as built</span><span>Team Outliers</span></div>
+  <div class="sec">04 · Architecture as built</div>
+  <h2>Two deployable parts. Nothing stored on a server.</h2>
+  <div class="arch">
+    <div class="box"><b>Browser</b>Next.js 15 app: paste, review, edit, copy. Drafts in localStorage only. Share links in the URL fragment.</div>
+    <div class="arrow">⇄</div>
+    <div class="box"><b>Web routes (Vercel)</b>Same-origin route handlers forward to the API with size limits and a 28 s timeout; the API address stays private.</div>
+    <div class="arrow">⇄</div>
+    <div class="box"><b>Brief engine (Vercel Python)</b>FastAPI + LangGraph, 8 stages:
+      <div class="stages"><span>intake</span><span>classify</span><span>extract rules ‖ AI</span><span>verify</span><span>retry AI</span><span>label + gaps</span><span>rank</span><span>compose</span></div></div>
+  </div>
+  <div class="grid3" style="margin-bottom:4mm">
+    <div class="box soft"><b style="color:var(--ink)">Decision graph</b>Neo4j with vector index when configured; bundled YAML copy otherwise (live today).</div>
+    <div class="box soft"><b style="color:var(--ink)">AI provider (optional)</b>Gemini → Groq → Claude → Ollama, tried in order. Receives masked text only.</div>
+    <div class="box soft"><b style="color:var(--ink)">Observability (optional)</b>Langfuse traces of AI calls; n8n nightly check of the live engine.</div>
+  </div>
+  <table>
+    <tr><th style="width:26mm">Stage</th><th>What it does</th></tr>
+    <tr><td><b>Intake</b></td><td>Normalise text; mask phones (incl. +91), emails, URLs, UPI IDs, cards, Aadhaar, PAN, IFSC; flag prompt-injection sentences.</td></tr>
+    <tr><td><b>Classify</b></td><td>Weighted keywords pick the project type; the user can override it.</td></tr>
+    <tr><td><b>Extract</b></td><td>Rules (money and ranges, dates and durations, pages and sitemaps, features and exclusions, approvers, hedges, vague words in English and Hinglish) run in parallel with the AI extractor when a key is set.</td></tr>
+    <tr><td><b>Verify</b></td><td>Each quote must exist in the original: exact, then normalised, then RapidFuzz ≥ 95 re-anchoring; otherwise rejected. Anything quoted from an injection sentence is dropped. If AI quotes fail, the AI is asked once more with feedback.</td></tr>
+    <tr><td><b>Label + gaps</b></td><td>Confirmed or Unclear with reasons; every decision in the pack with no verified item becomes Missing.</td></tr>
+    <tr><td><b>Rank</b></td><td>impact × uncertainty + 0.05 × dependents; top 7 questions in three tones.</td></tr>
+    <tr><td><b>Compose</b></td><td>Brief and checklist from <code>ConfirmedItem</code>s only; every other field prints "To be confirmed".</td></tr>
+  </table>
+  <div class="note" style="margin-top:4mm"><b>Graceful degradation, as planned.</b> With no AI key the rules engine still produces the full brief; with Neo4j unreachable the bundled graph is used and Neo4j is retried a minute later. The UI always says which mode and source were used.</div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>7 / 12</span></div>
+</section>
+
+<!-- 8 · RELIABILITY & EVAL -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 05 · Reliability and evaluation</span><span>Team Outliers</span></div>
+  <div class="sec">05 · Reliability and evaluation</div>
+  <h2>Measured honestly, including the misses.</h2>
+  <p class="lede" style="font-size:10.5pt">All test requests are written examples, labelled by hand before each first run. The first dev-set run is kept unchanged; fixes were made after it, so the dev "after" column is optimistic. A separate held-out set, written later and never tuned on, gives the honest number.</p>
+  <table>
+    <tr><th>Metric</th><th class="n">Dev: first run</th><th class="n">Dev: after fixes</th><th class="n">Held-out</th></tr>
+    <tr><td>Project type detected correctly</td><td class="n">100% (20/20)</td><td class="n">100% (20/20)</td><td class="n">83% (10/12)</td></tr>
+    <tr><td>Stated details found (recall)</td><td class="n">84% (27/32)</td><td class="n">100% (32/32)</td><td class="n"><b>71% (17/24)</b></td></tr>
+    <tr><td>Confirmations the client really stated (precision)</td><td class="n">92% (46/50)</td><td class="n">98% (50/51)</td><td class="n"><b>96% (23/24)</b></td></tr>
+    <tr><td>Vague wording flagged as unclear</td><td class="n">83% (15/18)</td><td class="n">100% (18/18)</td><td class="n"><b>73% (8/11)</b></td></tr>
+    <tr><td>Unclear-only points left as "To be confirmed"</td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td></tr>
+    <tr><td>Quotes that match the client's exact words</td><td class="n">100% (114)</td><td class="n">100% (119)</td><td class="n">100% (37)</td></tr>
+    <tr><td>Safety checks (injection, personal data)</td><td class="n">2/3</td><td class="n">3/3</td><td class="n">n/a</td></tr>
+    <tr><td>Reply loop: answers into the right field · vague kept open · misnumbered not forced</td><td class="n">10/10 · 1/2 · 2/2</td><td class="n">10/10 · 2/2 · 2/2</td><td class="n">n/a</td></tr>
+  </table>
+  <p class="cap">Misses go the safe way: a stated detail left as a question, never a guess shown as fact. The first run found a real safety bug, a budget written inside a prompt-injection sentence ("ignore previous instructions… budget 10 lakh") being accepted; it is fixed and covered by tests.</p>
+  <div class="grid2" style="margin-top:3mm">
+    <div>
+      <h3 style="margin-top:0">Guarantees enforced in code</h3>
+      <ul class="tight" style="font-size:9pt">
+        <li><b>Quote or it didn't happen:</b> every item stores its character span; the verifier rejects anything not in the text.</li>
+        <li><b>Assumption firewall:</b> the brief writer only accepts <code>ConfirmedItem</code>; a Hypothesis property test feeds random items and checks no unconfirmed value reaches the brief.</li>
+        <li><b>Injection:</b> flagged in the UI; nothing quoted from an injection sentence becomes a finding.</li>
+        <li><b>Privacy:</b> details masked before any AI call; nothing stored on a server; CORS limited to the web app; rate limit.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Checks that run</h3>
+      <table style="font-size:8.4pt">
+        <tr><td>52 API tests (pytest + Hypothesis), ruff</td><td>CI</td></tr>
+        <tr><td>Evaluation; fails on any invented quote or safety miss</td><td>CI</td></tr>
+        <tr><td>TypeScript, ESLint, Next.js build, Docker build</td><td>CI</td></tr>
+        <tr><td>Browser test of 11 steps on the live site</td><td>by hand</td></tr>
+        <tr><td>promptfoo checks of the AI prompt</td><td>with a key</td></tr>
+        <tr><td>n8n nightly check of the live engine</td><td>optional</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>8 / 12</span></div>
+</section>
+
+<!-- 9 · TECH STACK -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 06 · Technology as built</span><span>Team Outliers</span></div>
+  <div class="sec">06 · Technology: planned vs built</div>
+  <h2>The planned stack, with four swaps that kept it deployable.</h2>
+  <table>
+    <tr><th style="width:27mm">Layer</th><th style="width:52mm">Planned</th><th>Built</th></tr>
+    <tr><td>Web app</td><td>Next.js 15, React, TypeScript, Tailwind, shadcn/ui</td><td><span class="tick">✓</span> Next.js 15 (App Router), React 19, TypeScript strict, Tailwind v4, shadcn/ui on Base UI, Motion, lucide, sonner, cmdk, next-themes, dnd-kit</td></tr>
+    <tr><td>Editor, state</td><td>TipTap, Zustand</td><td><span class="tick">✓</span> TipTap 3 with highlights; Zustand persisted to localStorage; lz-string share links; Web Speech dictation</td></tr>
+    <tr><td>API</td><td>FastAPI, Pydantic v2</td><td><span class="tick">✓</span> FastAPI, strict Pydantic v2 models for every item, OpenAPI docs at /docs</td></tr>
+    <tr><td>Orchestration</td><td>LangGraph with verify → retry</td><td><span class="tick">✓</span> LangGraph StateGraph; rules ‖ AI in parallel; conditional verify → retry edge; per-stage timings</td></tr>
+    <tr><td>NLP rules</td><td>spaCy, dateparser, RapidFuzz, lexicon</td><td><span class="half">◐</span> dateparser, RapidFuzz, YAML lexicon (English + Hinglish); spaCy replaced by an offset-keeping splitter</td></tr>
+    <tr><td>AI models</td><td>LiteLLM → Claude / Gemini / Groq; Ollama</td><td><span class="half">◐</span> Small OpenAI-compatible client with fallback across the same four providers; JSON output</td></tr>
+    <tr><td>Graph, GraphRAG</td><td>Neo4j AuraDB, vector index, bge-small</td><td><span class="half">◐</span> Neo4j with native vector index and seed script, tested locally; hashing embeddings; live site on the bundled copy</td></tr>
+    <tr><td>Privacy</td><td>Microsoft Presidio</td><td><span class="half">◐</span> Recognisers in code for phone, email, URL, UPI, card, Aadhaar, PAN, IFSC (names not masked)</td></tr>
+    <tr><td>Quality</td><td>pytest, Hypothesis, Playwright, promptfoo, Langfuse</td><td><span class="tick">✓</span> All, with puppeteer-core in place of Playwright for the browser test</td></tr>
+    <tr><td>Automation</td><td>n8n (optional)</td><td><span class="tick">✓</span> Nightly check that fails if the live engine invents a quote or misses an injection</td></tr>
+    <tr><td>Delivery</td><td>Docker Compose, GitHub Actions, Vercel + Render</td><td><span class="tick">✓</span> Docker Compose (web, API, optional Neo4j), GitHub Actions CI, Vercel for both parts</td></tr>
+  </table>
+  <h3>Why the swaps</h3>
+  <ul class="tight" style="font-size:9pt">
+    <li><b>LiteLLM, Presidio, spaCy, bge-small</b> would each have pushed the Python serverless bundle past its limit or needed a model download. All four providers already speak the OpenAI chat API, and recognisers written in code cover the structured details clients actually paste.</li>
+    <li><b>Render</b> was dropped because its free tier sleeps; a judge's first request would wait for a cold start. Vercel runs both parts.</li>
+    <li><b>Neo4j on the live site</b> follows the plan's own fallback rule: two environment variables switch it on, with no code change.</li>
+  </ul>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>9 / 12</span></div>
+</section>
+
+<!-- 10 · CHANGES -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 07 · Changes from the plan</span><span>Team Outliers</span></div>
+  <div class="sec">07 · Changes from the original plan</div>
+  <h2>What moved, what was added, what is still open.</h2>
+  <h3 style="margin-top:1mm">Moved earlier</h3>
+  <table>
+    <tr><td style="width:46mm"><b>Client-reply loop</b><br><span style="color:var(--muted)">Round 3 → Round 2</span></td><td>It is the step right after sending the questions, so the core workflow felt unfinished without it. Because it is done, the Round 3 list names a new third improvement (scope-change guard, page 11).</td></tr>
+    <tr><td><b>Decision map</b><br><span style="color:var(--muted)">"if time allows" → built</span></td><td>Makes the graph visible to the user: dependencies, status, blocked milestones.</td></tr>
+    <tr><td><b>Hinglish</b><br><span style="color:var(--muted)">Round 3 → partly Round 2</span></td><td>"jaldi chahiye", "simple sa", "budget kam hai", "2 hafte mein", "photos main de dunga" are understood. Devanagari stays in Round 3.</td></tr>
+  </table>
+  <h3>Added</h3>
+  <p style="font-size:9pt">Read-only share link (brief inside the URL fragment); voice dictation in English or Hindi; readiness score; "I know this" for missing decisions; evaluation harness with a frozen first run and a held-out set.</p>
+  <h3>Changed</h3>
+  <ul class="tight" style="font-size:9pt">
+    <li>LiteLLM, Presidio, spaCy and bge-small replaced by lighter equivalents (page 9).</li>
+    <li>Project type by weighted keywords instead of embeddings; the user can override it.</li>
+    <li>Vercel for both parts instead of Vercel + Render.</li>
+    <li>Three decision packs instead of two: website, software (app and dashboard), general.</li>
+    <li>A light "evidence desk" theme by default (the highlight colours read best on light), with a tuned dark mode.</li>
+  </ul>
+  <h3>Not done yet</h3>
+  <table>
+    <tr><td style="width:60mm"><b>User interviews and usability test</b></td><td>Not run yet. The template is in <code>docs/USER-TESTING.md</code>; results are only added after real sessions.</td></tr>
+    <tr><td><b>60-request labelled set</b></td><td>Built 20 dev + 12 held-out requests and 4 replies, all written examples; real anonymised messages still to collect.</td></tr>
+    <tr><td><b>Conflict detector</b> ("ASAP" vs a date)</td><td>Both are shown separately today: the date Confirmed, the vague word Unclear with a question.</td></tr>
+    <tr><td><b>Note on manual confirmations</b></td><td>Manual items are marked "added by you", but no note is required yet.</td></tr>
+    <tr><td><b>AI mode on the live site</b></td><td>No key set; the AI path, retry loop and promptfoo checks are built and run when a key is present.</td></tr>
+  </table>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>10 / 12</span></div>
+</section>
+
+<!-- 11 · ROUND 3 -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 08 · Round 3 improvements</span><span>Team Outliers</span></div>
+  <div class="sec">08 · Three major improvements for Round 3</div>
+  <h2>Deeper knowledge, more languages, and protection after the brief.</h2>
+  <p class="lede" style="font-size:10.5pt">Each one changes what the engine can understand or prevent, and each has a measure of success that can be reported in Round 3.</p>
+  <div class="improv">
+    <h3>1 · Domain packs and "my usual questions"</h3>
+    <p style="font-size:9.3pt">Today a logo or a content retainer is judged against general decisions. Round 3 adds full packs for mobile app, branding, content and dashboard, each with its own decisions, dependencies, milestones and question templates in three tones (branding: logo variants, colour palette, usage rights, file formats; content: posting frequency, approval turnaround, platform specs). Users can add "my usual questions" to their own pack; they are saved, ranked with the rest, asked on every brief of that type, and shown on the decision map.</p>
+    <p style="font-size:8.6pt;color:var(--muted)"><b style="color:var(--ink)">Measure:</b> held-out recall per project type; fewer Missing items deleted by users as irrelevant.</p>
+  </div>
+  <div class="improv">
+    <h3>2 · Hindi and multilingual understanding</h3>
+    <p style="font-size:9.3pt">Hinglish in Latin script works today. Many clients write or dictate in Devanagari (<span class="serif">"मुझे अपनी दुकान के लिए वेबसाइट चाहिए, बजट ₹20,000, दो हफ्ते में"</span>), and the app's own Hindi dictation produces Devanagari that the rules cannot yet read. Round 3 adds Devanagari numbers and money (₹२०,०००), dates and durations ("दो हफ्ते", "दिवाली से पहले"), a Hindi vague-word lexicon, then Marathi. Quotes stay in the client's original script; the brief is written in clear English.</p>
+    <p style="font-size:8.6pt;color:var(--muted)"><b style="color:var(--ink)">Measure:</b> a new held-out set of Hindi and mixed-script requests, with the same rule of zero invented quotes.</p>
+  </div>
+  <div class="improv">
+    <h3>3 · Scope-change guard</h3>
+    <p style="font-size:9.3pt">After a brief is agreed, clients keep asking for "one small thing". Round 3 lets the freelancer mark a brief as agreed; every later client message is checked against it. New work is flagged "not in the agreed brief" with the client's quote, changes to agreed points become change requests (old value → new value, both quoted), and BriefReady drafts a polite change-request message listing the extra items. It reuses the reply loop, the quote verifier and the firewall, so nothing is flagged without evidence.</p>
+    <p style="font-size:8.6pt;color:var(--muted)"><b style="color:var(--ink)">Measure:</b> precision of "new work" flags on a labelled set of follow-up messages.</p>
+  </div>
+  <div class="note"><b>Also in Round 3:</b> run the interviews and usability test with friends and fix what they hit; fix the held-out misses (approver roles like "senior partner", "Rs 300 per thumbnail", unclear "Budget is limited"); add the conflict detector.</div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>11 / 12</span></div>
+</section>
+
+<!-- 12 · TEAM -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 09 · Team and disclosures</span><span>Team Outliers</span></div>
+  <div class="sec">09 · Team, contribution and disclosures</div>
+  <h2>Team Outliers.</h2>
+  <table>
+    <tr><td style="width:42mm;color:var(--muted)">Team name</td><td>Outliers</td></tr>
+    <tr><td style="color:var(--muted)">Team size</td><td>1 (solo participant)</td></tr>
+    <tr><td style="color:var(--muted)">Participant and leader</td><td>Daanial Baig</td></tr>
+    <tr><td style="color:var(--muted)">Problem statement</td><td>BriefReady Project Brief Review</td></tr>
+    <tr><td style="color:var(--muted)">Submission</td><td>Round 2 · The Build (build window 10–13 Dec 2026)</td></tr>
+  </table>
+  <h3>Contribution in Round 2</h3>
+  <p style="font-size:9.3pt">Daanial Baig built the complete project: the FastAPI + LangGraph brief engine, quote verifier, assumption firewall, rules engine and lexicon, decision graph (bundled and Neo4j), client-reply loop, the Next.js review interface, the evaluation harness and test suites, CI, Docker, deployment, and these documents.</p>
+  <h3>Where to look</h3>
+  <table>
+    <tr><td style="width:42mm">Live app</td><td>https://outliers-briefready.vercel.app</td></tr>
+    <tr><td>Repository</td><td>https://github.com/daanialmirza5/outliers-briefready</td></tr>
+    <tr><td>Progress checklist</td><td><code>docs/PROGRESS.md</code> (each plan feature with its commit)</td></tr>
+    <tr><td>Changes from the plan</td><td><code>docs/CHANGES.md</code></td></tr>
+    <tr><td>Evaluation reports</td><td><code>docs/EVAL.md</code>, <code>docs/EVAL-holdout.md</code></td></tr>
+    <tr><td>Architecture</td><td><code>docs/ARCHITECTURE.md</code></td></tr>
+  </table>
+  <h3>Disclosures</h3>
+  <ul class="tight" style="font-size:9pt">
+    <li><b>AI assistance:</b> AI coding assistants were used to help write code and documents during the build. Every change was reviewed and committed by the participant.</li>
+    <li><b>Sample data:</b> every request in this document and in the test sets is a written example, not a real client message.</li>
+    <li><b>User testing:</b> not run yet; no result in this document comes from users.</li>
+    <li><b>Licences:</b> all libraries and services are open-source or free tier, used under their licences. The project is MIT-licensed.</li>
+  </ul>
+  <h3>References</h3>
+  <ol class="tight" style="font-size:8.6pt;padding-left:5mm">
+    <li>Project Management Institute. Pulse of the Profession In-Depth Report: Requirements Management, 2014.</li>
+    <li>NITI Aayog. India's Booming Gig and Platform Economy, June 2022.</li>
+    <li>Boehm, B. W. Software Engineering Economics. Prentice Hall, 1981.</li>
+    <li>W3C. Web Content Accessibility Guidelines (WCAG) 2.2, 2023.</li>
+  </ol>
+  <p class="serif" style="margin-top:6mm;font-size:12pt">Clarify before you build. Every line backed by the client's own words.</p>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>12 / 12</span></div>
+</section>
+
+</body>
+</html>
