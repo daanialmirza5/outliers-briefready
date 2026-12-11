@@ -1,0 +1,155 @@
+// End-to-end happy path against a running BriefReady (the live site by default).
+//
+//   cd e2e && npm install && node happy.mjs [url]
+//
+// Uses puppeteer-core with an installed Chromium browser (Edge or Chrome).
+// Set BROWSER_PATH if yours is somewhere else. Screenshots go to e2e/screenshots/.
+import { existsSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import lz from 'lz-string';
+import puppeteer from 'puppeteer-core';
+
+const URL = (process.argv[2] || 'https://outliers-briefready.vercel.app').replace(/\/$/, '');
+const OUT = fileURLToPath(new globalThis.URL('./screenshots/', import.meta.url));
+mkdirSync(OUT, { recursive: true });
+const BROWSERS = [
+  process.env.BROWSER_PATH,
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+].filter(Boolean);
+const executablePath = BROWSERS.find((p) => existsSync(p));
+if (!executablePath) throw new Error('No Chromium browser found; set BROWSER_PATH.');
+const REQ = 'Hi, I need a modern website for my cafe. Should look premium but simple. We want online ordering maybe, and it should be ready quickly. Budget is flexible but not too high.';
+
+const b = await puppeteer.launch({ executablePath, headless: 'new' });const ctx = await b.createBrowserContext(); // fresh: no storage, no login
+await ctx.overridePermissions(URL, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
+const p = await ctx.newPage();
+await p.setViewport({ width: 1440, height: 900 });
+const errors = [];
+p.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+p.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
+const step = async (name, fn) => { const t = Date.now(); await fn(); console.log(`ok  ${name} (${Date.now() - t} ms)`); };
+const text = () => p.evaluate(() => document.body.innerText);
+
+try {
+  await step('open without login', async () => {
+    await p.goto(URL, { waitUntil: 'networkidle0' });
+    await p.waitForSelector('#request');
+    await p.screenshot({ path: OUT + '1-compose.png' });
+  });
+  await step('paste request and analyze', async () => {
+    await p.click('#request');
+    await p.evaluate((v) => navigator.clipboard.writeText(v), REQ);
+    await p.keyboard.down('Control'); await p.keyboard.press('KeyV'); await p.keyboard.up('Control');
+    const val = await p.$eval('#request', (e) => e.value);
+    if (val !== REQ) throw new Error('paste failed: ' + val.slice(0, 40));
+    await p.keyboard.down('Control'); await p.keyboard.press('Enter'); await p.keyboard.up('Control');
+    await p.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => x.textContent.includes('Copy brief')), { timeout: 30000 });
+    await new Promise((r) => setTimeout(r, 600));
+    await p.screenshot({ path: OUT + '2-review.png' });
+  });
+  await step('review shows three groups, quotes and original request', async () => {
+    const t = await text();
+    for (const s of ['Confirmed', 'Unclear', 'Missing', 'Original request']) if (!t.includes(s)) throw new Error('missing text: ' + s);
+    const marks = await p.$$eval('mark.hl', (m) => m.length);
+    if (marks < 2) throw new Error('expected highlighted quotes, got ' + marks);
+    const brief = await p.$eval('.ProseMirror', (e) => e.innerText);
+    if (!brief.includes(REQ.slice(0, 30))) throw new Error('brief does not quote the request');
+    console.log(`    marks=${marks}`);
+  });
+  await step('answer a missing decision ("I know this")', async () => {
+    const btn = await p.waitForSelector('xpath/.//button[contains(., "I know this")]');
+    await btn.click();
+    await p.keyboard.type('Rs 40,000');
+    await (await p.waitForSelector('xpath/.//button[normalize-space()="Save"]')).click();
+    await p.waitForFunction(() => document.querySelector('.ProseMirror')?.innerText.includes('(added by you)'), { timeout: 20000 });
+    await p.mouse.move(5, 5);
+    await new Promise((r) => setTimeout(r, 120));
+    await p.screenshot({ path: OUT + '3a-mid-animation.png' });
+    await new Promise((r) => setTimeout(r, 500));
+    await p.screenshot({ path: OUT + '3-answered.png' });
+  });
+  await step('edit the brief directly', async () => {
+    await p.click('.ProseMirror h1, .ProseMirror h2');
+    await p.keyboard.press('End');
+    await p.keyboard.type(' (draft v1)');
+    const brief = await p.$eval('.ProseMirror', (e) => e.innerText);
+    if (!brief.includes('(draft v1)')) throw new Error('edit not applied');
+  });
+  await step('copy brief as Markdown', async () => {
+    await (await p.waitForSelector('xpath/.//button[contains(., "Copy brief")]')).click();
+    await new Promise((r) => setTimeout(r, 400));
+    const clip = await p.evaluate(() => navigator.clipboard.readText());
+    for (const s of ['(draft v1)', '## Original request', '> ', '(added by you)']) if (!clip.includes(s)) throw new Error('clipboard missing: ' + s);
+    console.log(`    clipboard ${clip.length} chars, first line: ${clip.split('\n')[0]}`);
+  });
+  await step('draft persists after reload', async () => {
+    await p.reload({ waitUntil: 'networkidle0' });
+    await p.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => x.textContent.includes('Copy brief')), { timeout: 15000 });
+    const brief = await p.$eval('.ProseMirror', (e) => e.innerText);
+    if (!brief.includes('(draft v1)')) throw new Error('edited brief lost on reload');
+  });
+  await step('client replies: fold the answer into the brief', async () => {
+    const before = await p.$eval('[aria-live="polite"]', (e) => e.innerText);
+    await (await p.waitForSelector('xpath/.//button[contains(., "Client replied")]')).click();
+    await p.waitForSelector('#client-reply');
+    await p.screenshot({ path: OUT + '5a-reply-dialog.png' });
+    await p.type('#client-reply', '1. Online ordering and a contact form\n2. Home, Menu, About and Contact\n3. More orders from nearby offices\n4. Not sure yet');
+    await (await p.waitForSelector('xpath/.//button[normalize-space()="Update the brief"]')).click();
+    await p.waitForFunction(() => document.body.innerText.includes('What reply 1 changed'), { timeout: 30000 });
+    await new Promise((r) => setTimeout(r, 600));
+    const t = await text();
+    for (const s of ["Client's reply 1", 'What reply 1 changed']) if (!t.includes(s)) throw new Error('missing text: ' + s);
+    const replyMarks = await p.$$eval('.border-l-2 mark.hl', (m) => m.length);
+    if (replyMarks < 1) throw new Error('no highlights in the reply');
+    const after = await p.$eval('[aria-live="polite"]', (e) => e.innerText);
+    console.log(`    before: ${before} | after: ${after} | reply marks=${replyMarks}`);
+    await p.screenshot({ path: OUT + '5-reply.png' });
+  });
+  await step('share a read-only link', async () => {
+    await (await p.waitForSelector('[aria-label="More export options"]')).click();
+    await (await p.waitForSelector('xpath/.//*[@role="menuitem"][contains(., "Copy read-only link")]')).click();
+    await new Promise((r) => setTimeout(r, 400));
+    const link = await p.evaluate(() => navigator.clipboard.readText());
+    if (!link.includes('/share#b=')) throw new Error('no share link on clipboard: ' + link.slice(0, 60));
+    const v = await ctx.newPage();
+    v.on('pageerror', (e) => errors.push('share pageerror: ' + e.message));
+    await v.setViewport({ width: 1280, height: 900 });
+    await v.goto(link, { waitUntil: 'networkidle0' });
+    await v.waitForSelector('.ProseMirror');
+    const t = await v.$eval('.ProseMirror', (e) => e.innerText);
+    for (const s of ['(draft v1)', 'Original request']) if (!t.includes(s)) throw new Error('share view missing: ' + s);
+    const editable = await v.$eval('.ProseMirror', (e) => e.getAttribute('contenteditable'));
+    if (editable !== 'false') throw new Error('share view is editable');
+    console.log(`    link ${link.length} chars`);
+    await v.screenshot({ path: OUT + '6-share.png' });
+    // a tampered link must not run script
+    const evil = lz.compressToEncodedURIComponent(JSON.stringify({ v: 1, title: 'x', at: 0, html: '<p>hi</p><img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>' }));
+    await v.goto(URL + '/share#b=' + evil, { waitUntil: 'networkidle0' });
+    await new Promise((r) => setTimeout(r, 500));
+    if (await v.evaluate(() => window.__pwned)) throw new Error('XSS: script ran from share link');
+    await v.close();
+  });
+  await step('decision map shows the pack and blocked milestones', async () => {
+    await (await p.waitForSelector('xpath/.//button[@role="tab" and normalize-space(.)="Map"]')).click();
+    await p.waitForFunction(() => document.body.innerText.includes('What you can start'), { timeout: 20000 });
+    const nodes = await p.$$eval('button[aria-pressed][aria-label*=": "]', (b) => b.length);
+    if (nodes < 10) throw new Error('expected the website pack on the map, got ' + nodes + ' decisions');
+    await p.screenshot({ path: OUT + '7-map.png' });
+    console.log(`    ${nodes} decisions on the map`);
+  });
+  await step('mobile layout renders', async () => {
+    await p.setViewport({ width: 390, height: 844, isMobile: true });
+    await new Promise((r) => setTimeout(r, 500));
+    await p.screenshot({ path: OUT + '4-mobile.png' });
+  });
+} catch (e) {
+  console.log('FAIL', e.message);
+  await p.screenshot({ path: OUT + 'fail.png' });
+  process.exitCode = 1;
+}
+console.log(errors.length ? 'browser errors:\n' + errors.join('\n') : 'no browser errors');
+await b.close();
