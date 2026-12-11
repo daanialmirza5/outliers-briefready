@@ -1,0 +1,10 @@
+Three major improvements for Round 3
+
+1. Domain packs + "my usual questions"
+Today the engine has 3 decision packs (website, software, general), so a logo or a content retainer is judged against general decisions. Round 3 adds full packs for mobile app, branding, content and dashboard, each with its own decisions, dependencies, milestones and question templates in three tones (for example branding: logo variants, colour palette, usage rights, file formats; content: posting frequency, approval turnaround, platform specs). Users can add "my usual questions" to their own pack; these are saved, ranked with the rest and asked on every brief of that type, and appear in the decision map. Success measure: held-out recall per project type, and fewer "Missing" items users delete as irrelevant.
+
+2. Hindi and multilingual understanding
+Hinglish written in Latin script works today. Many clients write, or dictate, in Devanagari ("मुझे अपनी दुकान के लिए वेबसाइट चाहिए, बजट ₹20,000, दो हफ्ते में"), and the app's own Hindi dictation produces Devanagari that the rules cannot yet read. Round 3 adds Devanagari numbers and money (₹२०,०००), dates and durations ("दो हफ्ते", "दिवाली से पहले"), a Hindi vague-word lexicon, and then Marathi. Quotes stay in the client's original script and language; the brief is written in clear English. Success measure: a new held-out set of Hindi and mixed-script requests, with the same 0-invented-quotes rule.
+
+3. Scope-change guard
+After the brief is agreed, clients keep asking for "one small thing". Round 3 lets the freelancer mark a brief as agreed; every later client message is then checked against it. New work is flagged as "not in the agreed brief" with the client's quote, changes to agreed points are flagged as change requests (old value → new value, both quoted), and BriefReady drafts a polite change-request message with the extra items listed. It reuses the reply loop, the quote verifier and the firewall, so nothing is flagged without evidence. Success measure: precision of "new work" flags on a labelled set of follow-up messages.

@@ -1,0 +1,71 @@
+# Changes from the Round 1 plan
+
+The Round 1 plan (`Outliers_BriefReady_Round1_Plan_final.pdf`) promised a working end-to-end MVP in Round 2 and three named improvements in Round 3. This page lists every place where the build differs from that plan, and why.
+
+## Built as planned
+
+- **Core workflow:** paste one request, then review it beside the original wording, edit it and copy it. No login, no account.
+- **Three labels**, each item shown with the client's exact words:
+  - Confirmed
+  - Unclear, with a reason and "could mean…" options
+  - Missing, with why it matters
+- **Quote verifier in code:** exact match, then normalised match, then a RapidFuzz re-anchor at 95% or above. Anything else is rejected.
+- **Assumption firewall:** the brief writer only accepts a `ConfirmedItem` type. Every other field prints "To be confirmed". A Hypothesis property test checks this holds for any input.
+- **8-stage LangGraph pipeline:** rules and AI extraction run in parallel, and a verify → retry edge re-asks the AI once when its quotes fail.
+- **Questions:** ranked by impact × uncertainty plus dependents, top 7 kept, written in three tones (Friendly, Formal, Hinglish).
+- **Copying and export:** brief as Markdown or plain text, questions as a WhatsApp message, `.md` download, print / PDF.
+- **Privacy and safety:**
+  - drafts are kept in the browser only
+  - personal details are masked before any AI call
+  - a prompt-injection guard
+  - a rate limit and input size limits
+- **Neo4j decision graph:** `(:ProjectType)-[:REQUIRES]->(:Decision)-[:BLOCKS]->(:Milestone)` plus `DEPENDS_ON` and `ASKED_BY`, a native vector index, a seed script, and a bundled copy as fallback.
+- **Quality and delivery:** pytest, Hypothesis, promptfoo, Langfuse (optional), n8n (optional), Docker Compose, GitHub Actions and Vercel.
+
+## Moved earlier: built in Round 2 instead of Round 3
+
+| Plan said | What happened | Why |
+|---|---|---|
+| **Client-reply loop** was Round 3 improvement 1 | Built and live in Round 2 (commits `d8d1bd4`, `fd1025d`, `3431502`). Numbered or free-text answers are matched to the questions. Settled items move to Confirmed with the reply quoted, and a "What reply N changed" panel lists every change. | It is the step a freelancer takes right after sending the questions, so the core workflow felt unfinished without it. Because it is done, our Round 3 list now names a different third improvement (see `docs/submission/05-round3-improvements.md`). |
+| **Graph view of decision dependencies** was "if time allows" | Built as the **Map** tab. It shows the project's decisions in the order they unlock each other, each decision's status, and which milestones (Quote, Design, Build, Launch) are still blocked. | It makes the decision graph visible to the user, not just to the engine. |
+| **Hinglish** was Round 3 improvement 3 | Partly built in Round 2. The lexicon and rules read Hinglish such as "jaldi chahiye", "simple sa", "budget kam hai", "2 hafte mein" and "photos main de dunga". | Hinglish is how many Indian clients write, so the core workflow needed it. Devanagari script and other languages stay in Round 3. |
+
+## Added (not in the plan)
+
+- **Read-only share link.** The brief is compressed into the URL fragment (`#b=…`), so it never reaches a server. The shared page is read-only and renders through the editor's schema, which keeps raw HTML out. A tampered link was tested and runs no script.
+- **Voice dictation** in English (en-IN) or Hindi (hi-IN), using the browser's speech recognition. It works in the composer and in the client-reply box.
+- **Readiness score** ("x% ready to quote") and an "I know this" button that fills a Missing item. Items filled this way are marked "(added by you)".
+- **Evaluation harness** (`services/api/evals`). It produces a report with a frozen first run, plus a separate held-out set that was never tuned on. See [EVAL.md](EVAL.md) and [EVAL-holdout.md](EVAL-holdout.md).
+
+## Changed
+
+| Plan | Built | Why |
+|---|---|---|
+| LiteLLM gateway | A small OpenAI-compatible client (`httpx`). It tries Gemini → Groq → Claude → Ollama in order and asks each for JSON output. | All four providers speak the OpenAI chat API. LiteLLM would make the Vercel Python bundle much bigger for no extra benefit. |
+| Microsoft Presidio | Recognisers written in code for phone numbers (including +91), emails, URLs, UPI IDs, card numbers, Aadhaar, PAN and IFSC. | Presidio needs a spaCy NER model that is too big for a serverless function. **Gap:** personal *names* are not masked. Presidio's NER would have caught them. |
+| spaCy sentence splitting | A light regex splitter that keeps exact character offsets. | Bundle size, and the highlighter needs offsets that match the original text exactly. |
+| sentence-transformers (bge-small) embeddings | A deterministic 256-dimension hashing embedding (word, bigram and character-trigram features), identical at seed time and query time. | No model download on serverless and no embedding key. The Neo4j vector index works the same way with either kind of vector. |
+| Project type by embedding similarity | Weighted keyword scoring. The user can switch the type, and the request is re-analysed. | Simple to test and explain, and accurate enough on the written examples (100% on the dev set, 83% on held-out). |
+| Neo4j AuraDB as the live graph | Neo4j is built and tested against a local Neo4j 5.26: seed script, vector index, and tests showing a brief from Neo4j matches one from the bundled copy. **The live site uses the bundled copy**, because no AuraDB credentials were set. The UI says which source was used. | The plan's own fallback rule: if Neo4j is unreachable, use the bundled copy. Adding the two `NEO4J_*` variables on Vercel switches it on with no code change. |
+| Vercel + Render | Vercel for both the web app and the API (Python runtime). | Render's free tier sleeps, and a judge's first request would wait for a cold start. |
+| Playwright E2E | `puppeteer-core` driving an installed Edge or Chrome (`e2e/happy.mjs`). It runs the same paste → review → edit → copy path, then the reply, the share link, the map and mobile. | No browser download is needed, and it runs on the dev machine as-is. |
+| Dark, calm interface mock-ups | A light "evidence desk" theme by default, with a tuned dark mode on a toggle. | The highlighter colours (green, yellow, rose) read best on a light page. Dark mode is still there. |
+| 2 packs in Round 2 (website, general) | 3 packs: website, software (used by mobile app and dashboard), and general (branding, content and anything else). | Apps and dashboards share the same decisions (platform, scope, features). The specialised packs are still Round 3. |
+
+## Not done yet (honest gaps)
+
+- **Interviews with 8–10 friends and the usability test with 5 friends.** These have not been run yet. `docs/USER-TESTING.md` holds the plan and an empty results table. Nothing there is invented.
+- **Labelled set of 60 requests.** Built: 20 dev requests, 12 held-out requests and 4 client replies. All are written examples. No anonymised real messages from friends have been collected yet.
+- **Conflict detector** ("ASAP" next to "before Diwali"). Today both findings appear separately: the date is Confirmed, the vague word stays Unclear, and the question asks which applies.
+- **A required note on manual confirmations** ("confirmed on call, 12 Dec"). A manual Confirmed is labelled "You" and "(added by you)", but no note is asked for.
+- **`VagueTerm` nodes in Neo4j.** The vague-word lexicon lives in `data/lexicon.yaml`, not in the graph.
+- **AI mode on the live site.** No AI key was set, so the live site runs rules-only and says so. The AI path, the verify → retry loop and the promptfoo suite are built, but they only run when a key is present.
+
+## Targets from the plan, measured
+
+| Plan target | Result |
+|---|---|
+| Under 15 s from paste to reviewed draft | About 2 to 3 s in the browser, including the animated pipeline (minimum 1.15 s). The engine takes a median of 7 to 10 ms in rules-only mode. |
+| 0 unverified claims in the brief | Met. 0 invented quotes in 156 checked (119 dev + 37 held-out). The Hypothesis firewall test passes. |
+| ≥ 90% recall of vague terms | **Held-out: 73% (8/11).** The dev set reaches 100%, but it was tuned on, so it is optimistic. |
+| ≥ 85% of missing decisions found | Missing decisions come from the graph lookup, so every decision in the pack is always either covered or listed as Missing. The open question is whether the right decision gets *covered*: held-out recall of stated details is **71% (17/24)**, with **96% precision**. |

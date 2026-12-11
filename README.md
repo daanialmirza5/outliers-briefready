@@ -1,15 +1,169 @@
 # BriefReady
 
-Turn a vague client request into a clear, evidence-backed project brief.
+Turn a vague client request into a clear brief you can trust.
 
-Paste a message like *"Need a modern website for my cafe quickly, budget is flexible"* and BriefReady separates:
+Paste a message like *"Need a modern website for my cafe quickly, budget is flexible"*. BriefReady shows:
 
-- **Confirmed** requirements, each with the client's exact words quoted
-- **Unclear** wording ("modern", "quickly"), with what it could mean
-- **Missing** decisions the client never mentioned (budget range, pages, launch date)
+- what the client **confirmed**, with their exact words quoted
+- what is **unclear** ("modern", "quickly", "flexible"), with what each word could mean
+- what is **missing**: the decisions the project needs that the client never mentioned
 
-You get an editable brief, a deliverables checklist and the questions to send to the client.
+You get an editable brief, a deliverables checklist and the questions to send back. Nothing in the brief is a guess: every filled-in line is checked against the client's own words, and everything else says **To be confirmed**.
 
-Built by Team Outliers (Daanial Baig) for the We Code Coders hackathon, Round 2.
+**Live app:** https://outliers-briefready.vercel.app (no login)
+**API docs:** https://outliers-briefready-api.vercel.app/docs
 
-> Work in progress. Setup, architecture and live links are added as the build lands.
+Built solo by Daanial Baig (Team Outliers) for Round 2 of the We Code Coders hackathon.
+
+![The review screen: the client's message with highlighted quotes, findings grouped by label, and the editable brief](docs/screenshots/review.png)
+
+## What you can do
+
+**Review a request**
+- Paste a message, or dictate one in English or Hindi. Ctrl+Enter starts the review. Four written sample requests let you try it in one click.
+- Watch the pipeline run step by step: mask personal details, detect the project type, extract, verify every quote, label, rank and write.
+- See the original message highlighted:
+  - green for confirmed, yellow for unclear
+  - hover an item to light up its quote; click a highlight to jump to the item
+- Change the project type if the guess was wrong, and the request is reviewed again.
+
+**Fix the findings**
+- Relabel, edit or remove any item.
+- Fill a missing decision with "I know this". It is marked "(added by you)".
+- Pick one of the "could mean…" options to settle an unclear word.
+
+**Write the brief and the questions**
+- Edit the brief in a rich-text editor. Unknown fields read "To be confirmed".
+- Tick, edit, add or remove checklist items.
+- Up to 7 client questions, ranked by what blocks the quote most. Each comes in Friendly, Formal or Hinglish. Edit them, drag to reorder, add your own, and copy one or all as a WhatsApp message.
+
+**When the client replies**
+- Paste their answer, numbered or free text. Answers are matched to your questions.
+- Settled points move to Confirmed, quoting the reply.
+- A "What reply N changed" panel lists every change.
+- Vague answers stay open.
+- Answers numbered against the wrong question are not forced into the wrong field.
+
+![After the client's reply: what changed, quoted from the reply](docs/screenshots/reply.png)
+
+**See what the project still needs**
+- The **Map** tab shows every decision the project type needs and what depends on what.
+- It also shows which milestones (Quote, Design, Build, Launch) are still blocked, and by which decisions.
+
+**Share and keep**
+- Copy the brief as Markdown or plain text, download `.md`, or print to PDF.
+- Copy a **read-only link**. The brief travels inside the link itself and is never stored on a server.
+- The last 10 drafts are kept in your browser. Ctrl+K opens the command palette.
+- Dark mode, keyboard access and screen-reader labels throughout.
+
+## How it works
+
+```
+paste → intake → classify → extract (rules ‖ AI) → verify → label + gaps → rank → compose
+```
+
+- **Quote or it didn't happen.** Every item stores the exact character span it came from. A verifier checks each quote against the original text (exact, then normalised, then fuzzy ≥ 95%) and rejects anything else.
+- **Assumption firewall.** The brief writer only accepts a `ConfirmedItem` type, so an unclear or unverified value cannot reach the brief. A Hypothesis property test checks this for random inputs.
+- **Missing is a lookup, not a guess.** A decision graph (Neo4j, with a bundled copy as fallback) lists what each project type needs. Any decision with no verified item is Missing.
+- **Works without AI.** The rules engine alone produces the full brief. With an AI key, an AI extractor runs in parallel; its quotes go through the same verifier and are re-asked once if they fail.
+- **Private and safe by default:**
+  - phone numbers, emails, UPI IDs and similar details are masked before any AI call
+  - prompt-injection text is flagged and never obeyed
+  - nothing is stored on the server
+
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Accuracy
+
+All test requests are **written examples**, labelled by hand before each first run.
+
+| | Dev set (20 requests + 4 replies) | Held-out set (12 requests) |
+|---|---|---|
+| Project type correct | 100% | 83% |
+| Stated details found (recall) | 84% first run → 100% after fixes | **71%** |
+| Confirmations that were really stated (precision) | 92% → 98% | **96%** |
+| Vague wording flagged | 83% → 100% | **73%** |
+| Quotes that match the client's words exactly | 100% | 100% |
+| Unclear points left as "To be confirmed" | 100% | 100% |
+
+The dev-set fixes were made while looking at those cases, so the held-out column is the honest number. Misses go the safe way: a stated detail left as a question, not a guess presented as fact. Full reports: [docs/EVAL.md](docs/EVAL.md) and [docs/EVAL-holdout.md](docs/EVAL-holdout.md).
+
+## Run it locally
+
+**Docker (simplest):**
+
+```bash
+docker compose up --build          # http://localhost:3000, rules-only mode, no keys needed
+```
+
+If ports 3000 or 8000 are taken: `API_PORT=8010 WEB_PORT=3010 docker compose up --build`.
+
+**Without Docker:**
+
+```bash
+# API (Python 3.12, uv)
+cd services/api
+uv sync
+uv run uvicorn briefready.app:app --reload --port 8000
+
+# Web (Node 22)
+cd apps/web
+npm install
+API_URL=http://localhost:8000 npm run dev
+```
+
+**Optional extras** (copy `services/api/.env.example` to `services/api/.env`):
+
+- **AI extraction:** set `GEMINI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY` or `OLLAMA_BASE_URL`. They are tried in that order.
+- **Neo4j:** set `NEO4J_URI` and `NEO4J_PASSWORD`, then seed once:
+  ```bash
+  cd services/api && python ../../graph/seed.py
+  ```
+  Or run a local database with `docker compose --profile graph up`.
+- **Langfuse tracing of AI calls:** set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`.
+
+## Tests
+
+```bash
+cd services/api
+uv run ruff check . && uv run pytest -q              # 52 tests; 3 need a Neo4j test database
+uv run python evals/run_eval.py                      # dev-set report; fails on any invented quote
+uv run python evals/run_eval.py --cases evals/holdout.yaml
+
+cd apps/web && npx tsc --noEmit && npm run lint && npm run build
+
+cd e2e && npm install && node happy.mjs              # browser happy path against the live site
+```
+
+GitHub Actions runs lint, tests, the eval, type checks, the web build and the Docker build on every push.
+
+## Project layout
+
+```
+apps/web/            Next.js 15 app (React 19, TypeScript, Tailwind v4, shadcn/ui, TipTap, Zustand)
+services/api/        FastAPI + LangGraph brief engine
+  briefready/        pipeline: extract, verify, guard, pii, graph, neo4j_graph, rank, compose, reply
+  data/              decision graph, vague-word lexicon, sample requests
+  evals/             labelled cases, held-out cases, eval script, promptfoo suite
+  tests/             pytest + Hypothesis
+graph/seed.py        Neo4j seed and vector index
+e2e/                 browser happy-path test
+integrations/n8n/    nightly live check (optional)
+docs/                architecture, changes from the plan, progress, eval reports, submission texts
+```
+
+## Honest notes
+
+- **Test data:** all test requests in this repo are written examples, not real client messages.
+- **User testing:** testing with friends has not been run yet. [docs/USER-TESTING.md](docs/USER-TESTING.md) holds the plan and an empty results table.
+- **The live site runs rules-only, with the bundled decision graph.**
+  - No AI key or hosted Neo4j was set.
+  - The UI says this under "How this was made".
+  - The AI path and Neo4j are built and tested locally.
+- **Name masking:** personal names are not masked; only structured details are (phone numbers, emails, UPI IDs, cards, Aadhaar, PAN, IFSC).
+- Differences from the Round 1 plan are listed in [docs/CHANGES.md](docs/CHANGES.md).
+- **AI use:** AI coding assistants were used to help write code and docs during the build. Every change was reviewed and committed by the author.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
