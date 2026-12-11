@@ -81,7 +81,8 @@ export function Workbench() {
             <span className="text-lg font-bold tracking-tight">BriefReady</span>
           </button>
           <nav className="ml-auto flex items-center gap-0.5">
-            {current && !busy && (
+            {/* the saved draft is only known after hydration; rendering it earlier breaks server/client ids */}
+            {hydrated && current && !busy && (
               <Button variant="outline" size="sm" onClick={startNew} className="mr-1">
                 <FilePlus2 /> New request
               </Button>
