@@ -1,18 +1,22 @@
 "use client";
 
 import { Command, FilePlus2, FolderOpen, HelpCircle } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AboutDialog } from "@/components/about-dialog";
 import { Analyzing } from "@/components/analyzing";
 import { CommandPalette } from "@/components/command-palette";
 import { Composer } from "@/components/composer";
 import { DraftsSheet } from "@/components/drafts-sheet";
+import { InstallButton } from "@/components/install-button";
 import { Logo } from "@/components/logo";
 import { Review } from "@/components/review/review";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { analyze } from "@/lib/api";
+import { parseChat } from "@/lib/chat";
+import { ImportError, readFileText } from "@/lib/import-file";
+import { sharedFromUrl, takeSharedPayload } from "@/lib/shared-text";
 import { useStore } from "@/lib/store";
 
 const MIN_TRACKER_MS = 1150; // long enough to read the pipeline steps
@@ -24,6 +28,7 @@ export function Workbench() {
   const [about, setAbout] = useState(false);
   const [drafts, setDrafts] = useState(false);
   const [palette, setPalette] = useState(false);
+  const received = useRef(false);
   const current = useStore((s) => s.current);
   const loadResult = useStore((s) => s.loadResult);
   const newRequest = useStore((s) => s.newRequest);
@@ -33,6 +38,45 @@ export function Workbench() {
     if (useStore.persist.hasHydrated()) setHydrated(true);
     return useStore.persist.onFinishHydration(() => setHydrated(true));
   }, []);
+
+  // a message or file shared into the installed app (WhatsApp, Gmail…), or /?text=…
+  useEffect(() => {
+    if (!hydrated || received.current) return;
+    received.current = true;
+    const q = new URLSearchParams(window.location.search);
+    const fromUrl = sharedFromUrl(q);
+    const fromWorker = q.get("shared") === "1";
+    if (!fromUrl && !fromWorker) return;
+    window.history.replaceState(null, "", "/");
+    (async () => {
+      let text = fromUrl;
+      let file: File | null = null;
+      if (fromWorker && "caches" in window) {
+        const got = await takeSharedPayload().catch(() => null);
+        text = got?.text ?? text;
+        file = got?.file ?? null;
+      }
+      if (file) {
+        try {
+          text = await readFileText(file); // a shared file wins over its caption
+        } catch (e) {
+          toast.error(e instanceof ImportError ? e.message : "Couldn't read the shared file. Paste the client's message instead.");
+        }
+      }
+      if (!text) {
+        toast.error("Nothing to read in what was shared. Paste the client's message instead.");
+        return;
+      }
+      newRequest();
+      setInput(text);
+      setError(null);
+      toast.success(file ? `Read ${file.name}` : "Message received", {
+        description: parseChat(text)
+          ? "It's a chat: choose who the client is, below the message."
+          : "Check it, then review it. Nothing has left your phone.",
+      });
+    })();
+  }, [hydrated, newRequest, setInput]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -87,6 +131,7 @@ export function Workbench() {
                 <FilePlus2 /> New request
               </Button>
             )}
+            <InstallButton />
             <Button variant="ghost" size="sm" onClick={() => setDrafts(true)}>
               <FolderOpen /> <span className="hidden sm:inline">Drafts</span>
             </Button>

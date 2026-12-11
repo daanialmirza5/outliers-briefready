@@ -201,6 +201,30 @@ try {
     await q.screenshot({ path: OUT + '9-conflict.png' });
     await fresh.close();
   });
+  await step('installable app: a chat shared from WhatsApp opens in the box', async () => {
+    const fresh = await b.createBrowserContext();
+    const q = await fresh.newPage();
+    q.on('pageerror', (e) => errors.push('share pageerror: ' + e.message));
+    await q.goto(URL, { waitUntil: 'networkidle0' });
+    await q.evaluate(() => navigator.serviceWorker.ready);
+    await q.reload({ waitUntil: 'networkidle0' });
+    const { installabilityErrors } = await (await q.createCDPSession()).send('Page.getInstallabilityErrors');
+    const blocking = installabilityErrors.filter((e) => e.errorId !== 'in-incognito'); // a fresh test context counts as incognito
+    if (blocking.length) throw new Error('not installable: ' + JSON.stringify(blocking));
+    // what Android does after "Export chat → BriefReady": a multipart POST to the share target
+    await q.evaluate(() => {
+      const f = Object.assign(document.createElement('form'), { method: 'post', action: '/receive', enctype: 'multipart/form-data', id: 'sf' });
+      f.append(Object.assign(document.createElement('input'), { name: 'text', value: 'WhatsApp Chat with Priya Bakes' }));
+      f.append(Object.assign(document.createElement('input'), { type: 'file', name: 'file', id: 'sff' }));
+      document.body.append(f);
+    });
+    await (await q.$('#sff')).uploadFile(fileURLToPath(new globalThis.URL('./fixtures/whatsapp-chat.txt', import.meta.url)));
+    await Promise.all([q.waitForNavigation({ waitUntil: 'networkidle0' }), q.$eval('#sf', (f) => f.submit())]);
+    await q.waitForSelector('[aria-labelledby="chat-who"]', { timeout: 15000 });
+    if (!(await q.$eval('#request', (e) => e.value)).includes('Budget around 25k')) throw new Error('shared chat not in the box');
+    if (await q.evaluate(() => caches.has('briefready-share'))) throw new Error('shared file left in the cache');
+    await fresh.close();
+  });
   await step('mobile layout renders', async () => {
     await p.setViewport({ width: 390, height: 844, isMobile: true });
     await new Promise((r) => setTimeout(r, 500));

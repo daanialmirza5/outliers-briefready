@@ -36,6 +36,10 @@ export function AboutDialog({ open, onOpenChange }: { open: boolean; onOpenChang
             Your requests stay in this browser. Phone numbers and emails are masked before any AI step. Use{" "}
             <b>Drafts → Delete everything</b> to clear your history.
           </p>
+          <p className="text-muted-foreground">
+            On Android, install BriefReady from the browser menu (<b>Add to Home screen</b>). It then shows up when you share a
+            message: long-press the client&apos;s message in WhatsApp, tap <b>Share</b> and pick BriefReady.
+          </p>
         </div>
       </DialogContent>
     </Dialog>

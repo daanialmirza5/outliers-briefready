@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Source_Serif_4 } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
+import { SwRegister } from "@/components/sw-register";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -23,6 +24,9 @@ export const metadata: Metadata = {
   description:
     "Paste a client message. See what's confirmed, what's unclear and what's missing, with the client's exact words quoted. Get an editable brief, a checklist and the questions to ask.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://outliers-briefready.vercel.app"),
+  applicationName: "BriefReady",
+  appleWebApp: { capable: true, title: "BriefReady", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
   openGraph: {
     title: "BriefReady",
     description: "Turn a vague client request into a clear, evidence-backed project brief.",
@@ -45,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <TooltipProvider delay={250}>{children}</TooltipProvider>
           <Toaster position="bottom-center" richColors closeButton />
         </ThemeProvider>
+        <SwRegister />
       </body>
     </html>
   );
