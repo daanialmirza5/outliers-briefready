@@ -123,7 +123,7 @@ export function DecisionMap({ projectType, items, questions, tone }: { projectTy
         depends on what. Pick one to see why it matters.
       </p>
 
-      <div ref={box} className="relative rounded-xl border border-border bg-card p-3 sm:p-4">
+      <div ref={box} className="glass-strong relative rounded-2xl p-3 sm:p-4">
         <svg className="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden="true">
           {edges.map((e) => (
             <path
@@ -190,7 +190,7 @@ export function DecisionMap({ projectType, items, questions, tone }: { projectTy
       </div>
 
       {sel ? (
-        <div className="rounded-xl border border-border bg-card p-4 text-sm" aria-live="polite">
+        <div className="glass rounded-2xl p-4 text-sm" aria-live="polite">
           <p className="font-semibold">
             {sel.label} <span className={cn("ml-1 font-medium", LABELS[status.get(sel.key) ?? "missing"].ink)}>{LABELS[status.get(sel.key) ?? "missing"].name}</span>
           </p>

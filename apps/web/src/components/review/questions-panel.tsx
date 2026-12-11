@@ -93,7 +93,7 @@ export function QuestionsPanel({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-sheet p-5">
+    <div className="glass-strong rounded-2xl p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div role="radiogroup" aria-label="Tone" className="inline-flex rounded-lg bg-muted p-0.5">
           {TONES.map((t) => (

@@ -40,8 +40,8 @@ export function ShareView() {
   }, [brief]);
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="border-b border-border">
+    <div className="min-h-dvh">
+      <header className="glass-strong sticky top-0 z-20 rounded-b-2xl border-t-0">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
             <Logo /> BriefReady
@@ -85,7 +85,7 @@ export function ShareView() {
                 </Button>
               </div>
             </div>
-            <article className="print-area overflow-hidden rounded-xl border border-border bg-sheet shadow-[0_18px_40px_-28px_rgba(26,34,51,0.45)]">
+            <article className="print-area glass-strong overflow-hidden rounded-2xl">
               <EditorContent editor={editor} />
             </article>
             <p className="mt-6 text-sm text-muted-foreground print:hidden">

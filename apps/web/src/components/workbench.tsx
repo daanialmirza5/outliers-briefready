@@ -118,17 +118,17 @@ export function Workbench() {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-2 px-4 sm:px-6">
-          <button onClick={startNew} className="flex items-center gap-2.5 rounded-md pr-2" aria-label="BriefReady, start a new request">
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
+        <div className="glass-strong mx-auto flex h-14 max-w-[1500px] items-center gap-2 rounded-2xl px-3 sm:px-4">
+          <button onClick={startNew} className="flex min-w-0 items-center gap-2.5 rounded-md pr-1" aria-label="BriefReady, start a new request">
             <Logo />
-            <span className="text-lg font-bold tracking-tight">BriefReady</span>
+            <span className="text-lg font-bold tracking-tight max-[359px]:sr-only">BriefReady</span>
           </button>
           <nav className="ml-auto flex items-center gap-0.5">
             {/* the saved draft is only known after hydration; rendering it earlier breaks server/client ids */}
             {hydrated && current && !busy && (
-              <Button variant="outline" size="sm" onClick={startNew} className="mr-1">
-                <FilePlus2 /> New request
+              <Button variant="outline" size="sm" onClick={startNew} className="mr-1" aria-label="New request">
+                <FilePlus2 /> <span className="hidden sm:inline">New request</span>
               </Button>
             )}
             <InstallButton />
@@ -148,10 +148,10 @@ export function Workbench() {
 
       <main id="main">
         {!hydrated ? (
-          <div className="mx-auto max-w-3xl px-5 pt-16" aria-hidden>
-            <div className="h-10 w-3/4 animate-pulse rounded-lg bg-muted" />
-            <div className="mt-4 h-5 w-2/3 animate-pulse rounded bg-muted" />
-            <div className="mt-8 h-48 animate-pulse rounded-xl bg-muted" />
+          <div className="mx-auto max-w-5xl px-5 pt-14" aria-hidden>
+            <div className="h-11 w-2/3 animate-pulse rounded-xl bg-muted" />
+            <div className="mt-4 h-5 w-1/2 animate-pulse rounded-lg bg-muted" />
+            <div className="glass mt-14 h-56 animate-pulse rounded-[1.4rem]" />
           </div>
         ) : busy ? (
           <Analyzing text={busy} />

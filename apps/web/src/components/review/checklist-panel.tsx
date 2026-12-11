@@ -13,7 +13,7 @@ export function ChecklistPanel({ items, onChange }: { items: UIChecklistItem[]; 
   const patch = (id: string, p: Partial<UIChecklistItem>) => onChange(items.map((c) => (c.id === id ? { ...c, ...p } : c)));
 
   return (
-    <div className="rounded-xl border border-border bg-sheet p-5">
+    <div className="glass-strong rounded-2xl p-5">
       <p className="mb-4 text-sm text-muted-foreground">
         {confirmed} of {items.length} deliverables are backed by something the client said. The rest need confirming before
         you quote.

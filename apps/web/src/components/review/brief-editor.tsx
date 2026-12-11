@@ -60,7 +60,7 @@ export function BriefEditor({
   }, [editor, html, edited]);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-sheet shadow-[0_18px_40px_-28px_rgba(26,34,51,0.45)]">
+    <div className="glass-strong overflow-hidden rounded-2xl">
       <div className="flex flex-wrap items-center gap-0.5 border-b border-border px-2 py-1.5">
         <Tool label="Bold" active={editor?.isActive("bold")} onClick={() => editor?.chain().focus().toggleBold().run()}><Bold /></Tool>
         <Tool label="Italic" active={editor?.isActive("italic")} onClick={() => editor?.chain().focus().toggleItalic().run()}><Italic /></Tool>

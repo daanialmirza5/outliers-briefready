@@ -25,7 +25,7 @@ export function WhatChanged({ changes, replyNumber, onDismiss }: { changes: Chan
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
       aria-labelledby="what-changed"
-      className="mt-4 rounded-xl border border-border bg-card px-4 py-3"
+      className="glass mt-4 rounded-2xl px-5 py-4"
     >
       <div className="flex items-start justify-between gap-3">
         <div>

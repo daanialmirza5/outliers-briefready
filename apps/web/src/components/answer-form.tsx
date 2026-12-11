@@ -63,8 +63,8 @@ export function AnswerForm() {
   };
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="border-b border-border">
+    <div className="min-h-dvh">
+      <header className="glass-strong sticky top-0 z-20 rounded-b-2xl border-t-0">
         <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-4 sm:px-6">
           <span className="flex items-center gap-2 font-bold tracking-tight">
             <Logo /> BriefReady
@@ -99,7 +99,7 @@ export function AnswerForm() {
                 const a = answers[i] ?? { picked: [], typed: "" };
                 const answered = Boolean(valueOf(a));
                 return (
-                  <li key={i} className="rounded-xl border border-border bg-card p-4 sm:p-5">
+                  <li key={i} className="glass-strong rounded-2xl p-4 sm:p-5">
                     <div className="flex items-start gap-3">
                       <span
                         aria-hidden
@@ -125,10 +125,10 @@ export function AnswerForm() {
                                 onClick={() => toggle(i, opt, q.m)}
                                 className={`min-h-9 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                                   on
-                                    ? "border-foreground bg-foreground text-background"
+                                    ? "border-primary bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_6px_14px_-8px_var(--primary)]"
                                     : opt === NOT_SURE
                                       ? "border-dashed border-border text-muted-foreground hover:border-foreground/40"
-                                      : "border-border bg-background hover:border-foreground/40 hover:bg-accent"
+                                      : "border-border bg-card hover:border-primary/40 hover:bg-accent"
                                 }`}
                               >
                                 {opt}
@@ -142,7 +142,7 @@ export function AnswerForm() {
                           value={a.typed}
                           maxLength={400}
                           onChange={(e) => set(i, { typed: e.target.value, picked: a.picked.filter((p) => p !== NOT_SURE) })}
-                          className="mt-3 w-full resize-none overflow-hidden rounded-md border border-input bg-background px-3 py-2 text-[0.97rem] outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+                          className="mt-3 w-full resize-none overflow-hidden rounded-xl border border-input bg-card px-3.5 py-2.5 text-[0.97rem] outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                         />
                       </div>
                     </div>
@@ -159,7 +159,7 @@ export function AnswerForm() {
       </main>
 
       {form ? (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur">
+        <div className="glass-strong fixed inset-x-0 bottom-0 z-20 rounded-t-3xl border-b-0">
           <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <p className="text-sm text-muted-foreground" aria-live="polite">
               <span className="font-semibold text-foreground tabular-nums">{done}</span> of {form.qs.length} answered

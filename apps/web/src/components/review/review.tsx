@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Gauge, Loader2, MessageSquareReply } from "lucide-react";
+import { motion } from "motion/react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Readiness } from "@/components/readiness";
@@ -114,9 +115,14 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
   const c = result.counts;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 pb-16 sm:px-6">
+    <div className="mx-auto w-full max-w-[1540px] px-3 pb-16 sm:px-5">
       {/* summary header */}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-border py-5">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+        className="glass mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl px-5 py-4 sm:px-6"
+      >
         <div className="min-w-0">
           <DropdownMenu>
             <DropdownMenuTrigger render={<button className="mb-1 inline-flex items-center gap-1 rounded text-sm text-muted-foreground hover:text-foreground" />}>
@@ -151,10 +157,10 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
           </Button>
           <ExportMenu html={html} title={result.brief.title} questions={questions} checklist={checklist} tone={tone} />
         </div>
-      </div>
+      </motion.div>
 
       {result.meta.warnings.filter((w) => !w.startsWith("The request contains")).map((w) => (
-        <p key={w} className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">{w}</p>
+        <p key={w} className="glass mt-3 rounded-2xl px-4 py-2.5 text-sm text-muted-foreground">{w}</p>
       ))}
 
       {draft.replyChanges && replies.length > 0 ? (
@@ -162,27 +168,27 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
       ) : null}
 
       {/* mobile pane switcher */}
-      <div role="tablist" aria-label="Sections" className="sticky top-14 z-20 -mx-4 mt-3 flex gap-1 border-b border-border bg-background/95 px-4 py-2 backdrop-blur lg:hidden">
+      <div role="tablist" aria-label="Sections" className="glass-strong sticky top-[4.75rem] z-20 mt-3 flex gap-1 rounded-2xl p-1 lg:hidden">
         {([
           ["message", "Message"],
           ["findings", `Findings`],
-          ["brief", "Brief & questions"],
+          ["brief", "Brief"],
         ] as [Pane, string][]).map(([k, label]) => (
           <button
             key={k}
             role="tab"
             aria-selected={pane === k}
             onClick={() => setPane(k)}
-            className={`flex-1 rounded-md px-2 py-1.5 text-sm font-medium ${pane === k ? "bg-foreground text-background" : "text-muted-foreground"}`}
+            className={`flex-1 rounded-xl px-2 py-2 text-sm font-medium transition-colors ${pane === k ? "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]" : "text-muted-foreground"}`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)_minmax(0,1.25fr)] lg:gap-7">
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)_minmax(0,1.25fr)] lg:gap-6">
         <div className={`${pane === "message" ? "block" : "hidden"} lg:block`}>
-          <div className="lg:sticky lg:top-20">
+          <div className="glass rounded-3xl p-5 sm:p-6 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto">
             <RequestPane
               request={result.request}
               replies={replies}

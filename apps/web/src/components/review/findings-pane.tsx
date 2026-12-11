@@ -105,9 +105,9 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
       onMouseEnter={() => actions.onHover(item.id)}
       onMouseLeave={() => actions.onHover(null)}
       onFocus={() => actions.onHover(item.id)}
-      className={`group relative scroll-mt-24 overflow-hidden rounded-lg py-3 pr-2 pl-4 transition-colors ${
-        isMissing ? "gap-slot bg-card/60" : "bg-card"
-      } ${active ? "ring-2 ring-foreground" : ""}`}
+      className={`group relative scroll-mt-28 overflow-hidden rounded-xl py-3 pr-2 pl-4 transition-shadow ${
+        isMissing ? "gap-slot bg-card/55" : "bg-card shadow-[inset_0_1px_0_var(--glass-edge),0_0_0_1px_var(--glass-rim),0_8px_20px_-14px_rgb(31_41_82/0.35)]"
+      } ${active ? "ring-2 ring-primary" : ""}`}
     >
       {!isMissing && <span aria-hidden className={`absolute top-3 bottom-3 left-0 w-1.5 rounded-full ${L.bg}`} />}
       <div className="flex items-start gap-2">
@@ -143,7 +143,7 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
                       key={opt}
                       type="button"
                       onClick={() => actions.update(item.id, { label: "confirmed", value: choiceValue(item, opt), source: "user", verified: true })}
-                      className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium hover:border-foreground/40 hover:bg-accent"
+                      className="rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium transition-colors hover:border-primary/40 hover:bg-accent"
                     >
                       {opt}
                     </button>
@@ -221,7 +221,7 @@ export function FindingsPane({ items, activeId, actions }: { items: Item[]; acti
             </div>
             <p className="mb-3 text-sm text-muted-foreground">{L.hint}</p>
             {list.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+              <p className="rounded-xl border border-dashed border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground">
                 {g === "confirmed"
                   ? "Nothing specific yet. The questions will help you get the details."
                   : g === "unclear"
