@@ -2,6 +2,7 @@
 
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
+import { AutoTextarea } from "@/components/auto-textarea";
 import { Button } from "@/components/ui/button";
 import type { UIChecklistItem } from "@/lib/types";
 
@@ -28,11 +29,12 @@ export function ChecklistPanel({ items, onChange }: { items: UIChecklistItem[]; 
               className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
             />
             <div className="min-w-0 flex-1">
-              <input
+              <AutoTextarea
                 aria-label="Deliverable"
                 value={c.text}
-                onChange={(e) => patch(c.id, { text: e.target.value })}
-                className={`w-full bg-transparent text-[0.95rem] outline-none focus:underline ${c.done ? "text-muted-foreground line-through" : ""}`}
+                onChange={(e) => patch(c.id, { text: e.target.value.replace(/\n/g, " ") })}
+                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                className={`block w-full resize-none overflow-hidden bg-transparent text-[0.95rem] leading-snug outline-none focus:underline ${c.done ? "text-muted-foreground line-through" : ""}`}
               />
               {c.status === "needs_confirmation" ? (
                 <span className="mt-0.5 inline-block rounded bg-vague/60 px-1.5 text-xs font-medium text-vague-ink">Needs confirmation</span>

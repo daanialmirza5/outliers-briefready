@@ -6,6 +6,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Copy, GripVertical, Info, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AutoTextarea } from "@/components/auto-textarea";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { copyText, questionsMessage } from "@/lib/format";
@@ -36,12 +37,11 @@ function Row({ q, n, tone, onEdit, onRemove }: { q: UIQuestion; n: number; tone:
         <GripVertical className="size-4" />
       </button>
       <span className="mt-0.5 w-5 shrink-0 text-right font-semibold tabular-nums text-muted-foreground">{n}.</span>
-      <textarea
+      <AutoTextarea
         aria-label={`Question ${n}`}
         value={text}
-        rows={Math.max(1, Math.ceil(text.length / 62))}
         onChange={(e) => onEdit(e.target.value)}
-        className="min-w-0 flex-1 resize-none bg-transparent text-[0.97rem] leading-relaxed outline-none focus:rounded focus:bg-muted/60 focus:px-1"
+        className="min-w-0 flex-1 resize-none overflow-hidden bg-transparent text-[0.97rem] leading-relaxed outline-none focus:rounded focus:bg-muted/60 focus:px-1"
       />
       <div className="flex shrink-0 items-center opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
         {q.why && (
