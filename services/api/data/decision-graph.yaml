@@ -37,6 +37,7 @@ project_types:
 decisions:
   goal:
     label: Business goal
+    options: ["More orders or sales", "More bookings", "More enquiries", "Be easy to find on Google", "Show our work"]
     why: Decides what the work must achieve, so every later choice can be judged against it.
     impact: 4
     blocks: [Quote, Design]
@@ -59,6 +60,8 @@ decisions:
 
   pages:
     label: Pages / sitemap
+    options: ["Home", "About", "Menu", "Services", "Gallery", "Contact", "Blog"]
+    multi: true
     why: The number of pages is the biggest driver of effort and price.
     impact: 5
     depends_on: [goal]
@@ -72,6 +75,8 @@ decisions:
 
   features:
     label: Key features
+    options: ["Online ordering", "Table or appointment booking", "Online payments", "Contact form", "WhatsApp chat button", "Google Maps"]
+    multi: true
     why: Features like ordering, booking or payments can multiply the effort.
     impact: 5
     depends_on: [goal]
@@ -85,6 +90,7 @@ decisions:
 
   cms:
     label: Content updates after launch
+    options: ["Yes, we will update it ourselves", "No, you update it for us", "Rarely, no need"]
     why: If the client edits content themselves, an admin panel or CMS is needed.
     impact: 3
     depends_on: [features]
@@ -97,6 +103,7 @@ decisions:
 
   content:
     label: Content & photos
+    options: ["We will send the text and photos", "Please write the text", "We need photos taken too"]
     why: Missing text and photos are the most common cause of delays.
     impact: 4
     blocks: [Design, Launch]
@@ -109,6 +116,7 @@ decisions:
 
   design_style:
     label: Look & feel
+    options: ["Minimal and clean", "Bold and colourful", "Warm and traditional", "Premium and dark"]
     why: Without examples, design rounds multiply.
     impact: 3
     blocks: [Design]
@@ -133,6 +141,7 @@ decisions:
 
   platform:
     label: Platform / technology
+    options: ["WordPress", "Shopify", "Custom build", "You suggest"]
     why: WordPress, Shopify or custom code changes cost, timeline and who can maintain it.
     impact: 3
     depends_on: [features, cms]
@@ -145,6 +154,7 @@ decisions:
 
   domain_hosting:
     label: Domain & hosting
+    options: ["We have a domain and hosting", "We have only a domain", "Please set up both"]
     why: Someone has to buy and own the domain and hosting; it affects launch and running costs.
     impact: 3
     blocks: [Launch]
@@ -157,6 +167,7 @@ decisions:
 
   budget:
     label: Budget range
+    options: ["Under ₹15k", "₹15k to ₹40k", "₹40k to ₹1 lakh", "Above ₹1 lakh"]
     why: Without a budget range, the scope can't be sized or prioritised.
     impact: 5
     depends_on: [pages, features]
@@ -169,6 +180,7 @@ decisions:
 
   deadline:
     label: Launch date
+    options: ["Within 2 weeks", "Within 1 month", "Within 2 months", "No fixed date"]
     why: A date decides the schedule, the team size and sometimes the price.
     impact: 5
     depends_on: [pages, features, content]
@@ -181,6 +193,7 @@ decisions:
 
   revisions:
     label: Revision rounds
+    options: ["1 round of changes", "2 rounds of changes", "3 rounds of changes"]
     why: Unlimited revisions are the most common source of disputes.
     impact: 3
     blocks: [Quote, Design]
@@ -193,6 +206,7 @@ decisions:
 
   approver:
     label: Decision maker
+    options: ["Only me", "Me and my partner", "Someone else approves"]
     why: Knowing who approves avoids late surprises and re-work.
     impact: 3
     blocks: [Design, Launch]
@@ -204,6 +218,7 @@ decisions:
 
   seo:
     label: SEO & Google listing
+    options: ["Basic SEO at launch", "Ongoing SEO work", "Not needed"]
     why: Basic SEO is quick; ongoing SEO is a separate service.
     impact: 2
     depends_on: [pages, content]
@@ -217,6 +232,7 @@ decisions:
 
   maintenance:
     label: Support after launch
+    options: ["Yes, a monthly support plan", "Only fixes when needed", "No support needed"]
     why: Support after launch has to be agreed and priced up front.
     impact: 2
     blocks: [Launch]
@@ -242,6 +258,8 @@ decisions:
 
   deliverables_format:
     label: Formats & handover
+    options: ["PNG", "PDF", "Source files", "Published live"]
+    multi: true
     why: File formats, source files and platforms decide what 'done' means.
     impact: 3
     depends_on: [scope]

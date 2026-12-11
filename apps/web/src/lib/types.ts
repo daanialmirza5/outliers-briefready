@@ -56,6 +56,9 @@ export interface Question {
   score: number;
   based_on: Label;
   quote: string | null;
+  /** tap-to-answer choices for the client's answer form */
+  options?: string[];
+  multi?: boolean;
 }
 
 export interface ChecklistItem {
@@ -129,6 +132,8 @@ export interface UIQuestion {
   why: string;
   custom?: boolean;
   quote?: string | null;
+  options?: string[];
+  multi?: boolean;
 }
 
 export interface UIChecklistItem extends ChecklistItem {

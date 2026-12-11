@@ -71,7 +71,8 @@ def _conflict_questions(items: list[Item], graph: DecisionGraph, type_key: str) 
         impact = d.impact if d else first.impact
         score = impact + CONFLICT_BONUS + (0.05 * graph.dependents(first.field, type_key) if d else 0)
         out.append(Question(id=f"q-{cid}", field=first.field, text=text, why="The client said two different things; the quote depends on which is right.",
-                            score=round(score, 3), based_on=Label.UNCLEAR, quote=first.quote.text if first.quote else None))
+                            score=round(score, 3), based_on=Label.UNCLEAR, quote=first.quote.text if first.quote else None,
+                            options=list(first.could_mean)))
     return out
 
 
@@ -99,8 +100,11 @@ def build_questions(items: list[Item], graph: DecisionGraph, type_key: str) -> l
         score = d.impact * UNCERTAINTY[st] + 0.05 * graph.dependents(key, type_key)
         text: dict[str, str] = {}
         quote = None
+        options, multi = list(d.options), d.multi
         if st is Label.UNCLEAR:
             src = first_unclear[key]
+            if src.could_mean:
+                options, multi = list(src.could_mean), False
             quote = src.quote.text if src.quote else src.value
             hedged = src.reason.startswith("The client sounds unsure")
             for tone in ("friendly", "formal", "hinglish"):
@@ -115,7 +119,8 @@ def build_questions(items: list[Item], graph: DecisionGraph, type_key: str) -> l
                 text[tone] = t
         else:
             text = {tone: d.questions[tone] for tone in ("friendly", "formal", "hinglish")}
-        questions.append(Question(id=f"q-{key}", field=key, text=text, why=d.why, score=round(score, 3), based_on=st, quote=quote))
+        questions.append(Question(id=f"q-{key}", field=key, text=text, why=d.why, score=round(score, 3), based_on=st, quote=quote,
+                                  options=options, multi=multi))
 
     questions.sort(key=lambda q: (-q.score, pack_keys.index(q.field) if q.field in pack_keys else 99))
     return questions[:MAX_QUESTIONS]

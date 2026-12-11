@@ -90,6 +90,8 @@ class Question(BaseModel):
     score: float = 0.0
     based_on: Label = Label.MISSING
     quote: str | None = None
+    options: list[str] = Field(default_factory=list)  # tap-to-answer choices for the client
+    multi: bool = False
 
 
 class ChecklistItem(BaseModel):

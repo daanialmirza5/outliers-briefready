@@ -41,7 +41,15 @@ interface State {
 
 const MAX_DRAFTS = 10;
 
-const toUIQuestion = (q: Question): UIQuestion => ({ id: q.id, field: q.field, text: { ...q.text }, why: q.why, quote: q.quote });
+const toUIQuestion = (q: Question): UIQuestion => ({
+  id: q.id,
+  field: q.field,
+  text: { ...q.text },
+  why: q.why,
+  quote: q.quote,
+  options: q.options ?? [],
+  multi: q.multi ?? false,
+});
 
 function toChecklist(r: AnalyzeResponse): UIChecklistItem[] {
   return r.checklist.map((c) => ({ ...c, done: false }));

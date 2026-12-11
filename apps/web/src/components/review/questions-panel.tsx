@@ -3,12 +3,13 @@
 import { DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, GripVertical, Info, Plus, X } from "lucide-react";
+import { Copy, GripVertical, Info, Link2, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AutoTextarea } from "@/components/auto-textarea";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { answerUrl } from "@/lib/answer";
 import { copyText, questionsMessage } from "@/lib/format";
 import type { Tone, UIQuestion } from "@/lib/types";
 
@@ -69,11 +70,13 @@ function Row({ q, n, tone, onEdit, onRemove }: { q: UIQuestion; n: number; tone:
 }
 
 export function QuestionsPanel({
+  title,
   questions,
   tone,
   onTone,
   onChange,
 }: {
+  title: string;
   questions: UIQuestion[];
   tone: Tone;
   onTone: (t: Tone) => void;
@@ -105,13 +108,28 @@ export function QuestionsPanel({
             </button>
           ))}
         </div>
-        <Button
-          size="sm"
-          disabled={!questions.length}
-          onClick={async () => (await copyText(questionsMessage(questions, tone))) && toast.success("Questions copied. Paste them into WhatsApp.")}
-        >
-          <Copy /> Copy for WhatsApp
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!questions.length}
+            onClick={async () => {
+              if (await copyText(answerUrl(title, questions, tone)))
+                toast.success("Answer link copied", {
+                  description: "Send it to the client. They tap their answers and send them back on WhatsApp; paste that into Client replied.",
+                });
+            }}
+          >
+            <Link2 /> Answer link
+          </Button>
+          <Button
+            size="sm"
+            disabled={!questions.length}
+            onClick={async () => (await copyText(questionsMessage(questions, tone))) && toast.success("Questions copied. Paste them into WhatsApp.")}
+          >
+            <Copy /> Copy for WhatsApp
+          </Button>
+        </div>
       </div>
       <p className="mb-3 text-sm text-muted-foreground">
         Ordered by how much each answer changes the price and timeline. Drag to reorder, or click a question to reword it.

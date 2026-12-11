@@ -220,7 +220,7 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
               <ChecklistPanel items={checklist} onChange={setChecklist} />
             </TabsContent>
             <TabsContent value="questions" className="mt-3">
-              <QuestionsPanel questions={questions} tone={tone} onTone={setTone} onChange={setQuestions} />
+              <QuestionsPanel title={result.brief.title} questions={questions} tone={tone} onTone={setTone} onChange={setQuestions} />
             </TabsContent>
             <TabsContent value="map" className="mt-3">
               <DecisionMap projectType={result.meta.project_type} items={result.items} questions={questions} tone={tone} />

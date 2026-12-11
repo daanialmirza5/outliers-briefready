@@ -35,6 +35,8 @@ class Decision:
     blocks: tuple[str, ...] = ()
     deliverable: str | None = None
     synonyms: tuple[str, ...] = ()
+    options: tuple[str, ...] = ()  # tap-to-answer choices for the client's answer form
+    multi: bool = False  # the client may pick several options (pages, features)
 
 
 @dataclass(frozen=True)
@@ -77,6 +79,8 @@ def load_graph_data(path: Path | None = None) -> GraphData:
             blocks=tuple(v.get("blocks", [])),
             deliverable=v.get("deliverable"),
             synonyms=tuple(v.get("synonyms", [])),
+            options=tuple(v.get("options", [])),
+            multi=bool(v.get("multi", False)),
         )
         for k, v in raw["decisions"].items()
     }

@@ -54,13 +54,13 @@ def seed(driver, data: GraphData, database: str | None = None) -> dict[str, int]
         {"key": d.key, "label": d.label, "why": d.why, "impact": d.impact, "deliverable": d.deliverable,
          "synonyms": list(d.synonyms), "embedding": data.vectors.get(d.key) or embed(" ".join([d.label, *d.synonyms])),
          "questions": [{"tone": t, "text": d.questions[t]} for t in TONES if t in d.questions],
-         "depends_on": list(d.depends_on), "blocks": list(d.blocks)}
+         "depends_on": list(d.depends_on), "blocks": list(d.blocks), "options": list(d.options), "multi": d.multi}
         for d in data.decisions.values()
     ]
     q("""
         UNWIND $rows AS r
         CREATE (d:Decision {key: r.key, label: r.label, why: r.why, impact: r.impact, deliverable: r.deliverable,
-                            synonyms: r.synonyms})
+                            synonyms: r.synonyms, options: r.options, multi: r.multi})
         WITH d, r
         CALL db.create.setNodeVectorProperty(d, 'embedding', r.embedding)
         FOREACH (qq IN r.questions | CREATE (d)-[:ASKED_BY]->(:Question {tone: qq.tone, text: qq.text}))
@@ -113,7 +113,7 @@ def load(driver, database: str | None = None) -> GraphData:
             key=d["key"], label=d["label"], why=d["why"], impact=int(d["impact"]),
             questions={t: x["text"] for t in TONES for x in r["qs"] if x["tone"] == t},
             depends_on=ordered(r["deps"]), blocks=ordered(r["blocks"]), deliverable=d.get("deliverable"),
-            synonyms=tuple(d.get("synonyms") or ()),
+            synonyms=tuple(d.get("synonyms") or ()), options=tuple(d.get("options") or ()), multi=bool(d.get("multi")),
         )
         vectors[d["key"]] = list(d.get("embedding") or [])
     types: dict[str, ProjectType] = {}
