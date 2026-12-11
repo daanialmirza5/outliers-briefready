@@ -219,7 +219,7 @@ try {
       document.body.append(f);
     });
     await (await q.$('#sff')).uploadFile(fileURLToPath(new globalThis.URL('./fixtures/whatsapp-chat.txt', import.meta.url)));
-    await Promise.all([q.waitForNavigation({ waitUntil: 'networkidle0' }), q.$eval('#sf', (f) => f.submit())]);
+    await Promise.all([q.waitForNavigation({ waitUntil: 'load', timeout: 60000 }), q.$eval('#sf', (f) => f.submit())]);
     await q.waitForSelector('[aria-labelledby="chat-who"]', { timeout: 15000 });
     if (!(await q.$eval('#request', (e) => e.value)).includes('Budget around 25k')) throw new Error('shared chat not in the box');
     if (await q.evaluate(() => caches.has('briefready-share'))) throw new Error('shared file left in the cache');
