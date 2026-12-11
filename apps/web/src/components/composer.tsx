@@ -1,9 +1,12 @@
 "use client";
 
-import { Coffee, Dumbbell, Loader2, MessageCircle, Palette } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { Coffee, Dumbbell, FileUp, Loader2, MessageCircle, Palette, Users } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { MicButton } from "@/components/mic-button";
 import { Button } from "@/components/ui/button";
+import { messagesFrom, parseChat, speakers } from "@/lib/chat";
+import { ACCEPT, ImportError, readFileText } from "@/lib/import-file";
 import { SAMPLES } from "@/lib/samples";
 import { useStore } from "@/lib/store";
 
@@ -19,10 +22,43 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
   const input = useStore((s) => s.input);
   const setInput = useStore((s) => s.setInput);
   const ref = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     ref.current?.focus();
   }, []);
+
+  // a pasted or imported WhatsApp chat: offer to keep only the client's messages
+  const chat = useMemo(() => (input.length > 40 ? parseChat(input) : null), [input]);
+  const people = useMemo(() => (chat ? speakers(chat) : []), [chat]);
+
+  const keepOnly = (name: string) => {
+    if (!chat) return;
+    const r = messagesFrom(chat, name, MAX);
+    setInput(r.text);
+    toast.success(`Kept ${r.kept} message${r.kept === 1 ? "" : "s"} from ${name}`, {
+      description: `${r.kept < r.total ? `The latest ${r.kept} of ${r.total} fit the limit. ` : ""}Names, times and everyone else's messages were removed.`,
+    });
+    ref.current?.focus();
+  };
+
+  const importFile = async (file: File) => {
+    setReading(true);
+    try {
+      const text = await readFileText(file);
+      setInput(text);
+      const isChat = parseChat(text);
+      toast.success(`Read ${file.name}`, {
+        description: isChat ? "It's a chat: choose who the client is, below the message." : "Check the text, then review it. The file never left your browser.",
+      });
+    } catch (e) {
+      toast.error(e instanceof ImportError ? e.message : "Couldn't read that file. Paste the client's message instead.");
+    } finally {
+      setReading(false);
+    }
+  };
 
   const submit = () => {
     const t = input.trim();
@@ -37,8 +73,8 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
         <span className="rounded-md px-1.5 gap-slot text-gap-ink">missing</span>.
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
-        Paste the message you got on WhatsApp, email or a call note. You get a draft brief, a deliverables checklist and
-        the questions to send back, all based on the client&apos;s own words.
+        Paste the message you got on WhatsApp, email or a call note, or import a chat export, email, Word or PDF file. You
+        get a draft brief, a deliverables checklist and the questions to send back, all based on the client&apos;s own words.
       </p>
 
       <form
@@ -51,7 +87,26 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
         <label htmlFor="request" className="mb-2 block text-sm font-semibold">
           Client&apos;s message
         </label>
-        <div className="rounded-xl border border-input bg-card shadow-[0_1px_0_rgba(26,34,51,0.04)] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
+        <div
+          onDragOver={(e) => {
+            if (e.dataTransfer.types.includes("Files")) {
+              e.preventDefault();
+              setDragging(true);
+            }
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            const f = e.dataTransfer.files?.[0];
+            setDragging(false);
+            if (f) {
+              e.preventDefault();
+              void importFile(f);
+            }
+          }}
+          className={`rounded-xl border bg-card shadow-[0_1px_0_rgba(26,34,51,0.04)] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20 ${
+            dragging ? "border-ring ring-3 ring-ring/30" : "border-input"
+          }`}
+        >
           <textarea
             id="request"
             ref={ref}
@@ -64,7 +119,7 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
               }
             }}
             rows={7}
-            maxLength={MAX + 500}
+            maxLength={200_000}
             placeholder={'e.g. "Hi, need a website for my cafe, something modern. Can you do it quickly? Budget is flexible."'}
             className="client-voice block w-full resize-y rounded-t-xl bg-transparent px-4 pt-4 pb-2 text-[1.08rem] leading-relaxed outline-none placeholder:text-muted-foreground/70"
             aria-describedby="request-hint"
@@ -74,6 +129,27 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
               {input.length > MAX ? `${input.length.toLocaleString()} / ${MAX.toLocaleString()}: please shorten it` : `${input.length.toLocaleString()} characters. Press Ctrl + Enter to review`}
             </span>
             <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept={ACCEPT}
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) void importFile(f);
+                }}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={reading || busy}
+                onClick={() => fileRef.current?.click()}
+                title="WhatsApp chat export, email (.eml), Word or PDF. Read in your browser, never uploaded."
+              >
+                {reading ? <Loader2 className="animate-spin" /> : <FileUp />} Import
+              </Button>
               <MicButton
                 onText={(t) => {
                   const cur = useStore.getState().input;
@@ -87,6 +163,27 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
             </div>
           </div>
         </div>
+        {chat && people.length > 1 ? (
+          <div className="mt-3 rounded-lg border border-border bg-card px-3 py-2.5" role="group" aria-labelledby="chat-who">
+            <p id="chat-who" className="flex items-center gap-1.5 text-sm font-medium">
+              <Users className="size-4 text-muted-foreground" />
+              This looks like a chat with {chat.length} messages. Who is the client?
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {people.map((p) => (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={() => keepOnly(p.name)}
+                  className="rounded-full border border-border bg-background px-3 py-1 text-sm font-medium hover:border-foreground/40 hover:bg-accent"
+                >
+                  {p.name} <span className="text-muted-foreground tabular-nums">· {p.messages} message{p.messages === 1 ? "" : "s"}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">Only that person&apos;s messages are kept. Names and times are removed before review.</p>
+          </div>
+        ) : null}
         {error ? (
           <p role="alert" className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {error}
