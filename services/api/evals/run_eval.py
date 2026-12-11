@@ -10,8 +10,8 @@ Every metric is computed from the engine's real output; nothing is hard-coded.
 from __future__ import annotations
 
 import argparse
-import shlex
 import os
+import shlex
 import sys
 import time
 from collections import defaultdict
