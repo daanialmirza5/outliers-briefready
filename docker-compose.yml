@@ -4,7 +4,8 @@
 # Rules-only by default (no keys needed). To turn on AI extraction or the Neo4j
 # decision graph, copy services/api/.env.example to services/api/.env and fill it in.
 # Local Neo4j:  docker compose --profile graph up --build
-#   then set NEO4J_URI=bolt://neo4j:7687 and NEO4J_PASSWORD in services/api/.env
+#   then set NEO4J_URI=bolt://neo4j:7687 and NEO4J_PASSWORD in services/api/.env,
+#   and seed it once: cd services/api && NEO4J_URI=bolt://localhost:7687 python ../../graph/seed.py
 
 services:
   api:
