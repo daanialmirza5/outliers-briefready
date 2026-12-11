@@ -63,7 +63,7 @@ try {
   await step('answer a missing decision ("I know this")', async () => {
     const btn = await p.waitForSelector('xpath/.//button[contains(., "I know this")]');
     await btn.click();
-    await p.keyboard.type('Rs 40,000');
+    await p.keyboard.type('More orders from offices nearby'); // the first missing card is the business goal
     await (await p.waitForSelector('xpath/.//button[normalize-space()="Save"]')).click();
     await p.waitForFunction(() => document.querySelector('.ProseMirror')?.innerText.includes('(added by you)'), { timeout: 20000 });
     await p.mouse.move(5, 5);
@@ -97,7 +97,7 @@ try {
     await (await p.waitForSelector('xpath/.//button[contains(., "Client replied")]')).click();
     await p.waitForSelector('#client-reply');
     await p.screenshot({ path: OUT + '5a-reply-dialog.png' });
-    await p.type('#client-reply', '1. Online ordering and a contact form\n2. Home, Menu, About and Contact\n3. More orders from nearby offices\n4. Not sure yet');
+    await p.type('#client-reply', '1. Home, Menu, About and Contact\n2. We will send the photos, you write the text\n3. Yes, online ordering is a must at launch\n4. Around 35k\n5. By 20 January\n6. Not sure yet');
     await (await p.waitForSelector('xpath/.//button[normalize-space()="Update the brief"]')).click();
     await p.waitForFunction(() => document.body.innerText.includes('What reply 1 changed'), { timeout: 30000 });
     await new Promise((r) => setTimeout(r, 600));
