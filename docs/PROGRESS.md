@@ -25,6 +25,14 @@ The plan's feature table (page 8), turned into a checklist. Each row names the c
 | ✅ | Dark mode, keyboard shortcuts (Ctrl+Enter, Ctrl+K), screen-reader labels | [`2062f6c`](https://github.com/daanialmirza5/outliers-briefready/commit/2062f6c), [`3dd62cc`](https://github.com/daanialmirza5/outliers-briefready/commit/3dd62cc), [`ff94529`](https://github.com/daanialmirza5/outliers-briefready/commit/ff94529) |
 | ✅ | Sample requests to try in one click | [`2062f6c`](https://github.com/daanialmirza5/outliers-briefready/commit/2062f6c), [`3dd62cc`](https://github.com/daanialmirza5/outliers-briefready/commit/3dd62cc) |
 
+## Added beyond the plan (12 Dec)
+
+| | Item | Commits | How it is proved |
+|---|---|---|---|
+| ✅ | Conflict detector: contradictions become one pointed question and stay out of the brief | [`44317dd`](https://github.com/daanialmirza5/outliers-briefready/commit/44317dd) | `tests/test_conflicts.py` (including cases that must not be flagged); `e2e/happy.mjs`: "contradictions in the request become the first question" |
+| ✅ | Client answer link: tap-to-answer page that sends a numbered WhatsApp reply | [`2168768`](https://github.com/daanialmirza5/outliers-briefready/commit/2168768) | `tests/test_answer_options.py`; `e2e/happy.mjs`: "client answer link" round trip on a phone-sized screen |
+| ✅ | Import a WhatsApp chat, email, Word or PDF, read in the browser | [`5f9a069`](https://github.com/daanialmirza5/outliers-briefready/commit/5f9a069) | `e2e/happy.mjs`: "import a WhatsApp chat export and keep only the client" |
+
 ## Technology stack (plan page 9)
 
 | | Layer | Commits |
@@ -51,4 +59,4 @@ The plan's feature table (page 8), turned into a checklist. Each row names the c
 
 ## Not done yet
 
-See the "Not done yet" section of [CHANGES.md](CHANGES.md): user testing with friends, the 60-request set, the conflict detector, a required note on manual confirmations, and AI mode on the live site.
+See the "Not done yet" section of [CHANGES.md](CHANGES.md): user testing with friends, the 60-request set, a required note on manual confirmations, and AI mode on the live site.

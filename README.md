@@ -21,11 +21,19 @@ Built solo by Daanial Baig (Team Outliers) for Round 2 of the We Code Coders hac
 
 **Review a request**
 - Paste a message, or dictate one in English or Hindi. Ctrl+Enter starts the review. Four written sample requests let you try it in one click.
+- Or **import** the conversation: a WhatsApp chat export (Android or iPhone), copied WhatsApp messages, an email (.eml), a Word file or a PDF. Files are read in your browser and never uploaded. For a chat, pick who the client is; only their messages are kept, without names or times.
 - Watch the pipeline run step by step: mask personal details, detect the project type, extract, verify every quote, label, rank and write.
 - See the original message highlighted:
   - green for confirmed, yellow for unclear
   - hover an item to light up its quote; click a highlight to jump to the item
 - Change the project type if the guess was wrong, and the request is reviewed again.
+
+**Catch contradictions before you quote**
+- If the client gives two budgets or two deadlines, asks for a feature and also rules it out, or names more pages than the page count, both statements are shown side by side under **Check before quoting**.
+- Neither value enters the brief until one is chosen, and the clash becomes the first question to the client.
+- A small budget next to work that usually costs more (online payments, logins, an app) is flagged for you, without changing the client's words.
+
+![A contradiction: two deadlines, and a feature both wanted and ruled out](docs/screenshots/conflicts.png)
 
 **Fix the findings**
 - Relabel, edit or remove any item.
@@ -36,6 +44,12 @@ Built solo by Daanial Baig (Team Outliers) for Round 2 of the We Code Coders hac
 - Edit the brief in a rich-text editor. Unknown fields read "To be confirmed".
 - Tick, edit, add or remove checklist items.
 - Up to 7 client questions, ranked by what blocks the quote most. Each comes in Friendly, Formal or Hinglish. Edit them, drag to reorder, add your own, and copy one or all as a WhatsApp message.
+
+**Let the client answer in a few taps**
+- Copy an **answer link** and send it. The client opens a simple page on their phone, taps an option for each question (or types their own), and sends the answers back on WhatsApp as a numbered message.
+- Paste that message into **Client replied** and the brief updates. The questions travel inside the link; nothing is stored on a server.
+
+<img src="docs/screenshots/answer-form.png" alt="The client's answer page on a phone: tap-to-answer choices and a Send on WhatsApp button" width="300">
 
 **When the client replies**
 - Paste their answer, numbered or free text. Answers are matched to your questions.
@@ -59,11 +73,12 @@ Built solo by Daanial Baig (Team Outliers) for Round 2 of the We Code Coders hac
 ## How it works
 
 ```
-paste → intake → classify → extract (rules ‖ AI) → verify → label + gaps → rank → compose
+paste → intake → classify → extract (rules ‖ AI) → verify → conflicts → label + gaps → rank → compose
 ```
 
 - **Quote or it didn't happen.** Every item stores the exact character span it came from. A verifier checks each quote against the original text (exact, then normalised, then fuzzy ≥ 95%) and rejects anything else.
 - **Assumption firewall.** The brief writer only accepts a `ConfirmedItem` type, so an unclear or unverified value cannot reach the brief. A Hypothesis property test checks this for random inputs.
+- **Contradictions are caught, not averaged.** Confirmed items from the same message are compared: budgets by rupee range, deadlines by date, features by "wanted" against "not needed", and page counts against the pages listed. Both sides of a clash become Unclear.
 - **Missing is a lookup, not a guess.** A decision graph (Neo4j, with a bundled copy as fallback) lists what each project type needs. Any decision with no verified item is Missing.
 - **Works without AI.** The rules engine alone produces the full brief. With an AI key, an AI extractor runs in parallel; its quotes go through the same verifier and are re-asked once if they fail.
 - **Private and safe by default:**
@@ -126,7 +141,7 @@ API_URL=http://localhost:8000 npm run dev
 
 ```bash
 cd services/api
-uv run ruff check . && uv run pytest -q              # 53 tests; 3 need a Neo4j test database
+uv run ruff check . && uv run pytest -q              # 67 tests; 3 need a Neo4j test database
 uv run python evals/run_eval.py                      # dev-set report; fails on any invented quote
 uv run python evals/run_eval.py --cases evals/holdout.yaml
 

@@ -19,7 +19,7 @@ const MAX_OPT = 10;
 const MAX_OPT_LEN = 80;
 
 /** "For example: A / B / C." repeats the choices the form already shows as buttons. */
-const EXAMPLES = /\s*(?:For example|Jaise):[^?]*$/;
+const EXAMPLES = /\s*(?:For example|Jaise):?\s[^?]*$/;
 
 export function answerUrl(title: string, questions: UIQuestion[], tone: Tone): string {
   const data: AnswerFormData = {

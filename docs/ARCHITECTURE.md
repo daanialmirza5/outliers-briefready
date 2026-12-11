@@ -34,7 +34,7 @@ flowchart LR
   C1 --> D[verify]
   C2 --> D
   D -->|AI quotes failed, first time| R[retry_ai] --> D
-  D --> E[label_gaps] --> F[rank] --> H[compose]
+  D --> X[conflicts] --> E[label_gaps] --> F[rank] --> H[compose]
 ```
 
 | Stage | What it does | Where |
@@ -45,8 +45,9 @@ flowchart LR
 | extract_ai | Only when a key is set. Sends the *masked* text inside delimiters and asks for JSON items with quotes. The prompt tells the model the text is data. | `ai_extract.py`, `llm.py` |
 | verify | Every quote must exist in the original: exact, then normalised, then RapidFuzz ≥ 95 re-anchoring. Anything else is rejected. Findings quoted from an injection sentence are dropped. | `verify.py`, `guard.py` |
 | retry_ai | If AI quotes were rejected, ask once more, saying which quotes failed | `pipeline.py` |
+| conflicts | Compare Confirmed items from the same text. Budgets whose rupee ranges don't overlap, deadlines more than 7 days apart, a feature both wanted and ruled out, a page count below the pages listed: every side becomes Unclear with a shared `conflict` id, so none reaches the brief. On recompose, a side the user chose (or deleted) settles the group. A small budget next to heavy features is returned as a separate risk note. | `conflicts.py` |
 | label_gaps | Every decision in the project's pack that has no verified item becomes **Missing**, with why it matters | `gaps.py` |
-| rank | Score = impact × uncertainty + 0.05 × number of dependent decisions. Keep the top 7, in three tones. | `rank.py` |
+| rank | Score = impact × uncertainty + 0.05 × number of dependent decisions; a contradiction adds 1 so it is asked first. Keep the top 7, in three tones, each with tap-to-answer options for the client's answer link. | `rank.py` |
 | compose | Build the brief and checklist from `ConfirmedItem`s only. Every other field prints "To be confirmed". | `compose.py` |
 
 Each stage's timing is returned to the UI ("How this was made"), along with the mode (rules or AI) and the graph source (Neo4j or bundled).

@@ -88,7 +88,7 @@
     <tr><td style="color:var(--muted)">Repository</td><td>https://github.com/daanialmirza5/outliers-briefready</td></tr>
     <tr><td style="color:var(--muted)">API docs</td><td>https://outliers-briefready-api.vercel.app/docs</td></tr>
   </table>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>1 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>1 / 13</span></div>
 </section>
 
 <!-- 2 · WHAT ROUND 2 DELIVERED -->
@@ -96,7 +96,7 @@
   <div class="run"><span><b>BriefReady</b> · 01 · What Round 2 delivered</span><span>Team Outliers</span></div>
   <div class="sec">01 · Progress against the plan</div>
   <h2>Every capability the plan promised for Round 2 is live.</h2>
-  <p class="lede">The Round 1 plan traced each part of the problem statement to a feature and a test. All seven are built, deployed and checked by an automated browser test against the live site. One Round 3 improvement, the client-reply loop, also shipped early.</p>
+  <p class="lede">The Round 1 plan traced each part of the problem statement to a feature and a test. All seven are built, deployed and checked by an automated browser test against the live site. Beyond the plan: the client-reply loop (a Round 3 item) shipped early, and three features were added that close the loop with the client (page 6).</p>
   <table>
     <tr><th style="width:5mm"></th><th style="width:52mm">Problem statement asks for</th><th>What is live</th><th style="width:40mm">Proved by</th></tr>
     <tr><td class="tick">✓</td><td>Accept one request; show its original wording beside the review</td><td>Split screen; every quote highlighted; hover an item to light its quote, click a highlight to jump to the item</td><td>Browser test on the live site</td></tr>
@@ -108,17 +108,17 @@
     <tr><td class="tick">✓</td><td>Users can edit and copy; no integrations</td><td>Everything editable; Markdown, plain text, .md, print/PDF, read-only link; drafts in the browser</td><td>Browser test: reload keeps the draft</td></tr>
   </table>
   <div class="grid3" style="margin-top:6mm">
-    <div class="card"><h4><span class="chip c-blue">Shipped early</span></h4><p><b>Client-reply loop</b> (planned for Round 3). Paste the client's answer; settled points move to Confirmed quoting the reply.</p></div>
-    <div class="card"><h4><span class="chip c-blue">Shipped early</span></h4><p><b>Decision map</b> ("if time allows" in the plan). What the project needs, what depends on what, what is still blocked.</p></div>
-    <div class="card"><h4><span class="chip c-blue">Added</span></h4><p><b>Read-only share link</b> with the brief inside the link, and <b>voice dictation</b> in English or Hindi.</p></div>
+    <div class="card"><h4><span class="chip c-blue">Shipped early</span></h4><p><b>Client-reply loop</b> (planned for Round 3) and the <b>decision map</b> ("if time allows"). Paste the client's answer; settled points move to Confirmed quoting the reply.</p></div>
+    <div class="card"><h4><span class="chip c-blue">Moved earlier</span></h4><p><b>Contradiction check.</b> "Live by 20 January" vs "within 2 weeks", a feature asked for and ruled out, a budget too small for the scope. Kept out of the brief until one side is chosen.</p></div>
+    <div class="card"><h4><span class="chip c-blue">Added</span></h4><p><b>Client answer link</b> (tap-to-answer form, sent back on WhatsApp), <b>import</b> of a WhatsApp chat, email, Word or PDF, read in the browser, plus a share link and dictation.</p></div>
   </div>
   <h3>Still open, stated plainly</h3>
   <ul class="tight" style="font-size:9pt">
     <li>Interviews and a usability test with friends have not been run yet; the template is in the repo and no result is invented.</li>
     <li>The live site runs rules-only with the bundled graph copy (no AI key or hosted Neo4j set). Both paths are built and tested locally, and the app says which mode it used.</li>
-    <li>Personal names are not masked (phone, email, UPI, card, Aadhaar, PAN and IFSC are). Full list of differences: page 10.</li>
+    <li>Personal names are not masked (phone, email, UPI, card, Aadhaar, PAN and IFSC are). Full list of differences: page 11.</li>
   </ul>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>2 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>2 / 13</span></div>
 </section>
 
 <!-- 3 · PASTE AND REVIEW -->
@@ -127,7 +127,7 @@
   <div class="sec">02 · Step 1 and 2: paste, then review</div>
   <h2>From a WhatsApp message to labelled findings in seconds.</h2>
   <div class="shot"><img src="../../screenshots/compose.png" alt="Compose screen"></div>
-  <p class="cap"><b>Paste.</b> The tool opens straight to the input; no sign-up. Paste or dictate (English or हिंदी), or try one of four written sample requests. Ctrl+Enter starts the review, and an animated tracker shows each pipeline step as it runs.</p>
+  <p class="cap"><b>Paste.</b> The tool opens straight to the input; no sign-up. Paste, dictate (English or हिंदी), import a WhatsApp chat export, email, Word file or PDF, or try one of four written sample requests. Ctrl+Enter starts the review, and an animated tracker shows each pipeline step as it runs.</p>
   <div class="grid2" style="margin-top:4mm">
     <div>
       <h3 style="margin-top:0">What the review shows</h3>
@@ -150,7 +150,7 @@
       <div class="shot" style="margin-top:2mm;width:70%"><img src="../../screenshots/how-made.png" alt="How this was made dialog"></div>
     </div>
   </div>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>3 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>3 / 13</span></div>
 </section>
 
 <!-- 4 · EDIT AND SEND -->
@@ -172,7 +172,7 @@
       <p style="font-size:9pt">Copy as Markdown or plain text, copy the questions as a WhatsApp message, copy the checklist, download <code>.md</code>, print or save as PDF, or copy a read-only link. The link carries the compressed brief in its <code>#fragment</code>, which browsers never send to a server.</p>
     </div>
   </div>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>4 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>4 / 13</span></div>
 </section>
 
 <!-- 5 · CLIENT REPLY -->
@@ -201,7 +201,34 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>5 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>5 / 13</span></div>
+</section>
+
+<!-- 6 · BEFORE QUOTING, AND THE CLIENT'S SIDE -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 02 · The workflow, live</span><span>Team Outliers</span></div>
+  <div class="sec">02 · Added in Round 2: catch contradictions, let the client answer, import the chat</div>
+  <h2>Contradictions caught before the quote, answers in a few taps.</h2>
+  <div style="display:grid;grid-template-columns:1fr 66mm;gap:6mm">
+    <div>
+      <div class="shot" style="width:74%"><img src="../../screenshots/conflicts.png" alt="Check before quoting panel"></div>
+      <p class="cap"><b>Check before quoting.</b> One written request, three problems: payments both asked for and ruled out, two launch dates 2 weeks apart, and "around 12k" for online ordering. Both sides are quoted; nothing contradictory reaches the brief until one is chosen, and the clash becomes the first question.</p>
+      <ul class="tight" style="font-size:8.8pt">
+        <li><b>Budget and dates</b> are parsed into ranges (k, lakh, cr, "under", "about"; "20 Jan", "within 2 weeks") and flagged only when they cannot both be true. Staged dates ("design by…, launch by…") and other money (maintenance, per-post rates) are left alone.</li>
+        <li><b>Features</b> clash when one is wanted and also excluded ("No online payments").</li>
+        <li><b>Scope risk:</b> a small budget with heavy work (payments, ordering, login, an app) is flagged as a risk, quoting the client's own words.</li>
+      </ul>
+      <h3>Import the conversation as it is</h3>
+      <div class="shot" style="width:84%"><img src="../../screenshots/import-chat.png" alt="WhatsApp chat import"></div>
+      <p class="cap"><b>Import.</b> A WhatsApp chat export (Android or iPhone), an email (.eml), a Word file or a PDF is read in the browser; nothing is uploaded. For a chat, pick who the client is: only their messages are kept, with names and times removed.</p>
+    </div>
+    <div>
+      <div class="shot"><img src="../../screenshots/answer-form.png" alt="Client answer form on a phone"></div>
+      <p class="cap"><b>Answer link.</b> The questions become a phone page with tap-to-answer choices from the decision graph, "Not sure yet" and free text. The client sends the answers back on WhatsApp; pasting them settles each point through the reply loop.</p>
+      <p style="font-size:8.6pt">The form lives in the link's <code>#fragment</code>: no account, no database, nothing stored. In a check on the live site, answering the 7 questions with the offered choices took the cafe brief from 19% to 64% ready.</p>
+    </div>
+  </div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>6 / 13</span></div>
 </section>
 
 <!-- 6 · DECISION MAP -->
@@ -227,7 +254,7 @@
       <p class="cap"><b>Decision map</b> for the cafe request, with Budget selected.</p>
     </div>
   </div>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>6 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>7 / 13</span></div>
 </section>
 
 <!-- 7 · ARCHITECTURE -->
@@ -240,8 +267,8 @@
     <div class="arrow">⇄</div>
     <div class="box"><b>Web routes (Vercel)</b>Same-origin route handlers forward to the API with size limits and a 28 s timeout; the API address stays private.</div>
     <div class="arrow">⇄</div>
-    <div class="box"><b>Brief engine (Vercel Python)</b>FastAPI + LangGraph, 8 stages:
-      <div class="stages"><span>intake</span><span>classify</span><span>extract rules ‖ AI</span><span>verify</span><span>retry AI</span><span>label + gaps</span><span>rank</span><span>compose</span></div></div>
+    <div class="box"><b>Brief engine (Vercel Python)</b>FastAPI + LangGraph, 9 stages:
+      <div class="stages"><span>intake</span><span>classify</span><span>extract rules ‖ AI</span><span>verify</span><span>retry AI</span><span>conflicts</span><span>label + gaps</span><span>rank</span><span>compose</span></div></div>
   </div>
   <div class="grid3" style="margin-bottom:4mm">
     <div class="box soft"><b style="color:var(--ink)">Decision graph</b>Neo4j with vector index when configured; bundled YAML copy otherwise (live today).</div>
@@ -254,12 +281,13 @@
     <tr><td><b>Classify</b></td><td>Weighted keywords pick the project type; the user can override it.</td></tr>
     <tr><td><b>Extract</b></td><td>Rules (money and ranges, dates and durations, pages and sitemaps, features and exclusions, approvers, hedges, vague words in English and Hinglish) run in parallel with the AI extractor when a key is set.</td></tr>
     <tr><td><b>Verify</b></td><td>Each quote must exist in the original: exact, then normalised, then RapidFuzz ≥ 95 re-anchoring; otherwise rejected. Anything quoted from an injection sentence is dropped. If AI quotes fail, the AI is asked once more with feedback.</td></tr>
+    <tr><td><b>Conflicts</b></td><td>Budgets and dates parsed into ranges; values that cannot both be true, or a feature both wanted and excluded, become one Unclear contradiction quoting both sides.</td></tr>
     <tr><td><b>Label + gaps</b></td><td>Confirmed or Unclear with reasons; every decision in the pack with no verified item becomes Missing.</td></tr>
-    <tr><td><b>Rank</b></td><td>impact × uncertainty + 0.05 × dependents; top 7 questions in three tones.</td></tr>
+    <tr><td><b>Rank</b></td><td>impact × uncertainty + 0.05 × dependents, contradictions first; top 7 questions in three tones, each with tap-to-answer options from the graph.</td></tr>
     <tr><td><b>Compose</b></td><td>Brief and checklist from <code>ConfirmedItem</code>s only; every other field prints "To be confirmed".</td></tr>
   </table>
   <div class="note" style="margin-top:4mm"><b>Graceful degradation, as planned.</b> With no AI key the rules engine still produces the full brief; with Neo4j unreachable the bundled graph is used and Neo4j is retried a minute later. The UI always says which mode and source were used.</div>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>7 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>8 / 13</span></div>
 </section>
 
 <!-- 8 · RELIABILITY & EVAL -->
@@ -293,16 +321,16 @@
     <div>
       <h3 style="margin-top:0">Checks that run</h3>
       <table style="font-size:8.4pt">
-        <tr><td>53 API tests (pytest + Hypothesis), ruff</td><td>CI</td></tr>
+        <tr><td>67 API tests (pytest + Hypothesis), ruff</td><td>CI</td></tr>
         <tr><td>Evaluation; fails on any invented quote or safety miss</td><td>CI</td></tr>
         <tr><td>TypeScript, ESLint, Next.js build, Docker build</td><td>CI</td></tr>
-        <tr><td>Browser test of 11 steps on the live site</td><td>by hand</td></tr>
+        <tr><td>Browser test of 14 steps on the live site</td><td>by hand</td></tr>
         <tr><td>promptfoo checks of the AI prompt</td><td>with a key</td></tr>
         <tr><td>n8n nightly check of the live engine</td><td>optional</td></tr>
       </table>
     </div>
   </div>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>8 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>9 / 13</span></div>
 </section>
 
 <!-- 9 · TECH STACK -->
@@ -330,7 +358,7 @@
     <li><b>Render</b> was dropped because its free tier sleeps; a judge's first request would wait for a cold start. Vercel runs both parts.</li>
     <li><b>Neo4j on the live site</b> follows the plan's own fallback rule: two environment variables switch it on, with no code change.</li>
   </ul>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>9 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>10 / 13</span></div>
 </section>
 
 <!-- 10 · CHANGES -->
@@ -340,15 +368,16 @@
   <h2>What moved, what was added, what is still open.</h2>
   <h3 style="margin-top:1mm">Moved earlier</h3>
   <table>
-    <tr><td style="width:46mm"><b>Client-reply loop</b><br><span style="color:var(--muted)">Round 3 → Round 2</span></td><td>It is the step right after sending the questions, so the core workflow felt unfinished without it. Because it is done, the Round 3 list names a new third improvement (scope-change guard, page 11).</td></tr>
+    <tr><td style="width:46mm"><b>Client-reply loop</b><br><span style="color:var(--muted)">Round 3 → Round 2</span></td><td>It is the step right after sending the questions, so the core workflow felt unfinished without it. Because it is done, the Round 3 list names a new third improvement (scope-change guard, page 12).</td></tr>
+    <tr><td><b>Contradiction check</b><br><span style="color:var(--muted)">"not done" → Round 2</span></td><td>Clashing dates, budgets and features were the most common way a "Confirmed" item could still be wrong, so the check was built now (page 6).</td></tr>
     <tr><td><b>Decision map</b><br><span style="color:var(--muted)">"if time allows" → built</span></td><td>Makes the graph visible to the user: dependencies, status, blocked milestones.</td></tr>
     <tr><td><b>Hinglish</b><br><span style="color:var(--muted)">Round 3 → partly Round 2</span></td><td>"jaldi chahiye", "simple sa", "budget kam hai", "2 hafte mein", "photos main de dunga" are understood. Devanagari stays in Round 3.</td></tr>
   </table>
   <h3>Added</h3>
-  <p style="font-size:9pt">Read-only share link (brief inside the URL fragment); voice dictation in English or Hindi; readiness score; "I know this" for missing decisions; evaluation harness with a frozen first run and a held-out set.</p>
+  <p style="font-size:9pt">Client answer link (tap-to-answer form, answers sent back on WhatsApp); import of WhatsApp chats, emails, Word files and PDFs in the browser; read-only share link (brief inside the URL fragment); voice dictation in English or Hindi; readiness score; "I know this" for missing decisions; evaluation harness with a frozen first run and a held-out set.</p>
   <h3>Changed</h3>
   <ul class="tight" style="font-size:9pt">
-    <li>LiteLLM, Presidio, spaCy and bge-small replaced by lighter equivalents (page 9).</li>
+    <li>LiteLLM, Presidio, spaCy and bge-small replaced by lighter equivalents (page 10).</li>
     <li>Project type by weighted keywords instead of embeddings; the user can override it.</li>
     <li>Vercel for both parts instead of Vercel + Render.</li>
     <li>Three decision packs instead of two: website, software (app and dashboard), general.</li>
@@ -358,11 +387,11 @@
   <table>
     <tr><td style="width:60mm"><b>User interviews and usability test</b></td><td>Not run yet. The template is in <code>docs/USER-TESTING.md</code>; results are only added after real sessions.</td></tr>
     <tr><td><b>60-request labelled set</b></td><td>Built 20 dev + 12 held-out requests and 4 replies, all written examples; real anonymised messages still to collect.</td></tr>
-    <tr><td><b>Conflict detector</b> ("ASAP" vs a date)</td><td>Both are shown separately today: the date Confirmed, the vague word Unclear with a question.</td></tr>
+    <tr><td><b>Vague-word conflicts</b> ("ASAP" vs a date)</td><td>Clashing values are caught; a vague word against a value is shown separately: the date Confirmed, the vague word Unclear with a question.</td></tr>
     <tr><td><b>Note on manual confirmations</b></td><td>Manual items are marked "added by you", but no note is required yet.</td></tr>
     <tr><td><b>AI mode on the live site</b></td><td>No key set; the AI path, retry loop and promptfoo checks are built and run when a key is present.</td></tr>
   </table>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>10 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>11 / 13</span></div>
 </section>
 
 <!-- 11 · ROUND 3 -->
@@ -386,8 +415,8 @@
     <p style="font-size:9.3pt">After a brief is agreed, clients keep asking for "one small thing". Round 3 lets the freelancer mark a brief as agreed; every later client message is checked against it. New work is flagged "not in the agreed brief" with the client's quote, changes to agreed points become change requests (old value → new value, both quoted), and BriefReady drafts a polite change-request message listing the extra items. It reuses the reply loop, the quote verifier and the firewall, so nothing is flagged without evidence.</p>
     <p style="font-size:8.6pt;color:var(--muted)"><b style="color:var(--ink)">Measure:</b> precision of "new work" flags on a labelled set of follow-up messages.</p>
   </div>
-  <div class="note"><b>Also in Round 3:</b> run the interviews and usability test with friends and fix what they hit; fix the held-out misses (approver roles like "senior partner", "Rs 300 per thumbnail", unclear "Budget is limited"); add the conflict detector.</div>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>11 / 12</span></div>
+  <div class="note"><b>Also in Round 3:</b> run the interviews and usability test with friends and fix what they hit; fix the held-out misses (approver roles like "senior partner", "Rs 300 per thumbnail", unclear "Budget is limited"); extend the contradiction check to vague words against values ("ASAP" vs a date).</div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>12 / 13</span></div>
 </section>
 
 <!-- 12 · TEAM -->
@@ -403,7 +432,7 @@
     <tr><td style="color:var(--muted)">Submission</td><td>Round 2 · The Build (build window 10–13 Dec 2026)</td></tr>
   </table>
   <h3>Contribution in Round 2</h3>
-  <p style="font-size:9.3pt">Daanial Baig built the complete project: the FastAPI + LangGraph brief engine, quote verifier, assumption firewall, rules engine and lexicon, decision graph (bundled and Neo4j), client-reply loop, the Next.js review interface, the evaluation harness and test suites, CI, Docker, deployment, and these documents.</p>
+  <p style="font-size:9.3pt">Daanial Baig built the complete project: the FastAPI + LangGraph brief engine, quote verifier, assumption firewall, rules engine and lexicon, decision graph (bundled and Neo4j), client-reply loop, contradiction check, client answer link, chat and file import, the Next.js review interface, the evaluation harness and test suites, CI, Docker, deployment, and these documents.</p>
   <h3>Where to look</h3>
   <table>
     <tr><td style="width:42mm">Live app</td><td>https://outliers-briefready.vercel.app</td></tr>
@@ -428,7 +457,7 @@
     <li>W3C. Web Content Accessibility Guidelines (WCAG) 2.2, 2023.</li>
   </ol>
   <p class="serif" style="margin-top:6mm;font-size:12pt">Clarify before you build. Every line backed by the client's own words.</p>
-  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>12 / 12</span></div>
+  <div class="foot"><span>BriefReady · Round 2 · The Build</span><span>13 / 13</span></div>
 </section>
 
 </body>

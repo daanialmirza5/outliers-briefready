@@ -11,7 +11,7 @@ The Round 1 plan (`Outliers_BriefReady_Round1_Plan_final.pdf`) promised a workin
   - Missing, with why it matters
 - **Quote verifier in code:** exact match, then normalised match, then a RapidFuzz re-anchor at 95% or above. Anything else is rejected.
 - **Assumption firewall:** the brief writer only accepts a `ConfirmedItem` type. Every other field prints "To be confirmed". A Hypothesis property test checks this holds for any input.
-- **8-stage LangGraph pipeline:** rules and AI extraction run in parallel, and a verify → retry edge re-asks the AI once when its quotes fail.
+- **LangGraph pipeline:** the planned 8 stages plus a conflict check (9 nodes). Rules and AI extraction run in parallel, and a verify → retry edge re-asks the AI once when its quotes fail.
 - **Questions:** ranked by impact × uncertainty plus dependents, top 7 kept, written in three tones (Friendly, Formal, Hinglish).
 - **Copying and export:** brief as Markdown or plain text, questions as a WhatsApp message, `.md` download, print / PDF.
 - **Privacy and safety:**
@@ -28,6 +28,7 @@ The Round 1 plan (`Outliers_BriefReady_Round1_Plan_final.pdf`) promised a workin
 |---|---|---|
 | **Client-reply loop** was Round 3 improvement 1 | Built and live in Round 2 (commits `d8d1bd4`, `fd1025d`, `3431502`). Numbered or free-text answers are matched to the questions. Settled items move to Confirmed with the reply quoted, and a "What reply N changed" panel lists every change. | It is the step a freelancer takes right after sending the questions, so the core workflow felt unfinished without it. Because it is done, our Round 3 list now names a different third improvement (see `docs/submission/05-round3-improvements.md`). |
 | **Graph view of decision dependencies** was "if time allows" | Built as the **Map** tab. It shows the project's decisions in the order they unlock each other, each decision's status, and which milestones (Quote, Design, Build, Launch) are still blocked. | It makes the decision graph visible to the user, not just to the engine. |
+| **Conflict detector** was listed as "not done yet" on 12 Dec morning | Built as a pipeline stage (`conflicts.py`, commit `44317dd`). Two budgets that don't overlap, two deadlines more than a week apart, a feature both asked for and ruled out, or a page count smaller than the pages listed: both sides become Unclear, stay out of the brief, and the clash becomes the first question. A small budget next to heavy features is flagged as a risk for the freelancer only. | A brief that quietly keeps one of two contradictory numbers is an assumption, which is exactly what the firewall exists to stop. Tests include cases that must *not* be flagged (a monthly fee next to a budget, a staged plan with two dates). |
 | **Hinglish** was Round 3 improvement 3 | Partly built in Round 2. The lexicon and rules read Hinglish such as "jaldi chahiye", "simple sa", "budget kam hai", "2 hafte mein" and "photos main de dunga". | Hinglish is how many Indian clients write, so the core workflow needed it. Devanagari script and other languages stay in Round 3. |
 
 ## Added (not in the plan)
@@ -35,6 +36,8 @@ The Round 1 plan (`Outliers_BriefReady_Round1_Plan_final.pdf`) promised a workin
 - **Read-only share link.** The brief is compressed into the URL fragment (`#b=…`), so it never reaches a server. The shared page is read-only and renders through the editor's schema, which keeps raw HTML out. A tampered link was tested and runs no script.
 - **Voice dictation** in English (en-IN) or Hindi (hi-IN), using the browser's speech recognition. It works in the composer and in the client-reply box.
 - **Readiness score** ("x% ready to quote") and an "I know this" button that fills a Missing item. Items filled this way are marked "(added by you)".
+- **Client answer link** (commit `2168768`). Every question now carries tap-to-answer options, from the unclear item's "could mean" choices or from the decision graph. The link carries the questions in its fragment (`/answer#a=…`). The client taps or types on their phone and sends a numbered WhatsApp message, which the reply loop already reads. A test checks that picking the offered options settles all seven cafe questions (readiness 19% → 64%).
+- **Import a conversation** (commit `5f9a069`). WhatsApp chat exports (Android, iPhone) and copied messages are recognised; the user picks who the client is and only that person's messages are kept, without names or times. `.eml`, `.docx` and `.pdf` files are read in the browser and never uploaded.
 - **Evaluation harness** (`services/api/evals`). It produces a report with a frozen first run, plus a separate held-out set that was never tuned on. See [EVAL.md](EVAL.md) and [EVAL-holdout.md](EVAL-holdout.md).
 
 ## Changed
@@ -56,7 +59,7 @@ The Round 1 plan (`Outliers_BriefReady_Round1_Plan_final.pdf`) promised a workin
 
 - **Interviews with 8–10 friends and the usability test with 5 friends.** These have not been run yet. `docs/USER-TESTING.md` holds the plan and an empty results table. Nothing there is invented.
 - **Labelled set of 60 requests.** Built: 20 dev requests, 12 held-out requests and 4 client replies. All are written examples. No anonymised real messages from friends have been collected yet.
-- **Conflict detector** ("ASAP" next to "before Diwali"). Today both findings appear separately: the date is Confirmed, the vague word stays Unclear, and the question asks which applies.
+- **Conflicts with vague words.** The conflict detector compares concrete values only. "ASAP" next to "before Diwali" still shows as two findings (the date Confirmed, the vague word Unclear) rather than one contradiction.
 - **A required note on manual confirmations** ("confirmed on call, 12 Dec"). A manual Confirmed is labelled "You" and "(added by you)", but no note is asked for.
 - **`VagueTerm` nodes in Neo4j.** The vague-word lexicon lives in `data/lexicon.yaml`, not in the graph.
 - **AI mode on the live site.** No AI key was set, so the live site runs rules-only and says so. The AI path, the verify → retry loop and the promptfoo suite are built, but they only run when a key is present.
