@@ -1,6 +1,6 @@
 # BriefReady evaluation
 
-Run on 10 Dec 2026, mode: **rules only (no AI key)**. 20 written requests and 4 client replies, labelled by hand before the run (`services/api/evals/cases.yaml`). These are written examples, not real client data.
+Run on 12 Dec 2026, mode: **rules only (no AI key)**. 20 written requests and 4 client replies, labelled by hand before the run (`services/api/evals/cases.yaml`). These are written examples, not real client data.
 
 Reproduce: `cd services/api && python evals/run_eval.py --baseline evals/first-run.md --out ../../docs/EVAL.md`
 
@@ -18,7 +18,7 @@ Reproduce: `cd services/api && python evals/run_eval.py --baseline evals/first-r
 | Reply loop: answers folded into the right field | 100% (10/10) | 100% (10/10) |
 | Reply loop: vague answers kept open | 50% (1/2) | 100% (2/2) |
 | Reply loop: misnumbered answers not forced onto the wrong field | 100% (2/2) | 100% (2/2) |
-| Median analysis time (local, rules only) | 9 ms | 8 ms |
+| Median analysis time (local, rules only) | 9 ms | 7 ms |
 
 ## Hard failures
 

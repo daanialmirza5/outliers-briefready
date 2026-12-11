@@ -10,6 +10,7 @@ Every metric is computed from the engine's real output; nothing is hard-coded.
 from __future__ import annotations
 
 import argparse
+import shlex
 import os
 import sys
 import time
@@ -61,11 +62,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ai", action="store_true", help="use the configured AI provider")
     ap.add_argument("--out", help="write a Markdown report here")
+    ap.add_argument("--cases", help="cases file (default: evals/cases.yaml)")
+    ap.add_argument("--title", default="BriefReady evaluation", help="report heading")
     ap.add_argument("--baseline", help="an earlier report to compare against (its metric table)")
     args = ap.parse_args()
 
     TBC, graph, ai_on, Label, QuestionRef, analyze, apply_reply, quote_is_valid = load_engine(args.ai)
-    data = yaml.safe_load((HERE / "cases.yaml").read_text(encoding="utf-8"))
+    cases_path = Path(args.cases) if args.cases else HERE / "cases.yaml"
+    data = yaml.safe_load(cases_path.read_text(encoding="utf-8"))
 
     m = defaultdict(int)
     rows: list[str] = []
@@ -228,13 +232,13 @@ def main() -> int:
         table = ["| Metric | Result |", "|---|---|", *[f"| {k} | {v} |" for k, v in summary]]
         history = []
     lines = [
-        "# BriefReady evaluation",
+        f"# {args.title}",
         "",
         f"Run on {time.strftime('%d %b %Y')}, mode: **{mode}**. {m['cases']} written requests and "
         f"{len(data.get('replies') or [])} client replies, labelled by hand before the run "
-        "(`services/api/evals/cases.yaml`). These are written examples, not real client data.",
+        f"(`services/api/evals/{cases_path.name}`). These are written examples, not real client data.",
         "",
-        "Reproduce: `cd services/api && python evals/run_eval.py --baseline evals/first-run.md --out ../../docs/EVAL.md`",
+        f"Reproduce: `cd services/api && python evals/run_eval.py {shlex.join(sys.argv[1:])}`",
         *history,
         "",
         *table,

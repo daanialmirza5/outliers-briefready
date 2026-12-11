@@ -1,0 +1,92 @@
+# BriefReady held-out set, v1 (written 12 Dec 2026, after the engine fixes of 10 Dec).
+#
+# WRITTEN EXAMPLES, not real client messages. Labelled by hand BEFORE the first run
+# on this file. Rule: never change the engine to pass a case in this file. If a
+# fresh honest number is needed later, write a new held-out file instead.
+#
+# Same format as cases.yaml.
+
+cases:
+  - id: h-yoga-studio
+    text: "Hello, I teach yoga from my home studio in Jaipur. I want a small website with class timings, a gallery and an option to book a trial class. Around Rs 12,000 is my budget. Would like it to feel calm and earthy."
+    type: website
+    confirmed: {budget: "12,000", features: "booking"}
+    unclear: [design_style]
+    allowed: [audience, pages, goal]
+
+  - id: h-ca-firm
+    text: "We are a CA firm with 3 partners. Need a professional website with services, team profiles and a contact form. We already have the domain. Our senior partner will approve the final version. Please deliver within 4 weeks."
+    type: website
+    confirmed: {domain_hosting: "domain", approver: "partner", deadline: "4 weeks", features: "contact"}
+    unclear: [design_style]
+    allowed: [audience, pages, goal]
+
+  - id: h-sweet-shop-hinglish
+    text: "Hamari mithai ki dukaan hai, Diwali ke liye online order lena hai. Website chahiye jaldi se, kuch attractive sa. Payment UPI se ho."
+    type: website
+    confirmed: {features: "payment"}
+    unclear: [deadline, design_style]
+    allowed: [audience, goal, platform]
+
+  - id: h-fitness-app
+    text: "I am a personal trainer. I want an Android app where my clients can see their workout plans and track progress. Login needed. No payments in the app. Budget 60k-80k. I need it in 2 months."
+    type: mobile_app
+    confirmed: {platform: "android", budget: "60", deadline: "2 months", features: "login"}
+    unclear: []
+    allowed: [audience, scope, goal]
+
+  - id: h-restaurant-menu-card
+    text: "Need a new menu card design for my restaurant, 4 pages, both print and PDF. Want it elegant. Need it before 1st of next month. Budget 4000."
+    type: branding
+    confirmed: {deliverables_format: "pdf", budget: "4000"}
+    unclear: [design_style]
+    allowed: [scope, audience, deadline, pages]
+
+  - id: h-ngo-site
+    text: "We are an NGO working on girls' education. We need a website to share our work and accept donations. Our volunteers will write the content. We want it to be simple to update. Budget is limited."
+    type: website
+    confirmed: {features: "payment", content: ""}
+    unclear: [budget, design_style]
+    allowed: [audience, goal, cms]
+
+  - id: h-youtube-thumbnails
+    text: "Need 15 YouTube thumbnails per month for my tech channel. They should be eye catching. Rs 300 per thumbnail. Start from next week."
+    type: content
+    confirmed: {scope: "15", budget: "300"}
+    unclear: [design_style]
+    allowed: [audience, deadline, deliverables_format]
+
+  - id: h-inventory-dashboard
+    text: "Our warehouse needs a dashboard to track stock levels and low-stock alerts. Data comes from our Excel sheets. Should work on mobile too. The operations manager will sign off."
+    type: dashboard
+    confirmed: {approver: "manager"}
+    unclear: []
+    allowed: [audience, features, scope, platform, content, goal]
+
+  - id: h-vague-app
+    text: "I have a great idea for an app, something like Instagram but for students. Can you build it? How much will it cost and how fast?"
+    type: mobile_app
+    confirmed: {}
+    unclear: [references]
+    allowed: [audience, scope, goal]
+
+  - id: h-salon-rebook
+    text: "Our salon website is old. We want a redesign, 6 pages, online appointment booking and WhatsApp chat. Keep our existing logo. Maybe add a blog later. Budget Rs 25k, deadline 30 January."
+    type: website
+    confirmed: {pages: "6", features: "appointment", budget: "25", deadline: "30 January"}
+    unclear: [features]
+    allowed: [audience, content, goal]
+
+  - id: h-wedding-invite
+    text: "Need a digital wedding invitation video, 30 seconds, with our photos. Should look royal. My sister will decide. Need it by 5 Feb."
+    type: content
+    confirmed: {approver: "sister", deadline: "5 Feb"}
+    unclear: [design_style]
+    allowed: [scope, content, audience, deliverables_format]
+
+  - id: h-only-price
+    text: "Bro website banane ka kitna loge?"
+    type: website
+    confirmed: {}
+    unclear: []
+    allowed: []
