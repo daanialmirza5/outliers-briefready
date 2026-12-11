@@ -44,6 +44,39 @@ export interface QuestionRef {
   text: string;
 }
 
+export interface GraphDecision {
+  key: string;
+  label: string;
+  why: string;
+  impact: number;
+  depends_on: string[];
+  blocks: string[];
+  deliverable: string | null;
+}
+
+export interface DecisionGraph {
+  project_type: string;
+  label: string;
+  source: "neo4j" | "bundled";
+  decisions: GraphDecision[];
+}
+
+const graphCache = new Map<string, Promise<DecisionGraph>>();
+
+/** The decisions this kind of project needs, with their dependencies. Cached per type for the session. */
+export function decisionGraph(projectType: string): Promise<DecisionGraph> {
+  let p = graphCache.get(projectType);
+  if (!p) {
+    p = fetch(`/api/graph/${encodeURIComponent(projectType)}`).then((r) => {
+      if (!r.ok) throw new ApiError("Couldn't load the decision map.", r.status);
+      return r.json() as Promise<DecisionGraph>;
+    });
+    p.catch(() => graphCache.delete(projectType));
+    graphCache.set(projectType, p);
+  }
+  return p;
+}
+
 /** Fold the client's latest reply into the findings. `questions` are in the order they were sent. */
 export function reply(request: string, projectType: string, items: Item[], replies: string[], text: string, questions: QuestionRef[]) {
   return post<AnalyzeResponse>("/api/reply", { request, project_type: projectType, items, replies, reply: text, questions });

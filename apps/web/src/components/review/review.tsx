@@ -15,6 +15,7 @@ import { type Draft, useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 import { BriefEditor } from "./brief-editor";
 import { ChecklistPanel } from "./checklist-panel";
+import { DecisionMap } from "./decision-map";
 import { ExportMenu } from "./export-menu";
 import { FindingsPane } from "./findings-pane";
 import { QuestionsPanel } from "./questions-panel";
@@ -202,6 +203,7 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
               <TabsTrigger value="brief">Brief</TabsTrigger>
               <TabsTrigger value="checklist">Checklist <span className="ml-1 text-muted-foreground tabular-nums">{checklist.length}</span></TabsTrigger>
               <TabsTrigger value="questions">Questions <span className="ml-1 text-muted-foreground tabular-nums">{questions.length}</span></TabsTrigger>
+              <TabsTrigger value="map">Map</TabsTrigger>
             </TabsList>
             <TabsContent value="brief" keepMounted className="mt-3">
               <BriefEditor
@@ -217,6 +219,9 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
             </TabsContent>
             <TabsContent value="questions" className="mt-3">
               <QuestionsPanel questions={questions} tone={tone} onTone={setTone} onChange={setQuestions} />
+            </TabsContent>
+            <TabsContent value="map" className="mt-3">
+              <DecisionMap projectType={result.meta.project_type} items={result.items} questions={questions} tone={tone} />
             </TabsContent>
           </Tabs>
         </div>
