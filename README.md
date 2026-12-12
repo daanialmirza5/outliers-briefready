@@ -170,6 +170,14 @@ docs/                architecture, changes from the plan, progress, eval reports
 docs/submission/     Outliers_BriefReady_Round2.pdf and the form answers
 ```
 
+## What's next: three upgrades for Round 3
+
+1. **Domain packs and "my usual questions".** Full decision packs for mobile apps, branding, content and dashboards, and your own standing questions asked on every brief of that type.
+2. **Hindi in Devanagari.** Read requests written or dictated in Hindi script (₹२०,०००, "दो हफ्ते में"), keep the quotes in the client's script, and write the brief in English.
+3. **Scope-change guard.** Mark a brief as agreed; every later client message is checked against it, new work and changed points are flagged with quotes, and a polite change-request message is drafted.
+
+Details and success measures: [docs/submission/05-round3-improvements.md](docs/submission/05-round3-improvements.md).
+
 ## Honest notes
 
 - **Test data:** all test requests in this repo are written examples, not real client messages.
