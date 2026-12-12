@@ -70,7 +70,7 @@ export function ConflictsPanel({
                   </div>
                   {sides.length >= 2 && (
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs text-muted-foreground">If you already know, keep one:</span>
+                      <span className="w-full text-xs text-muted-foreground">If you already know, keep one:</span>
                       {c.field === "features" ? (
                         <>
                           <ChoiceButton onClick={() => choose(sides[0], featureName(sides[0].value))}>Needed: {featureName(sides[0].value).toLowerCase()}</ChoiceButton>

@@ -46,9 +46,9 @@ const SLIPS = [
 
 // resting pose of each slip in the stack: further back = higher and smaller
 const POSE = [
-  { x: 52, y: 0, z: -50, r: -2.5 },
-  { x: 0, y: 96, z: 0, r: 1.5 },
-  { x: 40, y: 192, z: 50, r: -1 },
+  { x: 52, y: 0, z: -50, r: -2 },
+  { x: 0, y: 104, z: 0, r: 1.2 },
+  { x: 36, y: 208, z: 50, r: -0.8 },
 ];
 
 export function GlassSlips({ focus = null, className = "" }: { focus?: number | null; className?: string }) {
@@ -71,7 +71,7 @@ export function GlassSlips({ focus = null, className = "" }: { focus?: number | 
   }, [px, py, reduce]);
 
   return (
-    <div className={`slips relative h-[290px] w-[350px] select-none ${className}`} aria-hidden="true">
+    <div className={`slips relative h-[300px] w-[350px] select-none ${className}`} aria-hidden="true">
       {/* the stack's soft shadow on the desk */}
       <div className="absolute inset-x-10 -bottom-3 h-8 rounded-[50%] bg-[radial-gradient(closest-side,rgb(31_41_82/0.22),transparent)] blur-md dark:bg-[radial-gradient(closest-side,rgb(0_0_0/0.6),transparent)]" />
       <motion.div className="absolute inset-0" style={{ transformStyle: "preserve-3d", rotateX, rotateY }}>

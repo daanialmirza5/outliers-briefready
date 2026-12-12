@@ -253,7 +253,12 @@
   border: 1.5px dashed var(--gap-ink);
 }
 
-/* "To be confirmed" inside the brief editor */
+/* A missing decision in the findings list: the same empty slot, quieter, so ten of them don't shout */
+.gap-card {
+  background: color-mix(in oklab, var(--gap) 14%, var(--card));
+  border: 1.5px dashed color-mix(in oklab, var(--gap-ink) 42%, transparent);
+}
+
 /* "To be confirmed": an empty blank on a form, deliberately not one of the three highlighter colours */
 .brief-doc mark {
   background: transparent;

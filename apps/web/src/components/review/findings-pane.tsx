@@ -105,8 +105,10 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
       onMouseEnter={() => actions.onHover(item.id)}
       onMouseLeave={() => actions.onHover(null)}
       onFocus={() => actions.onHover(item.id)}
-      className={`group relative scroll-mt-28 overflow-hidden rounded-xl py-3 pr-2 pl-4 transition-shadow ${
-        isMissing ? "gap-slot bg-card/55" : "bg-card shadow-[inset_0_1px_0_var(--glass-edge),0_0_0_1px_var(--glass-rim),0_8px_20px_-14px_rgb(31_41_82/0.35)]"
+      className={`group relative scroll-mt-28 overflow-hidden rounded-xl transition-shadow ${
+        isMissing ? "gap-card py-2.5 pr-2.5 pl-3.5" : "py-3 pr-2 pl-4"
+      } ${
+        isMissing ? "" : "bg-card shadow-[inset_0_1px_0_var(--glass-edge),0_0_0_1px_var(--glass-rim),0_8px_20px_-14px_rgb(31_41_82/0.35)]"
       } ${active ? "ring-2 ring-primary" : ""}`}
     >
       {!isMissing && <span aria-hidden className={`absolute top-3 bottom-3 left-0 w-1.5 rounded-full ${L.bg}`} />}
@@ -125,7 +127,7 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
           </div>
 
           {isMissing ? (
-            <p className="mt-1 text-[0.95rem] text-foreground/85">{item.reason}</p>
+            <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{item.reason}</p>
           ) : item.label === "confirmed" ? (
             <>
               <p className="mt-1 font-semibold">{item.value}</p>
@@ -137,7 +139,7 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
               <p className="mt-1 text-sm text-muted-foreground">{item.reason}</p>
               {item.could_mean.length > 0 && !editing && (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs text-muted-foreground">If you already know, pick one:</span>
+                  <span className="w-full text-xs text-muted-foreground">If you already know, pick one:</span>
                   {item.could_mean.map((opt) => (
                     <button
                       key={opt}
@@ -163,12 +165,14 @@ function ItemRow({ item, active, actions }: { item: Item; active: boolean; actio
                 actions.update(item.id, { label: "confirmed", value: v, source: "user", verified: true });
               }}
             />
-          ) : isMissing ? (
-            <Button variant="outline" size="sm" className="mt-2" onClick={() => setEditing(true)}>
-              <Plus /> I know this
-            </Button>
           ) : null}
         </div>
+
+        {isMissing && !editing && (
+          <Button variant="outline" size="sm" className="shrink-0 self-center" onClick={() => setEditing(true)}>
+            <Plus /> I know this
+          </Button>
+        )}
 
         {!isMissing && (
           <DropdownMenu>

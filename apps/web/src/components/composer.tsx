@@ -1,6 +1,6 @@
 "use client";
 
-import { Coffee, Dumbbell, FileUp, Loader2, MessageCircle, Palette, Users } from "lucide-react";
+import { Coffee, Dumbbell, FileUp, Loader2, MessageCircle, Palette, ShieldCheck, Users } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -243,6 +243,24 @@ export function Composer({ busy, error, onAnalyze }: { busy: boolean; error: str
           </li>
         ))}
       </ol>
+
+      <footer className="mt-10 flex flex-col items-center justify-between gap-2 px-1 text-sm text-muted-foreground sm:flex-row">
+        <p>
+          <ShieldCheck className="mr-1.5 inline size-4 -translate-y-px" />
+          Works without an account. Your drafts stay in this browser.
+        </p>
+        <p>
+          Made by Team Outliers.{" "}
+          <a
+            href="https://github.com/daanialmirza5/outliers-briefready"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-primary"
+          >
+            Source code
+          </a>
+        </p>
+      </footer>
     </section>
   );
 }
