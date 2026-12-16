@@ -293,6 +293,23 @@ try {
     if (keep !== 1) throw new Error('usual question not saved in the browser');
     await ctx.close();
   });
+  await step('scope guard: agree the brief, a "small thing" is flagged as new work, accept it as v2', async () => {
+    const { ctx, q } = await freshPage('scope');
+    await analyzeIn(q, 'Website for my cafe: home, menu, gallery and contact pages. Table booking. Budget Rs 25,000, live by 15 January.');
+    await (await q.waitForSelector('xpath/.//button[@role="tab" and normalize-space(.)="Scope"]')).click();
+    await (await q.waitForSelector('xpath/.//button[contains(., "Mark brief as agreed")]')).click();
+    await q.waitForSelector('#scope-msg');
+    await q.type('#scope-msg', 'Hi! One small thing, can you also add a blog where I can post recipes?');
+    await (await q.waitForSelector('xpath/.//button[contains(., "Check against the agreed brief")]')).click();
+    await q.waitForFunction(() => document.body.innerText.includes('New work') && document.body.innerText.includes('[extra cost]'), { timeout: 20000 });
+    const t = await q.evaluate(() => document.body.innerText);
+    if (!/Key features: Blog/.test(t)) throw new Error('blog not flagged as new work');
+    if (!t.includes('“blog”')) throw new Error('flag does not quote the client');
+    await q.screenshot({ path: OUT + '12-scope.png' });
+    await (await q.waitForSelector('xpath/.//button[contains(., "Client agreed: add to brief")]')).click();
+    await q.waitForFunction(() => document.body.innerText.includes('Agreed v2'), { timeout: 20000 });
+    await ctx.close();
+  });
   await step('mobile layout renders', async () => {
     await p.setViewport({ width: 390, height: 844, isMobile: true });
     await new Promise((r) => setTimeout(r, 500));
