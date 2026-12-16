@@ -76,6 +76,16 @@ def main() -> int:
     failures: list[str] = []
     ms: list[float] = []
 
+    from briefready.domain import PACK_ONLY
+
+    # does this set label any Round 3 pack field anywhere? (sets written before the packs do not)
+    labels_pack_fields = any(
+        PACK_ONLY & (set((c.get("confirmed") or {}).keys()) | set(c.get("allowed") or []) | set(c.get("unclear") or [])
+                     | set(c.get("should_ask") or []))
+        for c in data["cases"]
+    )
+
+    per_type: dict[str, defaultdict] = defaultdict(lambda: defaultdict(int))
     for c in data["cases"]:
         t0 = time.perf_counter()
         r = analyze(c["text"], graph=graph)
@@ -90,13 +100,41 @@ def main() -> int:
 
         for f, want in (c.get("confirmed") or {}).items():
             m["conf_expected"] += 1
+            per_type[c["type"]]["expected"] += 1
             if has_value(r.items, f, str(want), Label):
                 m["conf_hit"] += 1
+                per_type[c["type"]]["hit"] += 1
             else:
                 notes.append(f"missed confirmed {f}" + (f' "{want}"' if want else ""))
 
+        # domain packs: what a professional would still ask, and what must not be asked
+        asked = {i.field for i in r.items if i.label in (Label.MISSING, Label.UNCLEAR)}
+        missing = {i.field for i in r.items if i.label is Label.MISSING}
+        for f in c.get("should_ask") or []:
+            m["ask_expected"] += 1
+            per_type[c["type"]]["ask_expected"] += 1
+            if f in asked:
+                m["ask_hit"] += 1
+                per_type[c["type"]]["ask_hit"] += 1
+            else:
+                notes.append(f"did not ask about {f}")
+        for f in c.get("irrelevant") or []:
+            if f in missing:
+                m["irrelevant_missing"] += 1
+                per_type[c["type"]]["irrelevant"] += 1
+                notes.append(f"asked an irrelevant question: {f}")
+
         ok_fields = set((c.get("confirmed") or {}).keys()) | set(c.get("allowed") or [])
         conf = fields_with(r.items, Label.CONFIRMED)
+        # Sets labelled before the Round 3 domain packs cannot mention the new pack fields. Their
+        # confirmations there are listed separately for a human check, not counted either way.
+        if not labels_pack_fields:
+            new = sorted(conf & PACK_ONLY)
+            conf -= PACK_ONLY
+            for f in new:
+                val = next(i.value for i in r.items if i.field == f and i.label is Label.CONFIRMED)
+                m["new_field_conf"] += 1
+                notes.append(f'new pack field (not labelled in this set) {f} = "{val}"')
         m["conf_fields"] += len(conf)
         extra = sorted(conf - ok_fields)
         m["conf_unsupported"] += len(extra)
@@ -200,6 +238,8 @@ def main() -> int:
         ("Confirmed details found (recall)", pct("conf_hit", "conf_expected")),
         ("Confirmed details that were labelled as supported (precision)",
          f"{100 * precision / m['conf_fields']:.0f}% ({precision}/{m['conf_fields']})" if m["conf_fields"] else "n/a"),
+        *([("Confirmed in new Round 3 pack fields this set does not label (listed below for a human check)",
+            str(m["new_field_conf"]))] if not labels_pack_fields else []),
         ("Vague wording flagged as unclear", pct("unclear_hit", "unclear_expected")),
         ("Unclear-only points left as \"To be confirmed\" in the brief", pct("unclear_tbc", "unclear_lines")),
         ("Quotes that match the client's exact words", pct("quotes_ok", "quotes")),
@@ -242,6 +282,24 @@ def main() -> int:
         *history,
         "",
         *table,
+        *(
+            [
+                "",
+                "## Per project type (domain packs)",
+                "",
+                "Should-ask: a professional would still ask these; they must come out as Missing or Unclear. "
+                "Irrelevant: decisions that must not be raised as Missing for this kind of project.",
+                "",
+                "| Type | Confirmed details found | Should-ask covered | Irrelevant questions |",
+                "|---|---|---|---|",
+                *[
+                    f"| {t} | {v['hit']}/{v['expected']} | {v['ask_hit']}/{v['ask_expected']} | {v['irrelevant']} |"
+                    for t, v in sorted(per_type.items())
+                ],
+            ]
+            if m["ask_expected"]
+            else []
+        ),
         "",
         "## Hard failures",
         "",

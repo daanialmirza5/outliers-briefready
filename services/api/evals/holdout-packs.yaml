@@ -1,0 +1,159 @@
+# BriefReady held-out set: domain packs (mobile app, branding, content, dashboard).
+# Written 15 Dec 2026, BEFORE any Round 3 code. Labelled by hand.
+# WRITTEN EXAMPLES, not real client messages. Never tune the engine on this file.
+#
+# Fields as in evals/cases.yaml (confirmed / unclear / allowed), plus two for the
+# promised success measure "recall per project type + fewer irrelevant Missing items":
+#   should_ask: [fields]  - a professional would still ask these; they must come out as
+#                           Missing or Unclear (i.e. there is a question for them)
+#   irrelevant: [fields]  - must NOT be raised as Missing for this kind of project
+# Report per type: confirmed recall, should_ask coverage, irrelevant-missing count.
+
+cases:
+  # ---------------------------------------------------------------- mobile app
+  - id: p-app-tiffin
+    text: "I run a tiffin service in Pune and want an Android app where customers subscribe to monthly meal plans and pay by UPI. I will manage menus from an admin panel. Budget 1.2 lakh, launch in 3 months."
+    type: mobile_app
+    confirmed: {platform: "android", budget: "1.2", deadline: "3 months", backend_admin: "admin"}
+    unclear: []
+    allowed: [audience, features, goal, scope]
+    should_ask: [store_publishing, design_style, revisions, maintenance]
+    irrelevant: [pages, seo, domain_hosting, cms]
+
+  - id: p-app-society
+    text: "Our housing society needs an app for residents to raise complaints and see notices. Both Android and iPhone. It should work even with weak internet. The committee will approve everything."
+    type: mobile_app
+    confirmed: {platform: "android", approver: "committee", offline_mode: "internet"}
+    unclear: []
+    allowed: [audience, features, goal, scope]
+    should_ask: [budget, deadline, store_publishing, backend_admin]
+    irrelevant: [pages, seo, domain_hosting]
+
+  - id: p-app-gym-vague
+    text: "Need a gym app like Cult.fit, something sleek. Members should book slots and get notifications. Publish it on Play Store under our name."
+    type: mobile_app
+    confirmed: {features: "booking", store_publishing: "play store"}
+    unclear: [references, design_style]
+    allowed: [audience, goal, scope, platform]
+    should_ask: [budget, deadline, backend_admin]
+    irrelevant: [pages, seo, domain_hosting]
+
+  - id: p-app-hinglish
+    text: "Mere coaching ke liye app banana hai, students notes download kar sakein aur test de sakein. iOS abhi nahi chahiye, sirf Android. Budget 70k ke around."
+    type: mobile_app
+    confirmed: {platform: "android", budget: "70k"}
+    unclear: []
+    allowed: [audience, goal, scope, features]
+    should_ask: [deadline, backend_admin, store_publishing]
+    irrelevant: [pages, seo, domain_hosting]
+
+  # ---------------------------------------------------------------- branding
+  - id: p-brand-bakery
+    text: "Need a logo for my bakery. Should look premium. Budget 8k, by 20 Jan. Want it on cups and boxes too."
+    type: branding
+    confirmed: {budget: "8k", deadline: "20 jan", brand_applications: "cups"}
+    unclear: [design_style]
+    allowed: [scope, audience, goal]
+    should_ask: [usage_rights, deliverables_format, logo_variants, colour_palette, brand_name]
+    irrelevant: [pages, features, seo, domain_hosting, platform]
+
+  - id: p-brand-startup
+    text: "We are a fintech startup called PaySetu. Need full brand identity: logo with an icon version, colour palette in navy and gold, and a brand guideline PDF. We must own full copyright and get all source files."
+    type: branding
+    confirmed: {brand_name: "PaySetu", logo_variants: "icon", colour_palette: "navy", usage_rights: "copyright", deliverables_format: "pdf"}
+    unclear: []
+    allowed: [scope, audience, goal]
+    should_ask: [budget, deadline, revisions]
+    irrelevant: [pages, features, seo, domain_hosting]
+
+  - id: p-brand-signboard
+    text: "My hardware shop needs a new logo and a signboard design. Something simple and bold. 2 rounds of changes is fine. Send me the files in CDR and PNG."
+    type: branding
+    confirmed: {revisions: "2", deliverables_format: "png", brand_applications: "signboard"}
+    unclear: [design_style]
+    allowed: [scope, audience, goal]
+    should_ask: [budget, deadline, usage_rights, colour_palette]
+    irrelevant: [pages, features, seo, domain_hosting]
+
+  - id: p-brand-hinglish
+    text: "Hamare restaurant ka rebranding karna hai, naya logo aur menu card. Colours maroon aur gold rakhna. Logo ka black and white version bhi chahiye. Budget 15k."
+    type: branding
+    confirmed: {colour_palette: "maroon", logo_variants: "black and white", budget: "15k"}
+    unclear: []
+    allowed: [scope, audience, goal, brand_applications]
+    should_ask: [deadline, usage_rights, deliverables_format]
+    irrelevant: [pages, features, seo, domain_hosting]
+
+  # ---------------------------------------------------------------- content
+  - id: p-content-cafe
+    text: "Looking for someone to handle Instagram for my cafe. 3 posts a week and 4 reels a month. Tone should be fun and casual. Rs 12,000 per month, starting from January for 6 months."
+    type: content
+    confirmed: {channels: "instagram", posting_frequency: "3 posts a week", budget: "12,000", brand_voice: "fun", contract_term: "6 months"}
+    unclear: []
+    allowed: [scope, audience, goal, content_specs, deadline]
+    should_ask: [approval_turnaround, content, approver]
+    irrelevant: [pages, features, seo, domain_hosting, platform]
+
+  - id: p-content-linkedin
+    text: "Our CA firm wants LinkedIn and Facebook posts, around 12 a month, in English. Partners must approve each post within 2 days. We will share photos of events."
+    type: content
+    confirmed: {channels: "linkedin", posting_frequency: "12", approval_turnaround: "2 days", content: "photos"}
+    unclear: []
+    allowed: [scope, audience, goal, brand_voice, approver]
+    should_ask: [budget, contract_term, content_specs]
+    irrelevant: [pages, features, domain_hosting, platform]
+
+  - id: p-content-blog
+    text: "Need SEO blog articles for my travel agency website, 8 articles of 1200 words each, every month. Keep the language simple. Budget is flexible."
+    type: content
+    confirmed: {scope: "8 articles", posting_frequency: "every month", content_specs: "1200 words"}
+    unclear: [budget]
+    allowed: [audience, goal, brand_voice, channels, seo]
+    should_ask: [deadline, approval_turnaround, approver]
+    irrelevant: [pages, features, domain_hosting, platform]
+
+  - id: p-content-vague
+    text: "Want to grow my boutique on social media, post regularly and make it go viral. Kuch trendy sa content chahiye."
+    type: content
+    confirmed: {}
+    unclear: [posting_frequency, design_style]
+    allowed: [audience, goal, channels, brand_voice]
+    should_ask: [budget, channels, contract_term, content_specs]
+    irrelevant: [pages, features, domain_hosting, platform]
+
+  # ---------------------------------------------------------------- dashboard
+  - id: p-dash-sales
+    text: "We need a Power BI dashboard for daily sales across our 4 stores. Data comes from Tally and an Excel sheet. Show revenue, top products and footfall. Only the owner and the store managers should see it."
+    type: dashboard
+    confirmed: {platform: "power bi", data_sources: "tally", refresh_frequency: "daily", kpis: "revenue", dashboard_access: "managers"}
+    unclear: []
+    allowed: [audience, goal, scope]
+    should_ask: [budget, deadline, maintenance]
+    irrelevant: [pages, seo, domain_hosting, cms]
+
+  - id: p-dash-school
+    text: "Need a Google Sheets dashboard for our school fee collection, updated weekly. Principal will review it. Budget 10k, needed in 10 days."
+    type: dashboard
+    confirmed: {platform: "google sheets", refresh_frequency: "weekly", approver: "principal", budget: "10k", deadline: "10 days"}
+    unclear: []
+    allowed: [audience, goal, scope, data_sources, kpis]
+    should_ask: [dashboard_access, data_sources]
+    irrelevant: [pages, seo, domain_hosting, cms]
+
+  - id: p-dash-realtime
+    text: "Our delivery startup wants a live dashboard of orders and rider locations, real-time, from our PostgreSQL database. Should look modern."
+    type: dashboard
+    confirmed: {data_sources: "postgresql", refresh_frequency: "real-time"}
+    unclear: [design_style]
+    allowed: [audience, goal, scope, kpis, platform]
+    should_ask: [budget, deadline, dashboard_access]
+    irrelevant: [pages, seo, domain_hosting]
+
+  - id: p-dash-vague
+    text: "Want some reports and graphs for my business so I can understand things better. Excel me data hai."
+    type: dashboard
+    confirmed: {data_sources: "excel"}
+    unclear: []
+    allowed: [audience, goal, scope]
+    should_ask: [kpis, refresh_frequency, platform, budget, deadline]
+    irrelevant: [pages, seo, domain_hosting]
