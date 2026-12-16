@@ -19,22 +19,22 @@ project_types:
     label: Mobile app
     keywords: [app, mobile app, android, ios, iphone, play store, app store, application,
                ऐप, एप, ॲप, मोबाइल ऐप, एंड्रॉइड, आईफोन, प्ले स्टोर]
-    pack: software
+    pack: mobile_app
   branding:
     label: Branding & logo
     keywords: [logo, branding, brand identity, visiting card, business card, letterhead, brand kit,
                लोगो, ब्रांडिंग, विज़िटिंग कार्ड]
-    pack: general
+    pack: branding
   content:
     label: Content & social media
     keywords: [content, blog posts, articles, copywriting, social media, instagram, reels, posts, captions, youtube,
                इंस्टाग्राम, सोशल मीडिया, रील्स, रील, पोस्ट, यूट्यूब]
-    pack: general
+    pack: content
   dashboard:
     label: Dashboard & reports
     keywords: [dashboard, analytics, reports, report, power bi, excel, google sheets, kpi,
                डैशबोर्ड, रिपोर्ट, एक्सेल]
-    pack: software
+    pack: dashboard
   general:
     label: General project
     keywords: []
@@ -277,6 +277,245 @@ decisions:
       formal: "What final formats and handover are expected (for example source files or publishing)?"
       hinglish: "Final files kis format mein chahiye? PNG, PDF, source files, ya live publish?"
 
+  # ---------------------------------------------------------------- Round 3 domain packs
+  # mobile app
+  store_publishing:
+    label: Store listing & accounts
+    options: ["Client's own Play Store / App Store account", "Publish under the developer's account", "Not publishing to stores"]
+    why: Whoever owns the store account owns the app; publishing also needs a fee, policies and screenshots.
+    impact: 4
+    depends_on: [platform]
+    blocks: [Launch]
+    deliverable: App published on the agreed stores, under the client's account
+    synonyms: [play store, app store, publish, developer account, google play, store listing]
+    questions:
+      friendly: Should the app go on the Play Store / App Store, and under whose developer account?
+      formal: Will the app be published to the stores, and which party's developer account will be used?
+      hinglish: App Play Store / App Store pe jaana hai? Kiske developer account se publish karein?
+  backend_admin:
+    label: Admin & data management
+    options: ["Admin panel to manage content", "Spreadsheet / existing system", "No admin needed"]
+    why: Where the app's data lives and who updates it decides the backend, hosting cost and handover.
+    impact: 4
+    depends_on: [features]
+    blocks: [Quote, Build]
+    deliverable: Admin panel or backend for the client's team to manage the data
+    synonyms: [admin panel, backend, admin, manage, database, server, update from]
+    questions:
+      friendly: Who will update the app's data (menus, prices, users), and do you need an admin panel for that?
+      formal: How will the app's content and data be managed after launch, and is an admin panel required?
+      hinglish: App ka data (menu, price, users) kaun update karega? Uske liye admin panel chahiye?
+  offline_mode:
+    label: Offline & poor network
+    options: ["Must work offline", "Show saved data offline", "Online only is fine"]
+    why: Working offline needs local storage and sync, which changes the build a lot.
+    impact: 2
+    depends_on: [features]
+    blocks: [Build]
+    synonyms: [offline, weak internet, no internet, low network, network]
+    questions:
+      friendly: Does the app need to work with weak or no internet?
+      formal: Are there offline or low-connectivity requirements?
+      hinglish: Kya app weak ya bina internet ke bhi chalna chahiye?
+
+  # branding
+  brand_name:
+    label: Name & tagline
+    why: The exact spelling, tagline and any Hindi/regional version must be fixed before any logo work.
+    impact: 4
+    depends_on: []
+    blocks: [Design]
+    synonyms: [name, called, brand name, tagline, spelling]
+    questions:
+      friendly: What is the exact brand name (and tagline, if any) to use, with the spelling you want?
+      formal: Please confirm the exact brand name and tagline, including spelling and any regional-language version.
+      hinglish: Brand ka exact naam aur tagline kya rahega? Spelling bhi confirm kar dijiye.
+  colour_palette:
+    label: Colours
+    options: ["Use our existing colours", "Suggest a palette", "Specific colours we will share"]
+    why: Colours set the whole look and must work on screen and in print.
+    impact: 3
+    depends_on: [design_style]
+    blocks: [Design]
+    synonyms: [colour, color, colours, colors, palette, shade, hex]
+    questions:
+      friendly: Any colours you want (or want to avoid), or should we suggest a palette?
+      formal: Are there required brand colours, or should a palette be proposed?
+      hinglish: Koi colours fix hain (ya avoid karne hain), ya hum palette suggest karein?
+  logo_variants:
+    label: Logo versions
+    options: ["Main logo only", "Main + icon", "Main + icon + black-and-white", "Full set incl. horizontal"]
+    multi: true
+    why: Each extra version (icon, black-and-white, horizontal) is extra design work and must be in the quote.
+    impact: 3
+    depends_on: [scope]
+    blocks: [Quote, Design]
+    deliverable: Logo in the agreed versions (main, icon, mono, horizontal)
+    synonyms: [icon, favicon, monogram, black and white, mono, horizontal, versions, variants]
+    questions:
+      friendly: Which logo versions do you need, e.g. main logo, small icon, black-and-white, horizontal?
+      formal: Which logo variants are required (primary, icon, monochrome, horizontal)?
+      hinglish: Logo ke kaun se versions chahiye? Main logo, icon, black-and-white, horizontal?
+  brand_applications:
+    label: Where it will be used
+    options: ["Signboard", "Packaging", "Visiting cards", "Social media", "Uniforms / merchandise"]
+    multi: true
+    why: Every place the brand appears (cups, boxes, signboard) can need its own design file and checks.
+    impact: 3
+    depends_on: [scope]
+    blocks: [Quote, Build]
+    deliverable: Designs for each agreed use (signboard, packaging, cards...)
+    synonyms: [packaging, cups, boxes, signboard, letterhead, uniforms, merchandise, stationery]
+    questions:
+      friendly: Where will the brand be used, e.g. signboard, packaging, visiting cards, social media?
+      formal: On which items or channels will the brand be applied, and are those designs part of this work?
+      hinglish: Brand kahan kahan use hoga? Signboard, packaging, visiting card, social media?
+  usage_rights:
+    label: Ownership & source files
+    options: ["Full ownership + source files", "Final files only", "Discuss"]
+    why: Who owns the design and gets the editable source files is a common dispute after delivery.
+    impact: 4
+    depends_on: []
+    blocks: [Quote, Launch]
+    deliverable: Copyright transfer and source files, as agreed
+    synonyms: [copyright, ownership, own, rights, source files, trademark, editable]
+    questions:
+      friendly: Do you need full ownership and the editable source files, or just the final files?
+      formal: Should copyright and editable source files be transferred on completion?
+      hinglish: Kya aapko full ownership aur editable source files chahiye, ya sirf final files?
+
+  # content & social media
+  channels:
+    label: Platforms
+    options: ["Instagram", "Facebook", "LinkedIn", "YouTube", "Blog / website"]
+    multi: true
+    why: Each platform needs its own sizes, tone and posting effort.
+    impact: 4
+    depends_on: [goal]
+    blocks: [Quote, Build]
+    synonyms: [instagram, facebook, linkedin, youtube, twitter, x, blog, platforms, channels]
+    questions:
+      friendly: Which platforms is the content for, e.g. Instagram, Facebook, LinkedIn, YouTube?
+      formal: Which platforms or channels will the content be published on?
+      hinglish: Content kin platforms ke liye hai? Instagram, Facebook, LinkedIn, YouTube?
+  posting_frequency:
+    label: How often
+    options: ["Daily", "3 times a week", "Weekly", "A fixed number per month"]
+    why: The number of posts per week or month is the main driver of the monthly price.
+    impact: 5
+    depends_on: [channels]
+    blocks: [Quote, Build]
+    synonyms: [per week, a week, per month, a month, daily, weekly, monthly, frequency, every day]
+    questions:
+      friendly: How many posts (and reels or articles) do you want each week or month?
+      formal: What posting frequency is expected per week or month, by content type?
+      hinglish: Har hafte ya mahine kitne posts / reels chahiye?
+  content_specs:
+    label: Formats & sizes
+    options: ["Posts + reels", "Carousels", "Stories", "Long articles"]
+    multi: true
+    why: A reel, a carousel and a 1,500-word article are very different amounts of work.
+    impact: 3
+    depends_on: [channels]
+    blocks: [Quote, Build]
+    deliverable: Content in the agreed formats and sizes
+    synonyms: [reels, stories, carousel, words, seconds, size, "1080", "9:16", format, length]
+    questions:
+      friendly: What kind of content do you want, e.g. image posts, reels, carousels, stories, or articles, and how long?
+      formal: Please specify content formats and lengths (posts, reels, carousels, stories, article word count).
+      hinglish: Kis type ka content chahiye? Posts, reels, carousels, stories, ya articles? Kitna lamba?
+  brand_voice:
+    label: Tone & language
+    options: ["Friendly and fun", "Professional", "Hindi / Hinglish", "English only"]
+    multi: true
+    why: Tone and language decide who writes the copy and how many rounds of edits it needs.
+    impact: 2
+    depends_on: [audience]
+    blocks: [Design]
+    synonyms: [tone, voice, language, hindi, english, hinglish, casual, formal, fun]
+    questions:
+      friendly: What tone and language should the content use, e.g. fun or professional, English or Hinglish?
+      formal: Please confirm the brand voice and language(s) for the content.
+      hinglish: Content ka tone aur language kya ho? Fun ya professional, English ya Hinglish?
+  approval_turnaround:
+    label: Approval time
+    options: ["Same day", "Within 2 days", "Weekly batch approval"]
+    why: Slow approvals break a posting schedule; the brief should say how fast posts are approved.
+    impact: 3
+    depends_on: [approver]
+    blocks: [Launch]
+    synonyms: [approve within, approval, turnaround, sign off, review time]
+    questions:
+      friendly: How quickly can you approve each post, so the schedule doesn't slip?
+      formal: What is the expected approval turnaround for each piece of content?
+      hinglish: Har post ka approval kitne time mein mil jayega, taaki schedule na bigde?
+  contract_term:
+    label: Duration & start
+    options: ["1 month trial", "3 months", "6 months", "Ongoing, monthly"]
+    why: A retainer needs a start date, a length and a notice period, or it never clearly ends.
+    impact: 3
+    depends_on: []
+    blocks: [Quote]
+    synonyms: [months, retainer, contract, starting, from january, ongoing, trial]
+    questions:
+      friendly: When should we start, and for how many months, e.g. a 1-month trial or 3 months?
+      formal: What is the start date and duration of the engagement, and the notice period?
+      hinglish: Kab se start karein aur kitne mahine ke liye? Jaise 1 mahina trial ya 3 mahine?
+
+  # dashboards & reports
+  data_sources:
+    label: Data sources
+    options: ["Excel / Google Sheets", "Tally / accounting software", "Database (SQL)", "Online store / POS"]
+    multi: true
+    why: Where the data comes from and how clean it is decides most of the effort.
+    impact: 5
+    depends_on: []
+    blocks: [Quote, Build]
+    deliverable: Connections to the agreed data sources
+    synonyms: [excel, sheet, google sheets, tally, sql, database, csv, pos, shopify, erp, data from]
+    questions:
+      friendly: Where does the data come from today, e.g. Excel, Google Sheets, Tally or a database?
+      formal: Please list the data sources the dashboard must use, and how the data can be accessed.
+      hinglish: Data abhi kahan se aata hai? Excel, Google Sheets, Tally, ya koi database?
+  kpis:
+    label: Numbers to show
+    options: ["Sales / revenue", "Orders / footfall", "Stock / inventory", "Collections / dues"]
+    multi: true
+    why: A dashboard is only as useful as the few numbers it is built around.
+    impact: 5
+    depends_on: [goal]
+    blocks: [Design, Build]
+    deliverable: Dashboard pages for the agreed metrics
+    synonyms: [revenue, sales, footfall, profit, kpi, metrics, top products, conversion, collection]
+    questions:
+      friendly: Which numbers matter most to you on the dashboard, e.g. daily sales, top products, dues?
+      formal: Which metrics and breakdowns must the dashboard show?
+      hinglish: Dashboard pe sabse zaroori numbers kaun se hain? Daily sales, top products, dues?
+  refresh_frequency:
+    label: How often it updates
+    options: ["Real-time", "Daily", "Weekly", "Monthly"]
+    why: Real-time updates need automated data pipelines; weekly updates may only need a file upload.
+    impact: 3
+    depends_on: [data_sources]
+    blocks: [Build]
+    synonyms: [real-time, real time, live, daily, weekly, monthly, refresh, update every]
+    questions:
+      friendly: How fresh should the numbers be, e.g. real-time, daily or weekly?
+      formal: What refresh frequency is required for the data?
+      hinglish: Numbers kitni baar update hone chahiye? Real-time, daily, ya weekly?
+  dashboard_access:
+    label: Who can see it
+    options: ["Only the owner", "Owner + managers", "Each manager sees their own branch"]
+    why: Logins and per-person access add work, and some numbers should not be seen by everyone.
+    impact: 3
+    depends_on: []
+    blocks: [Build, Launch]
+    synonyms: [access, login, only, managers, owner, team, share, view]
+    questions:
+      friendly: Who should be able to see the dashboard, and should anyone see only part of it?
+      formal: Who requires access, and are role-based permissions needed?
+      hinglish: Dashboard kaun kaun dekh sakta hai? Kya kisi ko sirf apna part dikhna chahiye?
+
 packs:
   website: [goal, audience, pages, features, cms, content, design_style, references, platform, domain_hosting,
             budget, deadline, revisions, approver, seo, maintenance]
@@ -284,4 +523,12 @@ packs:
              budget, deadline, revisions, approver]
   general: [goal, audience, scope, content, design_style, references, deliverables_format, budget, deadline,
             revisions, approver]
+  mobile_app: [goal, audience, scope, features, platform, backend_admin, store_publishing, offline_mode, content,
+               design_style, references, budget, deadline, revisions, approver, maintenance]
+  branding: [goal, audience, brand_name, scope, logo_variants, brand_applications, design_style, colour_palette,
+             references, deliverables_format, usage_rights, budget, deadline, revisions, approver]
+  content: [goal, audience, channels, scope, posting_frequency, content_specs, brand_voice, design_style, content,
+            approval_turnaround, approver, contract_term, deadline, budget, revisions]
+  dashboard: [goal, audience, data_sources, kpis, refresh_frequency, dashboard_access, platform, scope, design_style,
+              budget, deadline, revisions, approver, maintenance]
 

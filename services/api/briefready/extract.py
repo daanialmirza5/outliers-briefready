@@ -385,6 +385,7 @@ def _dedupe(findings: Iterable[Finding]) -> list[Finding]:
 
 def extract_rules(text: str) -> list[Item]:
     from . import indic
+    from .domain import find_domain
 
     original = text
     # Devanagari digits map one-to-one onto 0-9, so the shadow text has the same offsets:
@@ -392,6 +393,7 @@ def extract_rules(text: str) -> list[Item]:
     text = indic.to_ascii_digits(original)
     findings = (
         find_budget(text) + find_deadline(text) + find_pages(text) + find_features(text) + find_patterns(text) + find_vague(text)
+        + find_domain(text)
     )
     dev = indic.has_devanagari(text)
     if dev:

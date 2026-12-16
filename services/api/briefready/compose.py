@@ -14,13 +14,16 @@ from .models import Brief, BriefSection, ChecklistItem, ConfirmedItem, Counts, I
 TBC = "To be confirmed"
 
 SECTIONS: list[tuple[str, str, list[str]]] = [
-    ("overview", "Project overview", ["audience", "goal"]),
-    ("scope", "Scope & features", ["scope", "pages", "features", "cms", "platform"]),
-    ("content", "Content & design", ["content", "design_style", "references"]),
-    ("timeline", "Timeline", ["deadline"]),
+    ("overview", "Project overview", ["audience", "goal", "brand_name"]),
+    ("scope", "Scope & features", ["scope", "pages", "features", "cms", "platform", "backend_admin", "offline_mode",
+                                   "channels", "posting_frequency", "content_specs", "data_sources", "kpis",
+                                   "refresh_frequency", "dashboard_access", "logo_variants", "brand_applications"]),
+    ("content", "Content & design", ["content", "design_style", "colour_palette", "brand_voice", "references"]),
+    ("timeline", "Timeline", ["deadline", "contract_term"]),
     ("budget", "Budget", ["budget"]),
-    ("delivery", "Delivery & launch", ["deliverables_format", "domain_hosting", "seo", "maintenance"]),
-    ("process", "Approvals & revisions", ["approver", "revisions"]),
+    ("delivery", "Delivery & launch", ["deliverables_format", "usage_rights", "store_publishing", "domain_hosting", "seo",
+                                       "maintenance"]),
+    ("process", "Approvals & revisions", ["approver", "approval_turnaround", "revisions"]),
 ]
 
 

@@ -24,8 +24,8 @@ def test_every_question_offers_choices(graph):
     for text in [REQ, "Need a logo for my bakery", "Build an app for my gym", "I want a sales dashboard in Power BI"]:
         r = analyze(text, graph=graph)
         for q in r.questions:
-            if q.field in {"audience", "references", "scope"}:
-                continue  # free-text answers
+            if q.field in {"audience", "references", "scope", "brand_name"}:
+                continue  # free-text answers (a brand's exact name cannot be picked from a list)
             assert q.options, (text, q.field)
 
 

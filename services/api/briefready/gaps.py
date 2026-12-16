@@ -35,8 +35,15 @@ def annotate(items: list[Item], graph: DecisionGraph) -> list[Item]:
 
 
 def find_gaps(items: list[Item], graph: DecisionGraph, type_key: str) -> list[Item]:
-    """Return the items plus one MISSING item per required decision with no coverage."""
-    present = [i for i in items if i.label is not Label.MISSING]
+    """Return the items plus one MISSING item per required decision with no coverage.
+
+    Decisions that belong to one domain pack only (posting frequency, data sources...) are dropped
+    outside that pack: "link my Instagram" on a website is not a social-media platform decision.
+    """
+    from .domain import PACK_ONLY
+
+    in_pack = {d.key for d in graph.pack(type_key)}
+    present = [i for i in items if i.label is not Label.MISSING and not (i.field in PACK_ONLY and i.field not in in_pack)]
     status = decision_status(present)
     missing = []
     for d in graph.pack(type_key):

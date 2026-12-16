@@ -78,8 +78,8 @@ def load_graph_data(path: Path | None = None) -> GraphData:
             depends_on=tuple(v.get("depends_on", [])),
             blocks=tuple(v.get("blocks", [])),
             deliverable=v.get("deliverable"),
-            synonyms=tuple(v.get("synonyms", [])),
-            options=tuple(v.get("options", [])),
+            synonyms=tuple(str(s) for s in v.get("synonyms", [])),
+            options=tuple(str(o) for o in v.get("options", [])),
             multi=bool(v.get("multi", False)),
         )
         for k, v in raw["decisions"].items()
