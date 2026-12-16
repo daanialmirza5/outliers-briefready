@@ -140,3 +140,35 @@ export interface UIChecklistItem extends ChecklistItem {
   done: boolean;
   custom?: boolean;
 }
+
+export type ScopeKind = "new_work" | "change" | "removal" | "in_scope" | "unclear_ask";
+
+/** One thing a follow-up message asks for, compared with the agreed brief. */
+export interface ScopeFlag {
+  kind: ScopeKind;
+  field: string;
+  field_label: string;
+  value: string;
+  quote: Quote;
+  old_value?: string | null;
+  old_quote?: string | null;
+  reason: string;
+}
+
+export interface ScopeCheckResponse {
+  message: string;
+  doc: number;
+  flags: ScopeFlag[];
+  summary: { new_work: number; changes: number; removals: number; in_scope: number; unclear_asks: number };
+  draft: Record<Tone, string>;
+}
+
+/** The brief as agreed with the client; later messages are checked against it. */
+export interface Agreed {
+  version: number;
+  at: number;
+  request: string;
+  replies: string[];
+  projectType: string;
+  items: Item[];
+}

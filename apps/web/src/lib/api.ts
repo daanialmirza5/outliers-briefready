@@ -1,5 +1,5 @@
 import { useStore } from "./store";
-import type { AnalyzeResponse, Item } from "./types";
+import type { Agreed, AnalyzeResponse, Item, ScopeCheckResponse } from "./types";
 
 /** The freelancer's usual questions travel with every request (nothing is stored on the server). */
 const custom = () => useStore.getState().usual;
@@ -79,6 +79,18 @@ export function decisionGraph(projectType: string): Promise<DecisionGraph> {
     graphCache.set(projectType, p);
   }
   return p;
+}
+
+/** The brief is agreed and the client sent something new: what is new work, what changed, what was already agreed. */
+export function scopeCheck(agreed: Agreed, message: string, agreedOn: string) {
+  return post<ScopeCheckResponse>("/api/scope-check", {
+    request: agreed.request,
+    project_type: agreed.projectType,
+    items: agreed.items,
+    replies: agreed.replies,
+    message,
+    agreed_on: agreedOn,
+  });
 }
 
 /** Fold the client's latest reply into the findings. `questions` are in the order they were sent. */

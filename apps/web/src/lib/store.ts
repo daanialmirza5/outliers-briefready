@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { AnalyzeResponse, Change, Question, Tone, UIChecklistItem, UIQuestion } from "./types";
+import type { Agreed, AnalyzeResponse, Change, Question, ScopeCheckResponse, Tone, UIChecklistItem, UIQuestion } from "./types";
 
 export interface Draft {
   id: string;
@@ -17,6 +17,12 @@ export interface Draft {
   briefStale: boolean;
   /** what the client's latest reply changed; kept across later edits until dismissed */
   replyChanges?: Change[] | null;
+  /** the brief as agreed with the client (scope-change guard); later messages are checked against it */
+  agreed?: Agreed | null;
+  /** every agreed version, oldest first: the evidence trail of how the scope moved */
+  agreedHistory?: { version: number; at: number; reason: string }[];
+  /** the latest scope check, kept so the user can come back to it */
+  scopeCheck?: { at: number; message: string; result: ScopeCheckResponse } | null;
 }
 
 /** One of the freelancer's own questions, asked on every brief of a project type ("any" = all types). */
@@ -41,6 +47,8 @@ interface State {
   saveUsual: (q: UsualQuestion) => void;
   removeUsual: (key: string) => void;
   setUsualOpen: (o: boolean) => void;
+  markAgreed: (reason: string) => void;
+  setScopeCheck: (c: { at: number; message: string; result: ScopeCheckResponse } | null) => void;
   setInput: (s: string) => void;
   setTone: (t: Tone) => void;
   loadResult: (r: AnalyzeResponse) => void;
@@ -103,6 +111,28 @@ export const useStore = create<State>()(
         }),
       removeUsual: (key) => set((s) => ({ usual: s.usual.filter((x) => x.key !== key) })),
       setUsualOpen: (usualOpen) => set({ usualOpen }),
+      markAgreed: (reason) => {
+        const cur = get().current;
+        if (!cur) return;
+        const version = (cur.agreed?.version ?? 0) + 1;
+        const at = Date.now();
+        const agreed: Agreed = {
+          version,
+          at,
+          request: cur.result.request,
+          replies: cur.result.replies ?? [],
+          projectType: cur.result.meta.project_type,
+          items: cur.result.items,
+        };
+        const d: Draft = { ...cur, agreed, agreedHistory: [...(cur.agreedHistory ?? []), { version, at, reason }], scopeCheck: null };
+        set({ current: d, drafts: upsert(get().drafts, d) });
+      },
+      setScopeCheck: (scopeCheck) => {
+        const cur = get().current;
+        if (!cur) return;
+        const d = { ...cur, scopeCheck };
+        set({ current: d, drafts: upsert(get().drafts, d) });
+      },
       setInput: (input) => set({ input }),
       setTone: (tone) => set({ tone }),
       loadResult: (r) => {

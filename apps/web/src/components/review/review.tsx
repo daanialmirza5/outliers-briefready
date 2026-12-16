@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Gauge, Loader2, MessageSquareReply } from "lucide-react";
+import { ChevronDown, Gauge, Loader2, MessageSquareReply, ShieldCheck } from "lucide-react";
 import { motion } from "motion/react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ import { FindingsPane } from "./findings-pane";
 import { QuestionsPanel } from "./questions-panel";
 import { ReplyDialog } from "./reply-dialog";
 import { RequestPane } from "./request-pane";
+import { ScopePanel } from "./scope-panel";
 import { WhatChanged } from "./what-changed";
 
 const TYPES: { key: string; label: string }[] = [
@@ -137,7 +138,18 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <h1 className="truncate text-2xl font-bold tracking-tight sm:text-[1.75rem]">{result.brief.title}</h1>
+          <h1 className="truncate text-2xl font-bold tracking-tight sm:text-[1.75rem]">
+            {result.brief.title}
+            {draft.agreed ? (
+              <button
+                type="button"
+                onClick={() => setTab("scope")}
+                className="ml-2 inline-flex translate-y-[-3px] items-center gap-1 rounded-full border border-ok-ink/40 px-2 py-0.5 align-middle text-xs font-semibold text-ok-ink"
+              >
+                <ShieldCheck className="size-3.5" /> Agreed v{draft.agreed.version}
+              </button>
+            ) : null}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
             <span className="font-semibold text-ok-ink">{c.confirmed} confirmed</span>,{" "}
             <span className="font-semibold text-vague-ink">{c.unclear} unclear</span>,{" "}
@@ -212,6 +224,7 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
               <TabsTrigger value="checklist">Checklist <span className="ml-1 text-muted-foreground tabular-nums">{checklist.length}</span></TabsTrigger>
               <TabsTrigger value="questions">Questions <span className="ml-1 text-muted-foreground tabular-nums">{questions.length}</span></TabsTrigger>
               <TabsTrigger value="map">Map</TabsTrigger>
+              <TabsTrigger value="scope">Scope</TabsTrigger>
             </TabsList>
             <TabsContent value="brief" keepMounted className="mt-3">
               <BriefEditor
@@ -230,6 +243,9 @@ export function Review({ draft, onReanalyze }: { draft: Draft; onReanalyze: (tex
             </TabsContent>
             <TabsContent value="map" className="mt-3">
               <DecisionMap projectType={result.meta.project_type} items={result.items} questions={questions} tone={tone} />
+            </TabsContent>
+            <TabsContent value="scope" className="mt-3">
+              <ScopePanel draft={draft} onAccept={sendReply} />
             </TabsContent>
           </Tabs>
         </div>
