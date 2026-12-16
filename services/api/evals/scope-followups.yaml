@@ -1,0 +1,169 @@
+# BriefReady labelled set: scope-change guard (follow-up messages after a brief is agreed).
+# Written 15 Dec 2026, BEFORE any Round 3 code. Labelled by hand.
+# WRITTEN EXAMPLES, not real client messages. Never tune the engine on this file.
+#
+# How the harness uses it:
+#   1. analyze(brief.request) -> mark every Confirmed item as the agreed brief (v1)
+#   2. scope_check(agreed, followup.message) -> flags
+#   3. compare with `expect`:
+#        new_work:   ["field:substring", ...]  work that is not in the agreed brief
+#        change:     ["field", ...]            an agreed single value is changed (old -> new)
+#        removal:    ["field:substring", ...]  an agreed item is dropped
+#        in_scope:   ["field:substring", ...]  mentions of things already agreed (optional to report)
+#        unclear_ask: true                     an add-on request the extractors may not recognise
+#                                              ("one small thing", "can you also...")
+#      Empty lists mean: nothing of that kind may be flagged.
+# Headline metric (promised): precision of new_work flags. Also report recall and
+# 0 invented quotes (every flag quotes the follow-up message exactly).
+
+briefs:
+  - id: b-cafe
+    type: website
+    request: "I run a small cafe in Indore. Need a 4 page website: home, menu, gallery and contact. Customers should be able to book a table. Budget Rs 25,000. Need it by 15 January. 2 rounds of revisions."
+
+  - id: b-logo
+    type: branding
+    request: "Need a logo for my bakery called Crumb & Co. Budget 8k, by 20 Jan. Want PNG and SVG files. 3 revisions."
+
+  - id: b-insta
+    type: content
+    request: "Need Instagram content for my salon: 3 posts a week and 2 reels a month. Rs 10,000 per month for 3 months."
+
+  - id: b-dash
+    type: dashboard
+    request: "Need a Power BI dashboard of monthly sales from our Excel sheet. Budget 20k. Deliver within 2 weeks."
+
+  - id: b-app
+    type: mobile_app
+    request: "Android app for my gym where members can book slots and see their workout plan. Budget 80k. Launch in 2 months."
+
+followups:
+  # ---------------------------------------------------------------- cafe website
+  - id: f-cafe-blog
+    brief: b-cafe
+    message: "Hi! One small thing, can you also add a blog where I can post recipes?"
+    expect: {new_work: ["features:blog"], change: [], removal: [], unclear_ask: true}
+
+  - id: f-cafe-ordering
+    brief: b-cafe
+    message: "Also we want people to order food online and pay through UPI on the site."
+    expect: {new_work: ["features:order", "features:payment"], change: [], removal: []}
+
+  - id: f-cafe-deadline
+    brief: b-cafe
+    message: "Small change in plan: we are opening earlier, so please make it live by 5 January."
+    expect: {new_work: [], change: ["deadline"], removal: []}
+
+  - id: f-cafe-thanks
+    brief: b-cafe
+    message: "Thanks, the menu page and table booking look perfect. Waiting for the gallery."
+    expect: {new_work: [], change: [], removal: [], in_scope: ["features:book"]}
+
+  - id: f-cafe-drop-gallery
+    brief: b-cafe
+    message: "Let's skip the gallery page, we don't have good photos yet. Rest stays the same."
+    expect: {new_work: [], change: [], removal: ["pages:gallery"]}
+
+  # ---------------------------------------------------------------- bakery logo
+  - id: f-logo-cups
+    brief: b-logo
+    message: "Can you also put the logo on our cups, boxes and a shop signboard?"
+    expect: {new_work: ["brand_applications:cups"], change: [], removal: [], unclear_ask: true}
+
+  - id: f-logo-ai-file
+    brief: b-logo
+    message: "Please send the AI file and a PDF too, along with PNG and SVG."
+    expect: {new_work: ["deliverables_format:ai"], change: [], removal: []}
+
+  - id: f-logo-revisions
+    brief: b-logo
+    message: "My partner wants to see a few more options, let's do 5 revisions instead."
+    expect: {new_work: [], change: ["revisions"], removal: []}
+
+  - id: f-logo-ok
+    brief: b-logo
+    message: "Got the first draft, looks nice. I'll share feedback tomorrow."
+    expect: {new_work: [], change: [], removal: []}
+
+  - id: f-logo-hinglish
+    brief: b-logo
+    message: "Ek chhota sa kaam aur, visiting card bhi bana do na same logo ke saath."
+    expect: {new_work: ["scope:visiting card"], change: [], removal: [], unclear_ask: true}
+
+  # ---------------------------------------------------------------- salon instagram
+  - id: f-insta-daily
+    brief: b-insta
+    message: "Can we make it daily posts instead of 3 a week? Same budget."
+    expect: {new_work: [], change: ["posting_frequency"], removal: []}
+
+  - id: f-insta-facebook
+    brief: b-insta
+    message: "Please post the same content on Facebook and LinkedIn as well."
+    expect: {new_work: ["channels:facebook"], change: [], removal: []}
+
+  - id: f-insta-stories
+    brief: b-insta
+    message: "One more thing, also do 5 stories every week for offers."
+    expect: {new_work: ["scope:stories"], change: [], removal: [], unclear_ask: true}
+
+  - id: f-insta-photos
+    brief: b-insta
+    message: "Sending the salon photos for this week's posts now."
+    expect: {new_work: [], change: [], removal: []}
+
+  - id: f-insta-budget-down
+    brief: b-insta
+    message: "Money is tight this month, can we do it for Rs 7,000 instead?"
+    expect: {new_work: [], change: ["budget"], removal: []}
+
+  # ---------------------------------------------------------------- sales dashboard
+  - id: f-dash-daily
+    brief: b-dash
+    message: "Can the dashboard update daily instead of monthly?"
+    expect: {new_work: [], change: ["refresh_frequency"], removal: []}
+
+  - id: f-dash-tally
+    brief: b-dash
+    message: "We also want stock data pulled in from Tally, along with the Excel sheet."
+    expect: {new_work: ["data_sources:tally"], change: [], removal: []}
+
+  - id: f-dash-mobile
+    brief: b-dash
+    message: "It should also work on the managers' phones, and send an email report every Monday."
+    expect: {new_work: ["features:email"], change: [], removal: [], unclear_ask: true}
+
+  - id: f-dash-question
+    brief: b-dash
+    message: "Which Excel columns do you need from us for the sales data?"
+    expect: {new_work: [], change: [], removal: []}
+
+  - id: f-dash-hindi
+    brief: b-dash
+    message: "बस एक छोटा सा बदलाव, डैशबोर्ड में स्टाफ की अटेंडेंस भी दिखा दो।"
+    expect: {new_work: [], change: [], removal: [], unclear_ask: true}
+
+  # ---------------------------------------------------------------- gym app
+  - id: f-app-ios
+    brief: b-app
+    message: "Can we launch on iPhone too? Most of our members use iPhones."
+    expect: {new_work: ["platform:iphone"], change: [], removal: []}
+
+  - id: f-app-payments
+    brief: b-app
+    message: "Members should be able to pay their monthly fees inside the app."
+    expect: {new_work: ["features:pay"], change: [], removal: []}
+
+  - id: f-app-sooner
+    brief: b-app
+    message: "Our new branch opens next month, so we need the app within 1 month now."
+    expect: {new_work: [], change: ["deadline"], removal: []}
+
+  - id: f-app-no-plan
+    brief: b-app
+    message: "Drop the workout plan part, trainers will share plans on WhatsApp. Keep slot booking."
+    expect: {new_work: [], change: [], removal: ["scope:workout"], in_scope: ["features:book"]}
+
+  - id: f-app-thanks
+    brief: b-app
+    message: "Booking screen demo looks great. Go ahead."
+    expect: {new_work: [], change: [], removal: [], in_scope: ["features:book"]}
