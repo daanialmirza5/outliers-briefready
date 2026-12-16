@@ -23,6 +23,7 @@ type RecognitionCtor = new () => Recognition;
 const LANGS = [
   { code: "en-IN", label: "English" },
   { code: "hi-IN", label: "हिंदी" },
+  { code: "mr-IN", label: "मराठी" },
 ] as const;
 
 function getCtor(): RecognitionCtor | null {
