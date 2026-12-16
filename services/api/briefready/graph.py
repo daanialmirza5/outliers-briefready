@@ -126,16 +126,37 @@ class BundledGraph:
         return scored[:k]
 
 
+# Mentions that name a feature or another kind of project, not the project itself:
+# "web app" is not a mobile app, and an "admin dashboard" is part of a site or app.
+_NOT_THE_PROJECT = {
+    "mobile_app": re.compile(r"\bweb\s+app(?:lication)?s?\b"),
+    "dashboard": re.compile(r"\b(?:admin|owner|seller|vendor)\s+dashboard\b|(?:एडमिन|ऐडमिन)\s+डैशबोर्ड"),
+}
+_NEG_BEFORE_EN = re.compile(r"\b(?:no|not|without|don'?t\s+(?:want|need)|do\s+not\s+(?:want|need))\s+(?:a\s+|an\s+|any\s+)?(?:\w+\s+)?$")
+_WORD_L = "a-zऀ-ॣ०-ॿ"
+
+
 def classify(text: str, graph: DecisionGraph) -> str:
-    """Pick the project type with the strongest keyword evidence."""
+    """Pick the project type with the strongest keyword evidence.
+
+    Works for English, Hinglish and Devanagari. A mention that is negated ("no app, only a website",
+    "ऐप नहीं चाहिए") or that names a feature ("admin dashboard") does not count.
+    """
+    from .indic import negated_after
+
     low = text.casefold()
     best, best_score = "general", 0.0
     for t in graph.all_types():
+        skip = [(m.start(), m.end()) for m in _NOT_THE_PROJECT[t.key].finditer(low)] if t.key in _NOT_THE_PROJECT else []
         score = 0.0
         for i, kw in enumerate(t.keywords):
-            hits = len(re.findall(rf"(?<![a-z]){re.escape(kw)}(?![a-z])", low))
             weight = 2.5 if i == 0 else (1.5 if " " in kw else 1.0)  # first keyword is the type's main noun
-            score += hits * weight
+            for m in re.finditer(rf"(?<![{_WORD_L}]){re.escape(kw.casefold())}(?![a-z])", low):
+                if any(a <= m.start() < b for a, b in skip):
+                    continue
+                if _NEG_BEFORE_EN.search(low[max(0, m.start() - 24) : m.start()]) or negated_after(low, m.end()) is not None:
+                    continue
+                score += weight
         if score > best_score:
             best, best_score = t.key, score
     return best

@@ -8,7 +8,8 @@ groups:
     reason: No date or duration is given, so the work can't be scheduled or priced.
     could_mean: ["Within 1 week", "Within 2 weeks", "Within 1 month"]
     terms: [asap, a.s.a.p, as soon as possible, quickly, quick, urgent, urgently, soon, fast delivery, immediately,
-            at the earliest, right away, jaldi, jaldi se, jaldi chahiye, turant]
+            at the earliest, right away, jaldi, jaldi se, jaldi chahiye, turant,
+            जल्दी, जल्द से जल्द, जितनी जल्दी हो सके, जल्दी से जल्दी, तुरंत, अर्जेंट, फटाफट, लवकर, लवकरात लवकर, ताबडतोब]
 
   style:
     field: design_style
@@ -16,14 +17,17 @@ groups:
     could_mean: ["Minimal, lots of white space", "Bold colours and big photos", "Like a reference site you share"]
     terms: [modern, sleek, clean, simple, minimal, minimalist, attractive, beautiful, premium, classy,
             professional looking, professional, eye-catching, eye catching, unique, creative, cool, stylish,
-            trendy, fancy, elegant, aesthetic, catchy, simple sa, achha sa, accha sa, badhiya, mast]
+            trendy, fancy, elegant, aesthetic, catchy, simple sa, achha sa, accha sa, badhiya, mast,
+            अच्छा सा, अच्छी सी, अच्छा सा दिखे, बढ़िया, सुंदर, आकर्षक, मॉडर्न सा, मॉडर्न, प्रीमियम, सिंपल, सिंपल सा,
+            स्टाइलिश, ट्रेंडी, क्लासी, प्रोफेशनल, छान, सुंदर दिसणारी, आकर्षक, साधी, साधा, कूल]
 
   budget:
     field: budget
     reason: There is no number, so the scope can't be sized against it.
     could_mean: ["Under ₹15k", "₹15k–₹40k", "Above ₹40k"]
     terms: [flexible, budget is flexible, reasonable, affordable, cheap, low budget, low cost, not too expensive,
-            budget friendly, budget-friendly, within budget, best price, kam budget, budget kam hai, budget kam, sasta, kam paise, zyada budget nahi]
+            budget friendly, budget-friendly, within budget, best price, kam budget, budget kam hai, budget kam, sasta, kam paise, zyada budget nahi,
+            सस्ता, सस्ते में, कम बजट, कम खर्चे में, ज़्यादा खर्चा नहीं, ज़्यादा महंगा नहीं, बजट कम है, स्वस्त, कमी बजेट, वाजवी]
 
   scope:
     field: features

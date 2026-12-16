@@ -384,11 +384,23 @@ def _dedupe(findings: Iterable[Finding]) -> list[Finding]:
 
 
 def extract_rules(text: str) -> list[Item]:
+    from . import indic
+
+    original = text
+    # Devanagari digits map one-to-one onto 0-9, so the shadow text has the same offsets:
+    # every rule runs on it, and every quote below is still cut from the client's original words.
+    text = indic.to_ascii_digits(original)
     findings = (
         find_budget(text) + find_deadline(text) + find_pages(text) + find_features(text) + find_patterns(text) + find_vague(text)
     )
+    dev = indic.has_devanagari(text)
+    if dev:
+        findings += indic.find_indic(text)
+        indic.apply_negation_after(text, findings)  # "UPI नहीं चाहिए": Hindi puts the "not" after the thing
     for f in findings:  # "maybe order online" is a wish, not a confirmed requirement
-        span = _hedged(text, f.start, f.end) if f.label is Label.CONFIRMED and f.field != "audience" and not f.value.startswith("Not needed") else None
+        if f.label is not Label.CONFIRMED or f.field == "audience" or f.value.startswith("Not needed"):
+            continue
+        span = _hedged(text, f.start, f.end) or (indic.hedged(text, f.start, f.end) if dev else None)
         if span:
             f.start, f.end = span
             f.label = Label.UNCLEAR
@@ -404,7 +416,7 @@ def extract_rules(text: str) -> list[Item]:
                 field=f.field,
                 label=f.label,
                 value=f.value,
-                quote=Quote(text=text[f.start : f.end], start=f.start, end=f.end),
+                quote=Quote(text=original[f.start : f.end], start=f.start, end=f.end),
                 source=Source.RULES,
                 reason=f.reason,
                 could_mean=f.could_mean,

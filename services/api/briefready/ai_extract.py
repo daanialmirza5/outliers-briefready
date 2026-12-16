@@ -26,6 +26,8 @@ Rules:
 - "unclear" for vague wording (e.g. "modern", "quickly", "affordable", "like X"); give a short "reason" and 2-3 "could_mean" options.
 - Never invent details that are not in the request. Do not report what is missing; another system does that.
 - "value" is a short, clean restatement of the quoted detail (max 12 words).
+- Requests may be in English, Hinglish, Hindi or Marathi (Devanagari), or a mix. Copy "quote" in the client's
+  original script exactly (do not transliterate or translate it); write "value" in plain English with 0-9 digits.
 - "field" must be one of the decision keys listed below."""
 
 

@@ -11,23 +11,29 @@ project_types:
   website:
     label: Website
     keywords: [website, web site, site, landing page, web page, webpage, homepage, home page, online store,
-               ecommerce site, e-commerce site, portfolio site, wordpress, shopify, domain]
+               ecommerce site, e-commerce site, portfolio site, wordpress, shopify, domain, web app, web application,
+               web portal, portal, booking system,
+               वेबसाइट, वेबसाईट, वेब साइट, साइट, लैंडिंग पेज, होमपेज, पेज, ऑनलाइन स्टोर]
     pack: website
   mobile_app:
     label: Mobile app
-    keywords: [app, mobile app, android, ios, iphone, play store, app store, application]
+    keywords: [app, mobile app, android, ios, iphone, play store, app store, application,
+               ऐप, एप, ॲप, मोबाइल ऐप, एंड्रॉइड, आईफोन, प्ले स्टोर]
     pack: software
   branding:
     label: Branding & logo
-    keywords: [logo, branding, brand identity, visiting card, business card, letterhead, brand kit]
+    keywords: [logo, branding, brand identity, visiting card, business card, letterhead, brand kit,
+               लोगो, ब्रांडिंग, विज़िटिंग कार्ड]
     pack: general
   content:
     label: Content & social media
-    keywords: [content, blog posts, articles, copywriting, social media, instagram, reels, posts, captions, youtube]
+    keywords: [content, blog posts, articles, copywriting, social media, instagram, reels, posts, captions, youtube,
+               इंस्टाग्राम, सोशल मीडिया, रील्स, रील, पोस्ट, यूट्यूब]
     pack: general
   dashboard:
     label: Dashboard & reports
-    keywords: [dashboard, analytics, reports, report, power bi, excel, google sheets, kpi, admin dashboard]
+    keywords: [dashboard, analytics, reports, report, power bi, excel, google sheets, kpi,
+               डैशबोर्ड, रिपोर्ट, एक्सेल]
     pack: software
   general:
     label: General project
