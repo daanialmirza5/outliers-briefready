@@ -139,9 +139,24 @@ class Counts(BaseModel):
     readiness: int  # 0-100
 
 
+class CustomQuestion(BaseModel):
+    """One of the freelancer's "usual questions", asked on every brief of a project type."""
+
+    key: str = Field(pattern=r"^u-[a-z0-9-]{1,40}$")
+    project_type: str = Field(max_length=30)  # a project type key, or "any"
+    label: str = Field(min_length=1, max_length=60)
+    question: str = Field(min_length=3, max_length=240)
+    impact: int = Field(default=3, ge=1, le=5)
+    keywords: list[str] = Field(default_factory=list, max_length=8)
+
+
+MAX_CUSTOM = 15
+
+
 class AnalyzeRequest(BaseModel):
     text: str = Field(min_length=1, max_length=8000)
     project_type: str | None = None
+    custom: list[CustomQuestion] = Field(default_factory=list, max_length=MAX_CUSTOM)
 
 
 class Change(BaseModel):
@@ -191,6 +206,7 @@ class RecomposeRequest(BaseModel):
     project_type: str
     items: list[Item]
     replies: list[str] = Field(default_factory=list, max_length=MAX_REPLIES)
+    custom: list[CustomQuestion] = Field(default_factory=list, max_length=MAX_CUSTOM)
 
 
 class QuestionRef(BaseModel):
@@ -210,3 +226,4 @@ class ReplyRequest(BaseModel):
     replies: list[str] = Field(default_factory=list, max_length=MAX_REPLIES - 1)
     reply: str = Field(min_length=1, max_length=8000)
     questions: list[QuestionRef] = Field(default_factory=list, max_length=30)
+    custom: list[CustomQuestion] = Field(default_factory=list, max_length=MAX_CUSTOM)

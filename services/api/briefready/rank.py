@@ -122,5 +122,9 @@ def build_questions(items: list[Item], graph: DecisionGraph, type_key: str) -> l
         questions.append(Question(id=f"q-{key}", field=key, text=text, why=d.why, score=round(score, 3), based_on=st, quote=quote,
                                   options=options, multi=multi))
 
-    questions.sort(key=lambda q: (-q.score, pack_keys.index(q.field) if q.field in pack_keys else 99))
-    return questions[:MAX_QUESTIONS]
+    order = lambda q: (-q.score, pack_keys.index(q.field) if q.field in pack_keys else 99)  # noqa: E731
+    questions.sort(key=order)
+    # The freelancer's own usual questions ("u-...") are always asked; the cap keeps the built-in ones short.
+    built_in = [q for q in questions if not q.field.startswith("u-")][:MAX_QUESTIONS]
+    usual = [q for q in questions if q.field.startswith("u-")]
+    return sorted(built_in + usual, key=order)

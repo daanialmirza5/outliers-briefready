@@ -162,6 +162,52 @@ def classify(text: str, graph: DecisionGraph) -> str:
     return best
 
 
+class CustomGraph:
+    """A per-request view of a graph with the user's own "usual questions" added to the packs.
+
+    Nothing global changes: the view lives for one request. A usual question is a normal decision
+    (ranked, mapped, asked) whose question text is the user's own words, in every tone.
+    """
+
+    def __init__(self, base: DecisionGraph, custom: list):
+        self.base = base
+        self.source = base.source
+        self.custom = custom
+        self._decisions = {
+            c.key: Decision(
+                key=c.key, label=c.label, why="One of your usual questions for this kind of project.", impact=c.impact,
+                questions={"friendly": c.question, "formal": c.question, "hinglish": c.question},
+                synonyms=tuple(c.keywords),
+            )
+            for c in custom
+        }
+
+    def project_type(self, key: str) -> ProjectType:
+        return self.base.project_type(key)
+
+    def all_types(self) -> list[ProjectType]:
+        return self.base.all_types()
+
+    def custom_for(self, type_key: str) -> list:
+        return [c for c in self.custom if c.project_type in (type_key, "any")]
+
+    def pack(self, type_key: str) -> list[Decision]:
+        return list(self.base.pack(type_key)) + [self._decisions[c.key] for c in self.custom_for(type_key)]
+
+    def decision(self, key: str) -> Decision | None:
+        return self._decisions.get(key) or self.base.decision(key)
+
+    def dependents(self, key: str, type_key: str) -> int:
+        return self.base.dependents(key, type_key) if key not in self._decisions else 0
+
+    def match_decisions(self, phrase: str, type_key: str, k: int = 3) -> list[tuple[str, float]]:
+        return self.base.match_decisions(phrase, type_key, k)
+
+
+def with_custom(base: DecisionGraph, custom: list | None) -> DecisionGraph:
+    return CustomGraph(base, custom) if custom else base
+
+
 @lru_cache(maxsize=1)
 def _bundled() -> BundledGraph:
     return BundledGraph()

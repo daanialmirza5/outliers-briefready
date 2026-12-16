@@ -79,7 +79,7 @@ def build_app(graph: DecisionGraph):
         return {"project_type": forced if forced in keys else classify(s["request"], graph)}
 
     def rules_node(s: State) -> dict[str, Any]:
-        return {"rules_items": extract_rules(s["request"])}
+        return {"rules_items": extract_rules(s["request"]) + custom_mentions(s["request"], graph, s["project_type"])}
 
     def ai_node(s: State) -> dict[str, Any]:
         if not ai_available():
@@ -150,6 +150,34 @@ def build_app(graph: DecisionGraph):
     return g.compile()
 
 
+def custom_mentions(text: str, graph: DecisionGraph, type_key: str) -> list[Item]:
+    """A usual question the client already touches on becomes Unclear with their words, never Confirmed.
+
+    The keywords say the topic came up, not what the client decided, so the freelancer still confirms it.
+    """
+    import re
+
+    from .indic import DEV_WORD
+    from .models import Label, Quote, Source
+
+    if not hasattr(graph, "custom_for"):
+        return []
+    out: list[Item] = []
+    for c in graph.custom_for(type_key):
+        for kw in c.keywords:
+            kw = kw.strip()
+            if not kw:
+                continue
+            m = re.search(rf"(?<![\w{DEV_WORD}]){re.escape(kw)}(?![\w{DEV_WORD}])", text, re.IGNORECASE)
+            if m:
+                out.append(Item(id=f"r-{c.key}-1", field=c.key, label=Label.UNCLEAR, value=m.group(0),
+                                quote=Quote(text=m.group(0), start=m.start(), end=m.end()), source=Source.RULES,
+                                reason="You always ask about this, and the client mentions it here. Confirm the details.",
+                                verified=True))
+                break
+    return out
+
+
 @lru_cache(maxsize=4)
 def _compiled(graph_id: int, graph: DecisionGraph):  # graph_id keeps the cache keyed per graph instance
     return build_app(graph)
@@ -157,7 +185,8 @@ def _compiled(graph_id: int, graph: DecisionGraph):  # graph_id keeps the cache 
 
 def analyze(text: str, project_type: str | None = None, graph: DecisionGraph | None = None) -> AnalyzeResponse:
     graph = graph or get_graph()
-    app = _compiled(id(graph), graph)
+    # a per-request view (usual questions) is compiled fresh; the shared graphs stay cached
+    app = build_app(graph) if hasattr(graph, "custom_for") else _compiled(id(graph), graph)
     s: State = app.invoke({"request": text, "forced_type": project_type, "timings": [], "warnings": []})
     ptype = graph.project_type(s["project_type"])
     meta = Meta(

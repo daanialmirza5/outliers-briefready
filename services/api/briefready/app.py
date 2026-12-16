@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import __version__
-from .graph import get_graph
+from .graph import get_graph, with_custom
 from .llm import ai_available, providers
 from .models import AnalyzeRequest, AnalyzeResponse, RecomposeRequest, ReplyRequest
 from .pipeline import analyze, recompose
@@ -66,18 +66,19 @@ def health() -> dict:
 def analyze_endpoint(req: AnalyzeRequest) -> AnalyzeResponse:
     if not req.text.strip():
         raise HTTPException(422, "Please paste a client request first.")
-    return analyze(req.text, req.project_type)
+    return analyze(req.text, req.project_type, graph=with_custom(get_graph(), req.custom))
 
 
 @app.post("/recompose", response_model=AnalyzeResponse)
 def recompose_endpoint(req: RecomposeRequest) -> AnalyzeResponse:
-    return recompose(req.request, req.project_type, req.items, replies=req.replies)
+    return recompose(req.request, req.project_type, req.items, graph=with_custom(get_graph(), req.custom), replies=req.replies)
 
 
 @app.post("/reply", response_model=AnalyzeResponse)
 def reply_endpoint(req: ReplyRequest) -> AnalyzeResponse:
     """The client answered: fold the reply into the findings and return the updated brief plus what changed."""
-    return apply_reply(req.request, req.project_type, req.items, req.replies, req.reply, req.questions)
+    return apply_reply(req.request, req.project_type, req.items, req.replies, req.reply, req.questions,
+                       graph=with_custom(get_graph(), req.custom))
 
 
 @app.get("/samples")

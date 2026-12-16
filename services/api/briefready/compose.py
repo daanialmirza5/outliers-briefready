@@ -61,7 +61,9 @@ def compose_brief(
     title = f"{ptype.label} for {audience}" if audience else f"{ptype.label} project"
 
     sections: list[BriefSection] = []
-    for key, sec_title, fields in SECTIONS:
+    # the freelancer's own usual questions ("u-..." keys) get their own section
+    usual = [d.key for d in graph.pack(type_key) if d.key.startswith("u-")]
+    for key, sec_title, fields in [*SECTIONS, ("usual", "Your usual questions", usual)]:
         lines: list[str] = []
         all_confirmed = True
         if key == "overview":
