@@ -8,6 +8,7 @@ import { Analyzing } from "@/components/analyzing";
 import { CommandPalette } from "@/components/command-palette";
 import { Composer } from "@/components/composer";
 import { DraftsSheet } from "@/components/drafts-sheet";
+import { UsualQuestionsSheet } from "@/components/usual-questions";
 import { InstallButton } from "@/components/install-button";
 import { Logo } from "@/components/logo";
 import { Review } from "@/components/review/review";
@@ -164,6 +165,7 @@ export function Workbench() {
 
       <AboutDialog open={about} onOpenChange={setAbout} />
       <DraftsSheet open={drafts} onOpenChange={setDrafts} />
+      <UsualQuestionsSheet />
       <CommandPalette
         open={palette}
         onOpenChange={setPalette}

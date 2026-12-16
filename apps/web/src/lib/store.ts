@@ -19,11 +19,28 @@ export interface Draft {
   replyChanges?: Change[] | null;
 }
 
+/** One of the freelancer's own questions, asked on every brief of a project type ("any" = all types). */
+export interface UsualQuestion {
+  key: string; // "u-<slug>"
+  project_type: string;
+  label: string;
+  question: string;
+  impact: number;
+  keywords: string[];
+}
+
+export const MAX_USUAL = 15;
+
 interface State {
   input: string;
   tone: Tone;
   current: Draft | null;
   drafts: Draft[];
+  usual: UsualQuestion[];
+  usualOpen: boolean;
+  saveUsual: (q: UsualQuestion) => void;
+  removeUsual: (key: string) => void;
+  setUsualOpen: (o: boolean) => void;
   setInput: (s: string) => void;
   setTone: (t: Tone) => void;
   loadResult: (r: AnalyzeResponse) => void;
@@ -77,6 +94,15 @@ export const useStore = create<State>()(
       tone: "friendly",
       current: null,
       drafts: [],
+      usual: [],
+      usualOpen: false,
+      saveUsual: (q) =>
+        set((s) => {
+          const others = s.usual.filter((x) => x.key !== q.key);
+          return { usual: [...others, q].slice(-MAX_USUAL) };
+        }),
+      removeUsual: (key) => set((s) => ({ usual: s.usual.filter((x) => x.key !== key) })),
+      setUsualOpen: (usualOpen) => set({ usualOpen }),
       setInput: (input) => set({ input }),
       setTone: (tone) => set({ tone }),
       loadResult: (r) => {
@@ -156,7 +182,7 @@ export const useStore = create<State>()(
     {
       name: "briefready:v1",
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ input: s.input, tone: s.tone, current: s.current, drafts: s.drafts }),
+      partialize: (s) => ({ input: s.input, tone: s.tone, current: s.current, drafts: s.drafts, usual: s.usual }),
     },
   ),
 );

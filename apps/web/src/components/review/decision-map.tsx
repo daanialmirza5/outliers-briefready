@@ -4,6 +4,7 @@ import { Check, CircleDashed, Loader2, Lock, Waves } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type DecisionGraph, decisionGraph, type GraphDecision } from "@/lib/api";
 import { LABELS } from "@/lib/labels";
+import { useStore } from "@/lib/store";
 import type { Item, Label, Tone, UIQuestion } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -52,17 +53,26 @@ export function DecisionMap({ projectType, items, questions, tone }: { projectTy
   const box = useRef<HTMLDivElement>(null);
   const nodes = useRef(new Map<string, HTMLButtonElement>());
 
+  const usual = useStore((s) => s.usual);
+
   useEffect(() => {
     let live = true;
     setGraph(null);
     setError(null);
     decisionGraph(projectType)
-      .then((g) => live && setGraph(g))
+      .then((g) => {
+        if (!live) return;
+        // the freelancer's usual questions for this type join the map, marked as theirs
+        const mine = usual
+          .filter((u) => u.project_type === projectType || u.project_type === "any")
+          .map((u) => ({ key: u.key, label: `${u.label} (yours)`, why: "One of your usual questions.", impact: u.impact, depends_on: [], blocks: ["Quote"], deliverable: null }));
+        setGraph({ ...g, decisions: [...g.decisions, ...mine] });
+      })
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : "Couldn't load the decision map."));
     return () => {
       live = false;
     };
-  }, [projectType]);
+  }, [projectType, usual]);
 
   const rows = useMemo(() => (graph ? levels(graph.decisions) : []), [graph]);
   const status = useMemo(() => new Map((graph?.decisions ?? []).map((d) => [d.key, statusOf(items, d.key)])), [graph, items]);

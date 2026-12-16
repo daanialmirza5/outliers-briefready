@@ -1,9 +1,10 @@
 "use client";
 
-import { FilePlus2, FolderOpen, HelpCircle, Moon, Sparkles } from "lucide-react";
+import { FilePlus2, FolderOpen, HelpCircle, ListChecks, Moon, Sparkles } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { SAMPLES } from "@/lib/samples";
+import { useStore } from "@/lib/store";
 
 export function CommandPalette({
   open,
@@ -34,6 +35,7 @@ export function CommandPalette({
           <CommandGroup heading="Actions">
             <CommandItem onSelect={run(onNew)}><FilePlus2 /> New request</CommandItem>
             <CommandItem onSelect={run(onDrafts)}><FolderOpen /> Open drafts</CommandItem>
+            <CommandItem onSelect={run(() => useStore.getState().setUsualOpen(true))}><ListChecks /> My usual questions</CommandItem>
             <CommandItem onSelect={run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))}><Moon /> Toggle dark mode</CommandItem>
             <CommandItem onSelect={run(onAbout)}><HelpCircle /> How it works</CommandItem>
           </CommandGroup>

@@ -1,4 +1,8 @@
+import { useStore } from "./store";
 import type { AnalyzeResponse, Item } from "./types";
+
+/** The freelancer's usual questions travel with every request (nothing is stored on the server). */
+const custom = () => useStore.getState().usual;
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
@@ -31,11 +35,11 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export function analyze(text: string, projectType?: string) {
-  return post<AnalyzeResponse>("/api/analyze", { text, project_type: projectType ?? null });
+  return post<AnalyzeResponse>("/api/analyze", { text, project_type: projectType ?? null, custom: custom() });
 }
 
 export function recompose(request: string, projectType: string, items: Item[], replies: string[] = []) {
-  return post<AnalyzeResponse>("/api/recompose", { request, project_type: projectType, items, replies });
+  return post<AnalyzeResponse>("/api/recompose", { request, project_type: projectType, items, replies, custom: custom() });
 }
 
 export interface QuestionRef {
@@ -79,5 +83,5 @@ export function decisionGraph(projectType: string): Promise<DecisionGraph> {
 
 /** Fold the client's latest reply into the findings. `questions` are in the order they were sent. */
 export function reply(request: string, projectType: string, items: Item[], replies: string[], text: string, questions: QuestionRef[]) {
-  return post<AnalyzeResponse>("/api/reply", { request, project_type: projectType, items, replies, reply: text, questions });
+  return post<AnalyzeResponse>("/api/reply", { request, project_type: projectType, items, replies, reply: text, questions, custom: custom() });
 }

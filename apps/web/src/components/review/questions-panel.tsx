@@ -3,7 +3,7 @@
 import { DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, GripVertical, Info, Link2, Plus, X } from "lucide-react";
+import { Copy, GripVertical, Info, Link2, ListChecks, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AutoTextarea } from "@/components/auto-textarea";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { answerUrl } from "@/lib/answer";
 import { copyText, questionsMessage } from "@/lib/format";
+import { useStore } from "@/lib/store";
 import type { Tone, UIQuestion } from "@/lib/types";
 
 const TONES: { key: Tone; label: string }[] = [
@@ -109,6 +110,9 @@ export function QuestionsPanel({
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => useStore.getState().setUsualOpen(true)}>
+            <ListChecks /> My usual questions
+          </Button>
           <Button
             size="sm"
             variant="outline"
