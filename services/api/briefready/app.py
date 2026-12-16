@@ -18,6 +18,7 @@ from .llm import ai_available, providers
 from .models import AnalyzeRequest, AnalyzeResponse, RecomposeRequest, ReplyRequest
 from .pipeline import analyze, recompose
 from .reply import apply_reply
+from .scope import ScopeCheckRequest, ScopeCheckResponse, check_scope
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -79,6 +80,14 @@ def reply_endpoint(req: ReplyRequest) -> AnalyzeResponse:
     """The client answered: fold the reply into the findings and return the updated brief plus what changed."""
     return apply_reply(req.request, req.project_type, req.items, req.replies, req.reply, req.questions,
                        graph=with_custom(get_graph(), req.custom))
+
+
+@app.post("/scope-check", response_model=ScopeCheckResponse)
+def scope_check_endpoint(req: ScopeCheckRequest) -> ScopeCheckResponse:
+    """The brief is agreed and the client sent something new: what is new work, what changed, what was already agreed."""
+    if not req.message.strip():
+        raise HTTPException(422, "Paste the client's new message first.")
+    return check_scope(req.request, req.project_type, req.items, req.message, replies=req.replies, agreed_on=req.agreed_on)
 
 
 @app.get("/samples")
