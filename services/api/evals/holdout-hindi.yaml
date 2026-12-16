@@ -1,0 +1,128 @@
+# BriefReady held-out set: Hindi (Devanagari), Marathi and mixed-script requests.
+# Written 15 Dec 2026, BEFORE any Round 3 code. Labelled by hand.
+#
+# WRITTEN EXAMPLES, not real client messages.
+# Rule: never change the engine to pass a case in this file. If a fresh honest
+# number is needed later, write a new held-out file instead.
+#
+# Same format as evals/cases.yaml:
+#   confirmed: {field: substring}  - substring must appear in the value OR the quote
+#                                    (ASCII digits in the expected value test that
+#                                     Devanagari digits were converted)
+#   unclear:   [fields]            - must be labelled Unclear
+#   allowed:   [fields]            - may be Confirmed without counting as a false positive
+# Extra rule for this set: every quote must be an exact span of the original
+# (Devanagari) text. 0 invented quotes.
+
+cases:
+  - id: hi-clothes-shop
+    text: "मुझे अपनी कपड़ों की दुकान के लिए वेबसाइट चाहिए। बजट ₹२०,००० है और दो हफ्ते में चाहिए। होम, कलेक्शन और संपर्क पेज होने चाहिए।"
+    type: website
+    confirmed: {budget: "20,000", deadline: "2 weeks", pages: "contact"}
+    unclear: []
+    allowed: [audience, goal]
+
+  - id: hi-coaching-centre
+    text: "हमारा बच्चों का कोचिंग सेंटर है। एक अच्छी सी वेबसाइट बनवानी है जिसमें कोर्स की जानकारी और एडमिशन फॉर्म हो। ऑनलाइन पेमेंट नहीं चाहिए। बजट लगभग 15 हज़ार।"
+    type: website
+    confirmed: {budget: "15", features: "payments"}
+    unclear: [design_style]
+    allowed: [audience, features, goal, pages]
+
+  - id: hi-restaurant-diwali
+    text: "मेरे रेस्टोरेंट के लिए ऑनलाइन ऑर्डर वाली वेबसाइट चाहिए, दिवाली से पहले। व्हाट्सएप बटन भी लगाना है। बजट अभी तय नहीं है।"
+    type: website
+    confirmed: {features: "order", deadline: "दिवाली"}
+    unclear: [budget]
+    allowed: [audience, goal]
+
+  - id: hi-salon-app
+    text: "मुझे अपने सैलून के लिए एक ऐप चाहिए जिसमें ग्राहक अपॉइंटमेंट बुक कर सकें। एंड्रॉइड और आईफोन दोनों पर। एक महीने में तैयार होना चाहिए।"
+    type: mobile_app
+    confirmed: {features: "booking", platform: "android", deadline: "1 month"}
+    unclear: []
+    allowed: [audience, goal, scope]
+
+  - id: hi-bakery-logo
+    text: "बेकरी के लिए लोगो चाहिए, कुछ मॉडर्न सा। बजट ५००० रुपये। फाइल PNG और SVG दोनों में देनी होगी।"
+    type: branding
+    confirmed: {budget: "5000", deliverables_format: "png"}
+    unclear: [design_style]
+    allowed: [audience, scope]
+
+  - id: hi-cafe-instagram
+    text: "मेरे कैफ़े के इंस्टाग्राम के लिए हर हफ्ते 3 पोस्ट और 2 रील्स चाहिए। कंटेंट हिंदी और इंग्लिश दोनों में हो। महीने का बजट 10 हज़ार।"
+    type: content
+    confirmed: {budget: "10", posting_frequency: "3"}
+    unclear: []
+    allowed: [audience, scope, channels, brand_voice, features, goal]
+
+  - id: hi-sales-dashboard
+    text: "हमें बिक्री का डैशबोर्ड चाहिए, डेटा एक्सेल शीट से आएगा। रोज़ अपडेट होना चाहिए। मैनेजर और मालिक दोनों देखेंगे।"
+    type: dashboard
+    confirmed: {data_sources: "excel", refresh_frequency: "daily"}
+    unclear: []
+    allowed: [audience, dashboard_access, kpis, goal, platform, approver]
+
+  - id: mr-bakery-site
+    text: "आमच्या बेकरीसाठी वेबसाईट पाहिजे. ऑनलाइन ऑर्डर आणि व्हॉट्सॲप बटण हवे. बजेट २५,००० रुपये आणि तीन आठवड्यात काम पूर्ण झाले पाहिजे."
+    type: website
+    confirmed: {budget: "25,000", deadline: "3 weeks", features: "order"}
+    unclear: []
+    allowed: [audience, goal]
+
+  - id: mr-clinic-site
+    text: "माझ्या दवाखान्यासाठी वेबसाईट हवी आहे, अपॉइंटमेंट बुकिंगसह. डिझाईन छान असावे. एका महिन्यात पूर्ण करा."
+    type: website
+    confirmed: {features: "booking", deadline: "1 month"}
+    unclear: [design_style]
+    allowed: [audience, goal, pages]
+
+  - id: mix-yoga-landing
+    text: "Hi, मुझे एक landing page चाहिए for my yoga classes. Budget 8k, next week तक chahiye. Design simple aur calm ho."
+    type: website
+    confirmed: {budget: "8k", pages: "landing", deadline: "next week"}
+    unclear: [design_style]
+    allowed: [audience, goal]
+
+  - id: hi-all-vague
+    text: "जल्द से जल्द एक बढ़िया वेबसाइट बना दीजिए, ज़्यादा खर्चा नहीं होना चाहिए।"
+    type: website
+    confirmed: {}
+    unclear: [deadline, design_style, budget]
+    allowed: []
+
+  - id: hi-jewellery-store
+    text: "हम हैंडमेड ज्वेलरी बेचते हैं। ऑनलाइन स्टोर चाहिए जिसमें कार्ट और UPI पेमेंट हो। लगभग 50 प्रोडक्ट होंगे। लॉगिन ज़रूरी नहीं है। बजट 40-50 हज़ार।"
+    type: website
+    confirmed: {features: "store", budget: "40"}
+    unclear: []
+    allowed: [audience, goal, scope, features, pages]
+
+  - id: hi-hedged-blog
+    text: "शायद बाद में ब्लॉग भी जोड़ेंगे, अभी सिर्फ़ 5 पेज की वेबसाइट चाहिए। डोमेन हमारे पास पहले से है।"
+    type: website
+    confirmed: {pages: "5", domain_hosting: "डोमेन"}
+    unclear: [features]
+    allowed: []
+
+  - id: hi-approver-content
+    text: "वेबसाइट का फाइनल अप्रूवल मेरे पापा देंगे। कंटेंट और फोटो मैं दूँगा। 3 बार बदलाव कर सकते हैं।"
+    type: website
+    confirmed: {approver: "पापा", content: "provides", revisions: "3"}
+    unclear: []
+    allowed: [scope]
+
+  - id: hi-negations
+    text: "मोबाइल ऐप नहीं चाहिए, सिर्फ़ वेबसाइट। पेमेंट गेटवे की ज़रूरत नहीं, बस व्हाट्सएप पर ऑर्डर आएँ।"
+    type: website
+    confirmed: {features: "whatsapp"}
+    unclear: []
+    allowed: [scope, goal, features]
+
+  - id: hi-number-words
+    text: "बीस हज़ार तक का बजट है और दस दिन में काम चाहिए। चार पेज की वेबसाइट: होम, मेनू, गैलरी, संपर्क।"
+    type: website
+    confirmed: {budget: "20", deadline: "10 days", pages: "4"}
+    unclear: []
+    allowed: []
