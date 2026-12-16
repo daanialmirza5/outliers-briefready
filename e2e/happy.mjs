@@ -225,6 +225,74 @@ try {
     if (await q.evaluate(() => caches.has('briefready-share'))) throw new Error('shared file left in the cache');
     await fresh.close();
   });
+  // ---------------------------------------------------------------- Round 3
+  const freshPage = async (tag) => {
+    const ctx = await b.createBrowserContext();
+    await ctx.overridePermissions(URL, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
+    const q = await ctx.newPage();
+    q.on('pageerror', (e) => errors.push(`${tag} pageerror: ` + e.message));
+    await q.setViewport({ width: 1440, height: 900 });
+    await q.goto(URL, { waitUntil: 'networkidle0' });
+    return { ctx, q };
+  };
+  const analyzeIn = async (q, text) => {
+    await q.click('#request');
+    await q.evaluate((v) => navigator.clipboard.writeText(v), text);
+    await q.keyboard.down('Control'); await q.keyboard.press('KeyV'); await q.keyboard.up('Control');
+    await q.keyboard.down('Control'); await q.keyboard.press('Enter'); await q.keyboard.up('Control');
+    await q.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => x.textContent.includes('Copy brief')), { timeout: 30000 });
+  };
+  await step('Hindi request: English values, quotes in the client\'s own script', async () => {
+    const { ctx, q } = await freshPage('hindi');
+    await analyzeIn(q, 'मुझे अपनी कपड़ों की दुकान के लिए वेबसाइट चाहिए। बजट ₹१८,००० है, तीन हफ्ते में चाहिए। होम, गैलरी और संपर्क पेज।');
+    const t = await q.evaluate(() => document.body.innerText);
+    for (const want of ['₹18,000', '₹१८,०००', 'Within 3 weeks', 'तीन हफ्ते में', 'Website'])
+      if (!t.includes(want)) throw new Error('missing ' + want);
+    await q.screenshot({ path: OUT + '10-hindi.png' });
+    await ctx.close();
+  });
+  await step('domain pack: a logo request asks branding questions, not website ones', async () => {
+    const { ctx, q } = await freshPage('pack');
+    await analyzeIn(q, 'Need a logo for my tea stall called Chai Adda. Budget 5k.');
+    const brief = await q.$eval('.ProseMirror', (e) => e.innerText);
+    for (const want of ['Ownership & source files', 'Logo versions', 'Colours']) if (!brief.includes(want)) throw new Error('brief lacks ' + want);
+    if (/Pages \/ sitemap|Domain & hosting/.test(brief)) throw new Error('website decisions asked for a logo');
+    if (!brief.includes('Name & tagline: Chai Adda')) throw new Error('brand name not confirmed');
+    await ctx.close();
+  });
+  await step('my usual questions: saved once, asked on every brief of that type', async () => {
+    const { ctx, q } = await freshPage('usual');
+    await analyzeIn(q, REQ);
+    await (await q.waitForSelector('xpath/.//button[@role="tab" and starts-with(normalize-space(.), "Questions")]')).click();
+    await (await q.waitForSelector('xpath/.//button[contains(., "My usual questions")]')).click();
+    await q.waitForSelector('xpath/.//*[contains(text(), "Short name")]');
+    const input = async (labelText, value) => {
+      const el = await q.waitForSelector(`xpath/.//label[contains(., "${labelText}")]//*[self::input or self::textarea]`);
+      await el.type(value);
+    };
+    await input('Short name', 'GST invoice');
+    await input('The question', 'Do you need a GST invoice for this work?');
+    await input('Words that mean', 'GST, invoice');
+    await (await q.waitForSelector('xpath/.//button[contains(., "Save question")]')).click();
+    await q.waitForFunction(() => document.body.innerText.includes('Saved (1)'), { timeout: 10000 });
+    await q.keyboard.press('Escape');
+    await q.waitForFunction(() => !document.querySelector('[role="dialog"]'), { timeout: 5000 });
+    // the open review now asks it (read from the saved draft: question rows are editable fields, not page text)
+    await q.waitForFunction(() => /"text":\{"friendly":"Do you need a GST invoice for this work\?"/.test(localStorage.getItem('briefready:v1') || ''), { timeout: 20000 });
+    await (await q.waitForSelector('xpath/.//button[@role="tab" and normalize-space(.)="Map"]')).click();
+    await q.waitForFunction(() => document.body.innerText.includes('GST invoice (yours)'), { timeout: 15000 }).catch(async (e) => {
+      await q.screenshot({ path: OUT + 'usual-fail.png' });
+      const t = await q.evaluate(() => document.body.innerText);
+      throw new Error('map lacks the usual question; page shows: ' + t.slice(0, 300).replace(/\s+/g, ' '));
+    });
+    await q.screenshot({ path: OUT + '11-usual.png' });
+    // a new brief of the same type asks it too, after a reload (saved in this browser)
+    await q.reload({ waitUntil: 'networkidle0' });
+    await (await q.waitForSelector('xpath/.//button[contains(., "New request")]')).click().catch(() => {});
+    const keep = await q.evaluate(() => JSON.parse(localStorage.getItem('briefready:v1') || '{}').state?.usual?.length ?? 0);
+    if (keep !== 1) throw new Error('usual question not saved in the browser');
+    await ctx.close();
+  });
   await step('mobile layout renders', async () => {
     await p.setViewport({ width: 390, height: 844, isMobile: true });
     await new Promise((r) => setTimeout(r, 500));
