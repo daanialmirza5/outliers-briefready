@@ -78,7 +78,7 @@ export function UsualQuestionsSheet() {
     setLabel("");
     setQuestion("");
     setKeywords("");
-    toast.success(`Saved. It will be asked on every ${typeLabel(type).toLowerCase()} brief.`);
+    toast.success(type === "any" ? "Saved. It will be asked on every brief." : `Saved. It will be asked on every ${typeLabel(type).toLowerCase()} brief.`);
     await refresh();
   }
 
