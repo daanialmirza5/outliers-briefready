@@ -34,6 +34,11 @@ jobs:
         run: uv run pytest -q
       - name: Evaluation (fails on any invented quote, filled-in unclear point or safety miss)
         run: uv run python evals/run_eval.py --baseline evals/first-run.md --out eval-report.md
+      - name: Round 3 sets (Hindi and Marathi, domain packs, scope guard)
+        run: |
+          uv run python evals/run_eval.py --cases evals/holdout-hindi.yaml
+          uv run python evals/run_eval.py --cases evals/holdout-packs.yaml
+          uv run python evals/run_scope_eval.py
       - name: Eval report in the job summary
         if: always()
         run: test -f eval-report.md && cat eval-report.md >> "$GITHUB_STEP_SUMMARY" || true
