@@ -50,14 +50,20 @@ The plan's feature table (page 8), turned into a checklist. Each row names the c
 | ✅ | pytest, Hypothesis, browser E2E, promptfoo, Langfuse | [`5101aff`](https://github.com/daanialmirza5/outliers-briefready/commit/5101aff), [`401feed`](https://github.com/daanialmirza5/outliers-briefready/commit/401feed), [`7b09b55`](https://github.com/daanialmirza5/outliers-briefready/commit/7b09b55) |
 | ✅ | Docker Compose, GitHub Actions, Vercel | [`496677c`](https://github.com/daanialmirza5/outliers-briefready/commit/496677c), [`0cba030`](https://github.com/daanialmirza5/outliers-briefready/commit/0cba030) |
 
-## The three improvements named in Round 1
+## Round 3: the three improvements named in Round 2
 
-| | Improvement | Status |
-|---|---|---|
-| ✅ | 1. Client-reply loop | **Done in Round 2** ([`d8d1bd4`](https://github.com/daanialmirza5/outliers-briefready/commit/d8d1bd4), [`fd1025d`](https://github.com/daanialmirza5/outliers-briefready/commit/fd1025d), [`3431502`](https://github.com/daanialmirza5/outliers-briefready/commit/3431502)) |
-| ◐ | 2. Domain packs and "my usual questions" | 3 packs built; specialised packs for branding, content, app and dashboard, plus user questions, planned for Round 3 |
-| ◐ | 3. Hinglish and multilingual | Hinglish done in Round 2; Devanagari Hindi and other languages planned for Round 3 |
+| | Improvement | Commits | How it is proved |
+|---|---|---|---|
+| ✅ | 1. Domain packs | [`9593cc3`](https://github.com/daanialmirza5/outliers-briefready/commit/9593cc3), [`6da84d7`](https://github.com/daanialmirza5/outliers-briefready/commit/6da84d7) | `tests/test_domain.py`, `evals/holdout-packs.yaml`, browser test: logo request |
+| ✅ | 1. "My usual questions" | [`89cb3d7`](https://github.com/daanialmirza5/outliers-briefready/commit/89cb3d7), [`95f64f3`](https://github.com/daanialmirza5/outliers-briefready/commit/95f64f3) | `tests/test_custom.py`, browser test: saved once, asked again |
+| ✅ | 2. Hindi and Marathi | [`e5866d4`](https://github.com/daanialmirza5/outliers-briefready/commit/e5866d4), [`b23c371`](https://github.com/daanialmirza5/outliers-briefready/commit/b23c371), [`3262dc4`](https://github.com/daanialmirza5/outliers-briefready/commit/3262dc4) | `tests/test_indic.py`, `evals/holdout-hindi.yaml`, browser test: Hindi request |
+| ✅ | 3. Scope-change guard | [`f96b3e7`](https://github.com/daanialmirza5/outliers-briefready/commit/f96b3e7), [`70afc60`](https://github.com/daanialmirza5/outliers-briefready/commit/70afc60), [`76740d8`](https://github.com/daanialmirza5/outliers-briefready/commit/76740d8) | `tests/test_scope.py`, `evals/scope-followups.yaml`, browser test: agree, check, accept as v2 |
+| ✅ | Fix: pasted HTML | [`712e818`](https://github.com/daanialmirza5/outliers-briefready/commit/712e818) | `tests/test_html_paste.py`, browser test |
+| ✅ | Fix: hand over between AI models | [`7a19afa`](https://github.com/daanialmirza5/outliers-briefready/commit/7a19afa) | `tests/test_llm_fallback.py` |
+| ✅ | Fix: a restated job is not a goal | [`4aea8aa`](https://github.com/daanialmirza5/outliers-briefready/commit/4aea8aa) | `tests/test_ai_goal.py` |
+
+The Round 1 plan also named a client-reply loop. It shipped in Round 2 ([`d8d1bd4`](https://github.com/daanialmirza5/outliers-briefready/commit/d8d1bd4), [`fd1025d`](https://github.com/daanialmirza5/outliers-briefready/commit/fd1025d), [`3431502`](https://github.com/daanialmirza5/outliers-briefready/commit/3431502)).
 
 ## Not done yet
 
-See the "Not done yet" section of [CHANGES.md](CHANGES.md): user testing with friends, the 60-request set, a required note on manual confirmations, and AI mode on the live site.
+See "Still open" in [CHANGES.md](CHANGES.md).

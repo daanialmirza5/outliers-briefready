@@ -1,4 +1,31 @@
-# Changes from the Round 1 plan
+# Changes from the plan
+
+**Round 3 is first, then the Round 2 page as it was submitted.**
+
+## Round 3 (17–19 December)
+
+All three improvements named in Round 2 are built and live.
+
+| Plan | What happened | Why |
+|---|---|---|
+| Domain packs for mobile app, branding, content and dashboard | Built: 18 new decisions, 36 in total, 6 packs | As planned |
+| "My usual questions", saved to your own pack | Saved in the browser, for one project type or all | An account would have added a login and a database |
+| Hindi, then Marathi | Both built, in text and dictation. Questions to the client go out in English or Hinglish, not in Devanagari | Reading the client correctly came first |
+| Scope-change guard that reuses the reply loop, the quote check and the firewall | It reuses the extractors and the quote check, and runs on rules only | A scope decision affects money, so the same message should always give the same answer |
+| Measure: fewer irrelevant questions | Still 3, the same as before. All come from one blog request that is typed as a website | Not tuned away, because the test set is never used for tuning |
+| AI mode on the live site (open in Round 2) | On. Three Groq models are tried in turn, then the rules engine | Each model has its own free quota. The Round 2 default model was withdrawn by its provider |
+
+**Problems from Round 2 that were fixed**
+
+- Pasted HTML lost most facts, and a number inside a pasted script could be read as the budget. Only the visible text is reviewed now (`strip_html()` in `text.py`).
+- "Web app … with an admin dashboard" was reviewed as a dashboard project.
+- The AI could fill "Business goal" with a restatement of the job ("Website for cafe"), which hid the goal question. This is now rejected in the prompt and in code.
+
+**Still open:** user testing with friends, a hosted Neo4j, masking of personal names, a required note on manual confirmations, and contradictions that involve a vague word.
+
+---
+
+# Round 2: changes from the Round 1 plan
 
 The Round 1 plan (`Outliers_BriefReady_Round1_Plan_final.pdf`) promised a working end-to-end MVP in Round 2 and three named improvements in Round 3. This page lists every place where the build differs from that plan, and why.
 

@@ -1,12 +1,13 @@
-// Render round2.html to PDF and fail if any page overflows.
-//   cd e2e && node render-pdf.mjs
+// Render a round's submission page to PDF and fail if any page overflows.
+//   cd e2e && node render-pdf.mjs [round]   (3 by default)
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 const here = fileURLToPath(new URL('../docs/submission/pdf/', import.meta.url));
-const src = pathToFileURL(here + 'round2.html').href;
-const out = here + '../Outliers_BriefReady_Round2.pdf';
+const round = process.argv[2] || '3';
+const src = pathToFileURL(here + `round${round}.html`).href;
+const out = here + `../Outliers_BriefReady_Round${round}.pdf`;
 const executablePath = [process.env.BROWSER_PATH, 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', '/usr/bin/google-chrome'].filter(Boolean).find((p) => existsSync(p));
 
 const b = await puppeteer.launch({ executablePath, headless: 'new' });
@@ -31,3 +32,4 @@ await p.pdf({ path: out, preferCSSPageSize: true, printBackground: true });
 await b.close();
 console.log(problems.length ? 'PROBLEMS:\n' + problems.join('\n') : 'no overflow');
 console.log('wrote', out);
+process.exitCode = problems.length ? 1 : 0;
