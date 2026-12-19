@@ -102,6 +102,11 @@ await check('server error is shown and the text is kept', async (q) => {
   const t = await body(q); const m = t.match(/[^\n]*(couldn|try again|offline|reach|connection)[^\n]*/i);
   if (!m) throw new Error('no message shown'); return m[0].trim();
 });
+await check('a request lost on the network is sent again', async (q) => {
+  let n = 0; await q.setRequestInterception(true); q.on('request', (r) => { if (r.url().includes('/api/analyze') && ++n === 1) return; r.continue(); });
+  const t0 = Date.now(); await type(q, 'Website for my cafe. Budget Rs 25,000.'); await submit(q); await reviewed(q);
+  if (n !== 2) throw new Error(n + ' requests'); return `review shown after ${Math.round((Date.now() - t0) / 1000)} s`;
+});
 await check('wrong file type is refused politely', async (q) => {
   await (await q.$('input[type=file]')).uploadFile(executablePath.endsWith('.exe') ? fileURLToPath(new globalThis.URL('./package.json', import.meta.url)) : '/etc/hosts'); await wait(2000);
   const t = await body(q); return (t.match(/[^\n]*(can't|cannot|couldn|support|only|file type|\.docx)[^\n]*/i) || ['no message'])[0].trim().slice(0, 140);

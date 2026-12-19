@@ -10,30 +10,55 @@ export class ApiError extends Error {
   }
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
-  let res: Response;
+const RETRY_AFTER = 9_000;
+const GIVE_UP_AFTER = 40_000;
+
+/**
+ * POST once, and once more if nothing came back after 9 seconds; the first answer wins.
+ * A request lost on a poor connection would otherwise leave the page waiting forever.
+ * Safe to repeat: the engine stores nothing.
+ */
+async function send(path: string, body: string): Promise<{ ok: boolean; status: number; text: string }> {
+  const ctl = new AbortController();
+  const attempt = async () => {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: ctl.signal });
+    return { ok: res.ok, status: res.status, text: await res.text() };
+  };
+  const first = attempt();
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  const second = new Promise<Awaited<typeof first>>((resolve) => {
+    retry = setTimeout(() => attempt().then(resolve, () => {}), RETRY_AFTER);
+  });
+  const limit = setTimeout(() => ctl.abort(), GIVE_UP_AFTER);
   try {
-    res = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    return await Promise.race([first, second]);
+  } finally {
+    clearTimeout(retry);
+    clearTimeout(limit);
+    first.catch(() => {});
+    ctl.abort();
+  }
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  let res: Awaited<ReturnType<typeof send>>;
+  try {
+    res = await send(path, JSON.stringify(body));
   } catch {
     throw new ApiError("Can't reach the brief engine. Check your connection and try again.", 0);
   }
   if (!res.ok) {
     let msg = `The brief engine returned an error (${res.status}).`;
     try {
-      const j = await res.json();
+      const j = JSON.parse(res.text);
       if (typeof j.detail === "string") msg = j.detail;
       else if (Array.isArray(j.detail) && j.detail[0]?.msg) msg = j.detail[0].msg;
     } catch {}
     if (res.status === 422 && msg.includes("8000")) msg = "That request is too long. Paste up to 8,000 characters.";
     throw new ApiError(msg, res.status);
   }
-  return res.json() as Promise<T>;
+  return JSON.parse(res.text) as T;
 }
-
 export function analyze(text: string, projectType?: string) {
   return post<AnalyzeResponse>("/api/analyze", { text, project_type: projectType ?? null, custom: custom() });
 }

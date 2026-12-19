@@ -29,6 +29,8 @@ await ctx.overridePermissions(URL, ['clipboard-read', 'clipboard-write', 'clipbo
 const p = await ctx.newPage();
 await p.setViewport({ width: 1440, height: 900 });
 const errors = [];
+const calls = []; // API responses, printed when a step fails
+let last = null;
 p.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 p.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
 const step = async (name, fn) => { const t = Date.now(); await fn(); console.log(`ok  ${name} (${Date.now() - t} ms)`); };
@@ -231,6 +233,8 @@ try {
     await ctx.overridePermissions(URL, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
     const q = await ctx.newPage();
     q.on('pageerror', (e) => errors.push(`${tag} pageerror: ` + e.message));
+    q.on('response', (r) => { if (r.url().includes('/api/')) calls.push(`${new Date().toISOString().slice(11, 19)} ${tag} ${r.url().split('/api/')[1]} ${r.status()}`); });
+    last = q;
     await q.setViewport({ width: 1440, height: 900 });
     await q.goto(URL, { waitUntil: 'networkidle0' });
     return { ctx, q };
@@ -325,6 +329,8 @@ try {
   });
 } catch (e) {
   console.log('FAIL', e.message);
+  console.log('    last API calls: ' + calls.slice(-12).join(' | '));
+  if (last) console.log('    page: ' + (await last.evaluate(() => document.body.innerText).catch((x) => x.message)).replace(/\s+/g, ' ').slice(0, 700));
   await p.screenshot({ path: OUT + 'fail.png' });
   process.exitCode = 1;
 }
