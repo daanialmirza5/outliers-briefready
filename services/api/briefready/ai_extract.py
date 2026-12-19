@@ -9,6 +9,8 @@ decision by vector similarity or dropped.
 
 from __future__ import annotations
 
+import re
+
 from .graph import DecisionGraph
 from .llm import chat_json
 from .models import Item, Label, Source
@@ -28,7 +30,17 @@ Rules:
 - "value" is a short, clean restatement of the quoted detail (max 12 words).
 - Requests may be in English, Hinglish, Hindi or Marathi (Devanagari), or a mix. Copy "quote" in the client's
   original script exactly (do not transliterate or translate it); write "value" in plain English with 0-9 digits.
+- "goal" is the result the business wants (more orders, more bookings, easier to find). Asking for the website, app or
+  logo itself is not a goal; leave "goal" out unless the client says why they want it.
 - "field" must be one of the decision keys listed below."""
+
+# "Website for a cafe" restates the job. Accepting it as the goal would hide the question that matters most.
+_NOT_A_GOAL = re.compile(
+    r"(?:(?:to|we|i|client)\s+)?(?:(?:create|build|make|need|needs|get|want|wants|design|develop|have|launch)\s+)?(?:(?:a|an|the|new|their|my)\s+)*"
+    r"(?:[\w-]+\s+){0,2}(?:website|web ?site|site|web ?page|landing page|app|application|logo|branding|brand identity|dashboard|store|shop)"
+    r"(?:\s+(?:design|development|creation))?(?:\s+for\s+.*)?",
+    re.IGNORECASE,
+)
 
 
 def _user_prompt(masked_request: str, graph: DecisionGraph, type_key: str, feedback: list[str] | None) -> str:
@@ -70,6 +82,8 @@ def ai_extract(
             if not best or best[0][1] < 0.2:
                 continue
             field = best[0][0]
+        if field == "goal" and _NOT_A_GOAL.fullmatch(value.rstrip(".")):
+            continue
         q = verify_quote(original, quote_txt)
         if q is None:
             rejected.append(quote_txt)
