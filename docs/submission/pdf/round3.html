@@ -87,7 +87,7 @@
     <tr><td style="color:var(--muted)">Repository</td><td>https://github.com/daanialmirza5/outliers-briefready</td></tr>
     <tr><td style="color:var(--muted)">API docs</td><td>https://outliers-briefready-api.vercel.app/docs</td></tr>
   </table>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>1 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>1 / 13</span></div>
 </section>
 
 <!-- PROMISE VS DELIVERY -->
@@ -99,7 +99,7 @@
     <tr><th style="width:36mm">Promised in Round 2</th><th>Delivered</th><th style="width:47mm">Measured result</th></tr>
     <tr><td><b>1 · Domain packs and "my usual questions"</b></td><td><span class="tick">✓</span> Full packs for mobile app, branding, content and dashboard: 18 new decisions, each with a reason, dependencies, milestones and questions in three tones.<br><span class="tick">✓</span> Your own standing questions, per project type, asked on every brief and shown on the map.</td><td>Stated details found: <b>42% → 92%</b> on 16 new requests (21 → 46 of 50). Questions a professional would ask: <b>28 → 53 of 55</b>.</td></tr>
     <tr><td><b>2 · Hindi and multilingual understanding</b></td><td><span class="tick">✓</span> Hindi in Devanagari: numbers, money, durations, festivals, pages, features, negation, hedges and vague words.<br><span class="tick">✓</span> Marathi, in text and in voice dictation.<br><span class="tick">✓</span> Quotes stay in the original script.</td><td><b>89%</b> of stated details found with rules alone, <b>97%</b> with AI on, on 16 Hindi, Marathi and mixed requests. Project type right in 16 of 16.</td></tr>
-    <tr><td><b>3 · Scope-change guard</b></td><td><span class="tick">✓</span> Mark a brief as agreed; every later message is checked against it.<br><span class="tick">✓</span> New work, changed points (old → new, both quoted) and removals.<br><span class="tick">✓</span> A polite change request in three tones, then version 2 of the brief.</td><td>All 6 changes, both removals and all 6 "one small thing" asks caught. New-work flags: <b>77%</b> right, <b>67%</b> found (page 8).</td></tr>
+    <tr><td><b>3 · Scope-change guard</b></td><td><span class="tick">✓</span> Mark a brief as agreed; every later message is checked against it.<br><span class="tick">✓</span> New work, changed points (old → new, both quoted) and removals.<br><span class="tick">✓</span> A polite change request in three tones, then version 2 of the brief.</td><td>All 6 changes, both removals and all 6 "one small thing" asks caught. New-work flags: <b>77%</b> right, <b>67%</b> found (page 9).</td></tr>
   </table>
   <h3 style="margin-top:6mm">Problems from Round 2, fixed</h3>
   <table>
@@ -110,7 +110,7 @@
     <tr><td>The live site ran without AI, and the default model in the code was later withdrawn by its provider.</td><td>AI mode is on. If one model is rate limited, the next of three takes over; if all are, the rules engine still writes the full brief.</td></tr>
   </table>
   <div class="note" style="margin-top:5mm"><b>One rule held through every change:</b> nothing reaches the brief without a quote that matches the client's text exactly. The new features go through the same verifier and the same firewall.</div>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>2 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>2 / 13</span></div>
 </section>
 
 <!-- PACKS -->
@@ -145,7 +145,7 @@
     </div>
   </div>
   <div class="note" style="margin-top:4mm"><b>The miss we know about:</b> 3 irrelevant questions remain, all from one request. "A blog every month" was read as a website project, so it was asked about pages, hosting and platform. The user can switch the type in one click, and the request is reviewed again.</div>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>3 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>3 / 13</span></div>
 </section>
 
 <!-- USUAL QUESTIONS -->
@@ -175,7 +175,7 @@
       <p class="cap"><b>The panel.</b> Choose where to ask it, write it in your own words, and set its importance.</p>
     </div>
   </div>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>4 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>4 / 13</span></div>
 </section>
 
 <!-- HINDI -->
@@ -213,7 +213,7 @@
     <tr><td>Quotes matching the client's exact words</td><td class="n">62 of 62</td><td class="n">78 of 78</td></tr>
   </table>
   <p class="cap">One of the four unsupported confirmations with AI on was a logo request restated as a "goal". That led to the goal fix on page 2, made after this run.</p>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>5 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>5 / 13</span></div>
 </section>
 
 <!-- SCOPE -->
@@ -247,7 +247,7 @@
       <p style="font-size:9.2pt"><code>POST /scope-check</code> runs the normal extractors over the new message and compares the result with the agreed, confirmed points. Every flag quotes the message and every "old" value quotes the agreed text. It uses rules only, so the same message always gives the same answer.</p>
     </div>
   </div>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>6 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>6 / 13</span></div>
 </section>
 
 <!-- WORKFLOW -->
@@ -272,13 +272,46 @@
     <li>Choose <b>New request</b> and paste: "Need a logo for my tea stall called Chai Adda. Budget 5k." Open <b>Questions</b>, then <b>My usual questions</b>.</li>
     <li>Choose <b>New request</b> and paste: "Website for my cafe: home, menu, gallery and contact pages. Budget Rs 25,000, live by 15 January." Open <b>Scope</b>, mark it as agreed, and check: "One small thing, can you also add a blog? We need it by 5 January now."</li>
   </ol>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>7 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>7 / 13</span></div>
+</section>
+
+<!-- FEATURES -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 06 · Feature list</span><span>Team Outliers</span></div>
+  <div class="sec">06 · Every feature that works in the live link</div>
+  <h2>The complete feature list.</h2>
+  <p class="cap" style="margin-top:0"><span class="tick">●</span> marks what Round 3 added or improved.</p>
+  <table style="font-size:8.5pt">
+    <tr><th style="width:34mm">Area</th><th>What works</th></tr>
+    <tr><td><b>Bring the message</b></td><td>Paste · dictate in English, Hindi or Marathi <span class="tick">●</span> · import a WhatsApp chat export, email, Word file or PDF · share from WhatsApp to the installed app (Android) · keep only the client's messages from a chat · pasted HTML is read as its visible text <span class="tick">●</span> · four sample requests</td></tr>
+    <tr><td><b>Understand it</b></td><td>English, Hinglish, Hindi and Marathi in one message <span class="tick">●</span> · six project types, switchable in one click <span class="tick">●</span> · Confirmed, Unclear and Missing labels · an exact quote for every confirmed or unclear point · vague words with "could mean…" options · contradictions shown side by side · a warning when the budget looks small for the work</td></tr>
+    <tr><td><b>Fix the findings</b></td><td>Relabel, edit or remove a finding · fill a gap with "I know this", marked as added by you · quote highlights linked to the original message</td></tr>
+    <tr><td><b>Brief and checklist</b></td><td>Editable brief, with "To be confirmed" for every unknown · editable deliverables checklist · copy as Markdown or plain text, download, print to PDF</td></tr>
+    <tr><td><b>Client questions</b></td><td>Up to seven, ranked by what blocks the quote · Friendly, Formal or Hinglish · edit, reorder, add, copy as a WhatsApp message · "My usual questions" for each project type <span class="tick">●</span></td></tr>
+    <tr><td><b>Client reply</b></td><td>A tap-to-answer link for the client's phone · paste the reply and the brief updates, quoting it · a list of what each reply changed</td></tr>
+    <tr><td><b>Agreed scope</b></td><td>Mark a brief as agreed <span class="tick">●</span> · check later messages for new work, changes and removals <span class="tick">●</span> · a drafted change request in three tones <span class="tick">●</span> · version history <span class="tick">●</span></td></tr>
+    <tr><td><b>Project map</b></td><td>Every decision the project needs, what depends on what, and which milestones are still blocked</td></tr>
+    <tr><td><b>Share and keep</b></td><td>Read-only brief link with the brief inside the link · last 10 drafts, kept in the browser · command palette (Ctrl+K) · dark mode · keyboard access · phone layout · installable</td></tr>
+    <tr><td><b>Safety</b></td><td>Phone numbers, emails, UPI IDs, cards and ID numbers masked before any AI call · prompt-injection text flagged · hand-over between three AI models, then rules only <span class="tick">●</span> · public API with documentation</td></tr>
+  </table>
+  <h3 style="margin-top:5mm">When something goes wrong</h3>
+  <p style="font-size:9.4pt">On 19 December the live site went through a second browser test of what a first-time user might do by accident. All 16 checks passed.</p>
+  <table style="font-size:8.5pt">
+    <tr><th style="width:56mm">Try this</th><th>What happens</th></tr>
+    <tr><td>Empty or blank message</td><td>The review does not start</td></tr>
+    <tr><td>One word, emoji or random letters</td><td>Nothing is invented. The points are listed as missing, with a hint to write to the client first</td></tr>
+    <tr><td>A message over 8,000 characters</td><td>The count is shown, with a request to shorten it</td></tr>
+    <tr><td>Submit twice, refresh, or accept a change twice</td><td>One review is saved, and the change is accepted once</td></tr>
+    <tr><td>A share or answer link that was cut short</td><td>The page explains what happened</td></tr>
+    <tr><td>Server unreachable, or a wrong file type</td><td>A plain message; typed text is kept</td></tr>
+  </table>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>8 / 13</span></div>
 </section>
 
 <!-- TESTING -->
 <section class="page">
-  <div class="run"><span><b>BriefReady</b> · 06 · Testing notes</span><span>Team Outliers</span></div>
-  <div class="sec">06 · Testing notes</div>
+  <div class="run"><span><b>BriefReady</b> · 07 · Testing notes</span><span>Team Outliers</span></div>
+  <div class="sec">07 · Testing notes</div>
   <h2>Measured on requests written before the code.</h2>
   <p class="lede" style="font-size:10.5pt">Three new test sets were written and labelled on 15 December, before any Round 3 code. Their first run is kept in the repository unchanged, and the sets are never edited to improve a score. All requests are written examples, not real client messages.</p>
   <table>
@@ -301,7 +334,7 @@
         <tr><td>128 API tests (pytest and Hypothesis) pass; 3 more need a Neo4j database</td><td>CI</td></tr>
         <tr><td>All test sets; fails on any invented quote</td><td>CI</td></tr>
         <tr><td>Lint, types, web build, Docker build</td><td>CI</td></tr>
-        <tr><td>Browser test on the live site, 20 steps, no browser errors</td><td>19 Dec</td></tr>
+        <tr><td>Browser test on the live site: 20 steps, plus 16 error and misuse checks</td><td>19 Dec</td></tr>
       </table>
       <p class="cap">The browser test covers each improvement, plus paste, edit, copy, reply, share link, client link on a phone, chat import, contradictions, installable app, pasted HTML and mobile.</p>
     </div>
@@ -315,14 +348,21 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>8 / 11</span></div>
+  <h3 style="margin-top:4mm">Found by testing, then fixed (19 December)</h3>
+  <table style="font-size:8.9pt">
+    <tr><td style="width:88mm">Pasted HTML lost facts, and a number in a script could become the budget</td><td>Only the visible text is read</td></tr>
+    <tr><td>The AI restated the job as the business goal, hiding a key question</td><td>Rejected in the AI instructions and in code</td></tr>
+    <tr><td>The same usual question could be saved twice</td><td>The existing one is updated</td></tr>
+    <tr><td>"Hi" gave a long list of gaps with no advice</td><td>A hint says what to do next</td></tr>
+    <tr><td>An unknown address showed a bare error page</td><td>A page with a link back to the app</td></tr>
+  </table>  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>9 / 13</span></div>
 </section>
 
 <!-- TECH -->
 <section class="page">
-  <div class="run"><span><b>BriefReady</b> · 07 · Technical details</span><span>Team Outliers</span></div>
-  <div class="sec">07 · Technical details</div>
-  <h2>The same pipeline, with more knowledge and a second check.</h2>
+  <div class="run"><span><b>BriefReady</b> · 08 · Technical details</span><span>Team Outliers</span></div>
+  <div class="sec">08 · Technical details</div>
+  <h2>The same pipeline, with more knowledge.</h2>
   <div class="arch">
     <div class="box"><b>Browser</b>Next.js 15 app. Drafts, usual questions and agreed versions stay in localStorage.</div>
     <div class="arrow">⇄</div>
@@ -335,7 +375,6 @@
     <tr><th style="width:46mm">New or changed in Round 3</th><th>What it does</th></tr>
     <tr><td><code>indic.py</code></td><td>Same-length digit shadow text, Devanagari word boundaries, and Hindi and Marathi rules for money, dates, pages, features, negation, hedges and vague words</td></tr>
     <tr><td><code>domain.py</code>, <code>decision-graph.yaml</code></td><td>Extractors for the four new packs; the graph grows from 18 to 36 decisions and from 3 to 6 packs</td></tr>
-    <tr><td><code>graph.py</code>: <code>with_custom()</code></td><td>A per-request view of the graph that includes the user's saved questions</td></tr>
     <tr><td><code>scope.py</code>, <code>POST /scope-check</code></td><td>Compares a new message with the agreed brief and drafts the change request</td></tr>
     <tr><td><code>text.py</code>: <code>strip_html()</code></td><td>Keeps the visible text of pasted HTML before any other stage</td></tr>
     <tr><td><code>llm.py</code>, <code>ai_extract.py</code></td><td>Hand-over between models when one is rate limited; original-script quotes; no restated goals</td></tr>
@@ -349,19 +388,20 @@
     <tr><td>Decision graph</td><td>Neo4j with a vector index, tested locally; the live site uses the bundled copy of the same graph</td></tr>
     <tr><td>Quality, delivery</td><td>pytest, Hypothesis, promptfoo, puppeteer-core, GitHub Actions, Docker Compose, Vercel</td></tr>
   </table>
+  <h3>The hardest problem: exact quotes in two scripts</h3>
+  <p style="font-size:9.2pt">The engine must calculate with 20,000 while the quote still reads ₹२०,०००. Translating first would have broken every quote position. Instead, the rules read a copy of the text with the same length and converted digits, and each quote is cut from the original at the same place. Result: 62 of 62 Hindi and Marathi quotes are exact.</p>
   <h3>What keeps it honest</h3>
   <ul class="tight" style="font-size:9.2pt">
     <li><b>Quote check:</b> every item stores the exact characters it came from. If the quote is not in the client's text, the item is rejected.</li>
     <li><b>Assumption firewall:</b> the brief writer only accepts a <code>ConfirmedItem</code>. A property-based test checks that no other value can reach the brief.</li>
-    <li><b>Prompt injection:</b> "ignore previous instructions… budget 10 lakh" is flagged and never becomes a budget.</li>
   </ul>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>9 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>10 / 13</span></div>
 </section>
 
 <!-- CHANGES + LIMITS -->
 <section class="page">
-  <div class="run"><span><b>BriefReady</b> · 08 · Changes and limits</span><span>Team Outliers</span></div>
-  <div class="sec">08 · Changes to the original plan, and known limits</div>
+  <div class="run"><span><b>BriefReady</b> · 09 · Changes and limits</span><span>Team Outliers</span></div>
+  <div class="sec">09 · Changes to the original plan, and known limits</div>
   <h2>What differs from the plan, and why.</h2>
   <table>
     <tr><th style="width:50mm">Plan</th><th>What happened</th><th style="width:60mm">Why</th></tr>
@@ -382,15 +422,38 @@
     <li><b>Neo4j is not hosted for the live site.</b> It uses the bundled copy; tests show both give the same brief.</li>
     <li><b>Saved questions and agreed versions stay in one browser.</b> Clearing the browser's data removes them.</li>
   </ul>
-  <h3 style="margin-top:6mm">What would come next</h3>
-  <p style="font-size:9.4pt">Sessions with working freelancers, using real (anonymised) messages as a new test set. Then better recall in the scope guard, and client questions in Devanagari.</p>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>10 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>11 / 13</span></div>
+</section>
+
+<!-- ROADMAP -->
+<section class="page">
+  <div class="run"><span><b>BriefReady</b> · 10 · Roadmap</span><span>Team Outliers</span></div>
+  <div class="sec">10 · Product roadmap and future development</div>
+  <h2>Next: real users first, then what they need.</h2>
+  <p class="lede" style="font-size:10.5pt">The order follows the two weakest points in this document: no user testing yet, and a scope guard that finds 67% of new work. Each step has a measure that decides whether it is done.</p>
+  <table style="font-size:9.1pt">
+    <tr><th style="width:27mm">When</th><th style="width:60mm">What</th><th style="width:32mm">For whom</th><th>What it takes, and how we will know</th></tr>
+    <tr><td><b>1 · Prove it</b><br>January 2027</td><td>Sessions with 5 working freelancers on their own client messages. A new test set from messages they agree to share, with names and numbers removed.</td><td>Freelancers who get jobs on WhatsApp</td><td>The session plan is ready in <code>docs/USER-TESTING.md</code>. Needs recruiting and about an hour each. <b>Done when</b> the results table is filled and the first-run scores on real messages are published.</td></tr>
+    <tr><td><b>2 · Catch more extra work</b><br>February 2027</td><td>Scope guard: let AI suggest new work that the rules miss, marked "check this", behind the same quote check. More features in the rules.</td><td>Freelancers with an agreed job</td><td>One new extractor and a fresh set of 40 follow-up messages, labelled first. <b>Done when</b> recall is 85% or more and precision is no lower than today's 77%.</td></tr>
+    <tr><td><b>3 · Answer in the client's language</b><br>March 2027</td><td>Questions, the answer page and change requests in Hindi and Marathi script. Then Gujarati, reading only.</td><td>Clients who do not write in English</td><td>Question texts for 36 decisions in two languages, each checked by a native speaker. <b>Done when</b> a Hindi speaker can finish the answer page without help.</td></tr>
+    <tr><td><b>4 · From brief to quote</b><br>April 2027</td><td>A quote page built from the agreed checklist, using the freelancer's own rates, with GST. Accepted scope changes become extra lines.</td><td>Freelancers who quote by hand</td><td>A rate card in the browser and a print layout. Prices always come from the user, never from AI. <b>Done when</b> a quote can be sent without opening another app.</td></tr>
+    <tr><td><b>5 · Small teams</b><br>after that, if users ask</td><td>Optional accounts: shared packs, usual questions on every device, one history per client. The app without a login stays.</td><td>Agencies of 2 to 10 people</td><td>Login, a hosted database, backups and a privacy policy, plus a paid AI tier. <b>Starts only if</b> at least 3 teams ask for it in step 1.</td></tr>
+  </table>
+  <h3 style="margin-top:6mm">Work that runs alongside</h3>
+  <ul class="tight" style="font-size:9.4pt">
+    <li><b>AI capacity:</b> move from the free tier to a paid one when daily use reaches the free limit. Until then, the rules engine covers the gap.</li>
+    <li><b>Project type:</b> fix the blog request that is read as a website. It causes all 3 irrelevant questions in the test set.</li>
+    <li><b>Privacy:</b> mask personal names before an AI call, as phone numbers and emails already are.</li>
+  </ul>
+  <h3 style="margin-top:6mm">What will not change</h3>
+  <p style="font-size:9.4pt">Nothing enters a brief without the client's words behind it. Prices are never guessed. Test sets are labelled before the code, and every first run is published.</p>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>12 / 13</span></div>
 </section>
 
 <!-- TEAM -->
 <section class="page">
-  <div class="run"><span><b>BriefReady</b> · 09 · Team and disclosures</span><span>Team Outliers</span></div>
-  <div class="sec">09 · Team, contribution and disclosures</div>
+  <div class="run"><span><b>BriefReady</b> · 11 · Team and disclosures</span><span>Team Outliers</span></div>
+  <div class="sec">11 · Team, contribution and disclosures</div>
   <h2>Team Outliers.</h2>
   <table>
     <tr><td style="width:42mm;color:var(--muted)">Team size</td><td>1 (solo participant)</td></tr>
@@ -408,7 +471,7 @@
     <tr><td>Architecture</td><td><code>docs/ARCHITECTURE.md</code></td></tr>
     <tr><td>Round 3 evaluation, with every miss</td><td><code>docs/EVAL-round3.md</code></td></tr>
     <tr><td>Test sets and unedited first runs</td><td><code>services/api/evals/</code></td></tr>
-    <tr><td>Browser test</td><td><code>e2e/happy.mjs</code></td></tr>
+    <tr><td>Browser tests</td><td><code>e2e/happy.mjs</code>, <code>e2e/robust.mjs</code></td></tr>
   </table>
   <h3>Disclosures</h3>
   <ul class="tight" style="font-size:9.4pt">
@@ -419,7 +482,7 @@
     <li><b>Licences:</b> all libraries and services are open source or free tier. The project is MIT-licensed.</li>
   </ul>
   <p class="serif" style="margin-top:10mm;font-size:13pt">Clarify before you build. Every line backed by the client's own words.</p>
-  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>11 / 11</span></div>
+  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>13 / 13</span></div>
 </section>
 
 </body>

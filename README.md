@@ -149,16 +149,19 @@ If ports 3000 or 8000 are taken: `API_PORT=8010 WEB_PORT=3010 docker compose up 
 **Without Docker:**
 
 ```bash
-# API (Python 3.12, uv)
+# Terminal 1: API (Python 3.12, uv)
 cd services/api
 uv sync
 uv run uvicorn briefready.app:app --reload --port 8000
 
-# Web (Node 22)
+# Terminal 2: web (Node 22), from the project folder
 cd apps/web
 npm install
-API_URL=http://localhost:8000 npm run dev
+API_URL=http://localhost:8000 npm run dev                 # macOS, Linux
+$env:API_URL="http://localhost:8000"; npm run dev          # Windows PowerShell
 ```
+
+Open http://localhost:3000 and choose one of the sample requests.
 
 **Optional extras** (copy `services/api/.env.example` to `services/api/.env`):
 
@@ -182,6 +185,7 @@ uv run python evals/run_scope_eval.py                # scope guard
 cd apps/web && npx tsc --noEmit && npm run lint && npm run build
 
 cd e2e && npm install && node happy.mjs              # 20-step browser test against the live site
+node robust.mjs                                      # 16 checks: odd input, double submits, refreshes, broken links, server down
 node render-pdf.mjs                                  # rebuild the Round 3 PDF; fails on overflow
 ```
 
@@ -197,7 +201,7 @@ services/api/        FastAPI + LangGraph brief engine
   evals/             labelled cases, held-out sets, first runs, eval scripts, promptfoo suite
   tests/             pytest + Hypothesis
 graph/seed.py        Neo4j seed and vector index
-e2e/                 browser happy-path test, PDF renderer
+e2e/                 browser tests (happy path, errors and misuse), PDF renderer
 integrations/n8n/    nightly live check (optional)
 docs/                architecture, changes from the plan, progress, eval reports, submission texts
 docs/submission/     PDFs for Rounds 2 and 3, and the form answers
@@ -212,6 +216,19 @@ docs/submission/     PDFs for Rounds 2 and 3, and the form answers
 | Scope-change guard | Live | `scope.py`, `POST /scope-check`, Scope tab |
 
 What changed from the plan, and why: [docs/CHANGES.md](docs/CHANGES.md). Submission: [docs/submission/Outliers_BriefReady_Round3.pdf](docs/submission/Outliers_BriefReady_Round3.pdf).
+
+## Roadmap
+
+| When | What | For whom | Done when |
+|---|---|---|---|
+| 1. January 2027 | Sessions with 5 working freelancers; a new test set from real messages they agree to share, anonymised | Freelancers who get jobs on WhatsApp | The results table in [docs/USER-TESTING.md](docs/USER-TESTING.md) is filled and first-run scores on real messages are published |
+| 2. February 2027 | Scope guard: AI suggests new work the rules miss, marked "check this", behind the same quote check | Freelancers with an agreed job | Recall is 85% or more on a fresh set of 40 messages, with precision no lower than 77% |
+| 3. March 2027 | Questions, answer page and change requests in Hindi and Marathi script; then Gujarati, reading only | Clients who do not write in English | A Hindi speaker can finish the answer page without help |
+| 4. April 2027 | A quote page from the agreed checklist, using the freelancer's own rates and GST | Freelancers who quote by hand | A quote can be sent without opening another app |
+| 5. After that, if users ask | Optional accounts: shared packs, questions on every device, history per client | Agencies of 2 to 10 people | Starts only if at least 3 teams ask for it in step 1 |
+
+What each step needs is on page 12 of the Round 3 PDF.
+
 ## Honest notes
 
 - **Test data:** all test requests in this repo are written examples, not real client messages.

@@ -61,6 +61,7 @@ The plan's feature table (page 8), turned into a checklist. Each row names the c
 | ✅ | Fix: pasted HTML | [`712e818`](https://github.com/daanialmirza5/outliers-briefready/commit/712e818) | `tests/test_html_paste.py`, browser test |
 | ✅ | Fix: hand over between AI models | [`7a19afa`](https://github.com/daanialmirza5/outliers-briefready/commit/7a19afa) | `tests/test_llm_fallback.py` |
 | ✅ | Fix: a restated job is not a goal | [`4aea8aa`](https://github.com/daanialmirza5/outliers-briefready/commit/4aea8aa) | `tests/test_ai_goal.py` |
+| ✅ | Fix: rough edges a first-time user could hit | [`5be2307`](https://github.com/daanialmirza5/outliers-briefready/commit/5be2307), [`ba7c863`](https://github.com/daanialmirza5/outliers-briefready/commit/ba7c863) | `e2e/robust.mjs`, 16 checks on the live site |
 
 The Round 1 plan also named a client-reply loop. It shipped in Round 2 ([`d8d1bd4`](https://github.com/daanialmirza5/outliers-briefready/commit/d8d1bd4), [`fd1025d`](https://github.com/daanialmirza5/outliers-briefready/commit/fd1025d), [`3431502`](https://github.com/daanialmirza5/outliers-briefready/commit/3431502)).
 
