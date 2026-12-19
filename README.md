@@ -177,7 +177,7 @@ Open http://localhost:3000 and choose one of the sample requests.
 
 ```bash
 cd services/api
-uv run ruff check . && uv run pytest -q              # 131 tests; 3 need a Neo4j test database
+uv run ruff check . && uv run pytest -q              # 133 tests; 3 need a Neo4j test database
 uv run python evals/run_eval.py                      # dev-set report; fails on any invented quote
 uv run python evals/run_eval.py --cases evals/holdout.yaml        # also holdout-hindi.yaml, holdout-packs.yaml
 uv run python evals/run_scope_eval.py                # scope guard
@@ -185,7 +185,7 @@ uv run python evals/run_scope_eval.py                # scope guard
 cd apps/web && npx tsc --noEmit && npm run lint && npm run build
 
 cd e2e && npm install && node happy.mjs              # 20-step browser test against the live site
-node robust.mjs                                      # 16 checks: odd input, double submits, refreshes, broken links, server down
+node robust.mjs                                      # 17 checks: odd input, double submits, refreshes, broken links, lost requests
 node render-pdf.mjs                                  # rebuild the Round 3 PDF; fails on overflow
 ```
 

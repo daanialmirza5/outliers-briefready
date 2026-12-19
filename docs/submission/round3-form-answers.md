@@ -89,9 +89,9 @@ Keeping quotes exact in two scripts. The engine must calculate with 20,000 while
 ## Testing details
 
 WHAT WAS TESTED, AND HOW
-Unit and integration: 128 API tests pass (pytest and Hypothesis). 3 more need a Neo4j database.
+Unit and integration: 130 API tests pass (pytest and Hypothesis). 3 more need a Neo4j database.
 Browser, full workflow: 20 of 20 steps passed on the live site on 19 December, with no browser errors. It covers all three improvements, the client reply, both links, chat import and mobile.
-Browser, errors and misuse: 16 of 16 checks passed on the live site on 19 December. Empty and blank input, emoji, random text, very long messages, double submit, refresh during a review, the same action twice, broken links, server unreachable, wrong file type, browser back.
+Browser, errors and misuse: 17 of 17 checks passed on the live site on 19 December. Empty and blank input, emoji, random text, very long messages, double submit, refresh during a review, the same action twice, broken links, server unreachable, a request lost on the network, wrong file type, browser back.
 Accuracy: three new test sets, written and labelled before any Round 3 code. First runs are kept unedited in the repository.
 - Hindi and Marathi, 16 requests: 89% of stated details found with rules alone, 97% with AI on.
 - Project packs, 16 requests: 42% before, 92% on the first run, 94% now.
@@ -104,6 +104,8 @@ WHAT WE FOUND AND FIXED
 - "Web app with an admin dashboard" was reviewed as a dashboard project. Fixed.
 - The same usual question could be saved twice. Fixed.
 - A message like "hi" gave a long list of gaps with no advice. It now says what to do next.
+- A request lost on a poor connection left the page waiting forever. It is now sent again after 9 seconds.
+- A slow AI provider could end in an error page. All AI models now share a 12-second limit, then the rules engine writes the brief.
 
 STILL IMPERFECT
 - No testing with real users yet. All test messages are written examples.
@@ -150,6 +152,7 @@ TRY IT: choose New request and paste "Website for my cafe: home, menu, gallery a
 - The main thing the client asks for now decides the project type.
 - Marathi dictation.
 - A hint when a message has no project details, and a helpful page for unknown addresses.
+- Lost requests are sent again, and all AI models share one time limit, so a review does not hang.
 - A second browser test for errors and misuse, and all new test sets in GitHub Actions.
 - README with steps for macOS, Linux and Windows.
 

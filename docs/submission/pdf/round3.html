@@ -295,7 +295,7 @@
     <tr><td><b>Safety</b></td><td>Phone numbers, emails, UPI IDs, cards and ID numbers masked before any AI call · prompt-injection text flagged · hand-over between three AI models, then rules only <span class="tick">●</span> · public API with documentation</td></tr>
   </table>
   <h3 style="margin-top:5mm">When something goes wrong</h3>
-  <p style="font-size:9.4pt">On 19 December the live site went through a second browser test of what a first-time user might do by accident. All 16 checks passed.</p>
+  <p style="font-size:9.4pt">On 19 December the live site went through a second browser test of what a first-time user might do by accident. All 17 checks passed.</p>
   <table style="font-size:8.5pt">
     <tr><th style="width:56mm">Try this</th><th>What happens</th></tr>
     <tr><td>Empty or blank message</td><td>The review does not start</td></tr>
@@ -303,7 +303,7 @@
     <tr><td>A message over 8,000 characters</td><td>The count is shown, with a request to shorten it</td></tr>
     <tr><td>Submit twice, refresh, or accept a change twice</td><td>One review is saved, and the change is accepted once</td></tr>
     <tr><td>A share or answer link that was cut short</td><td>The page explains what happened</td></tr>
-    <tr><td>Server unreachable, or a wrong file type</td><td>A plain message; typed text is kept</td></tr>
+    <tr><td>Lost request, server down, wrong file type</td><td>A lost request is sent again; otherwise a plain message, and typed text is kept</td></tr>
   </table>
   <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>8 / 13</span></div>
 </section>
@@ -331,10 +331,10 @@
     <div>
       <h3 style="margin-top:0">Checks that run</h3>
       <table style="font-size:8.6pt">
-        <tr><td>128 API tests (pytest and Hypothesis) pass; 3 more need a Neo4j database</td><td>CI</td></tr>
+        <tr><td>130 API tests (pytest and Hypothesis) pass; 3 more need a Neo4j database</td><td>CI</td></tr>
         <tr><td>All test sets; fails on any invented quote</td><td>CI</td></tr>
         <tr><td>Lint, types, web build, Docker build</td><td>CI</td></tr>
-        <tr><td>Browser test on the live site: 20 steps, plus 16 error and misuse checks</td><td>19 Dec</td></tr>
+        <tr><td>Browser test on the live site: 20 steps, plus 17 error and misuse checks</td><td>19 Dec</td></tr>
       </table>
       <p class="cap">The browser test covers each improvement, plus paste, edit, copy, reply, share link, client link on a phone, chat import, contradictions, installable app, pasted HTML and mobile.</p>
     </div>
@@ -353,8 +353,8 @@
     <tr><td style="width:88mm">Pasted HTML lost facts, and a number in a script could become the budget</td><td>Only the visible text is read</td></tr>
     <tr><td>The AI restated the job as the business goal, hiding a key question</td><td>Rejected in the AI instructions and in code</td></tr>
     <tr><td>The same usual question could be saved twice</td><td>The existing one is updated</td></tr>
-    <tr><td>"Hi" gave a long list of gaps with no advice</td><td>A hint says what to do next</td></tr>
-    <tr><td>An unknown address showed a bare error page</td><td>A page with a link back to the app</td></tr>
+    <tr><td>A request lost on a poor connection left the page waiting forever</td><td>It is sent again after 9 seconds</td></tr>
+    <tr><td>A slow AI provider could end in an error page</td><td>After 12 seconds, the rules engine writes the brief</td></tr>
   </table>  <div class="foot"><span>BriefReady · Round 3 · The Final Build</span><span>9 / 13</span></div>
 </section>
 
