@@ -186,7 +186,6 @@ cd apps/web && npx tsc --noEmit && npm run lint && npm run build
 
 cd e2e && npm install && node happy.mjs              # 20-step browser test against the live site
 node robust.mjs                                      # 17 checks: odd input, double submits, refreshes, broken links, lost requests
-node render-pdf.mjs                                  # rebuild the Round 3 PDF; fails on overflow
 ```
 
 GitHub Actions runs lint, tests, all the evals except the Round 2 held-out set, type checks, the web build and the Docker build on every push.
@@ -201,10 +200,9 @@ services/api/        FastAPI + LangGraph brief engine
   evals/             labelled cases, held-out sets, first runs, eval scripts, promptfoo suite
   tests/             pytest + Hypothesis
 graph/seed.py        Neo4j seed and vector index
-e2e/                 browser tests (happy path, errors and misuse), PDF renderer
+e2e/                 browser tests (full workflow, errors and misuse)
 integrations/n8n/    nightly live check (optional)
-docs/                architecture, changes from the plan, progress, eval reports, submission texts
-docs/submission/     PDFs for Rounds 2 and 3, and the form answers
+docs/                architecture, changes from the plan, progress, eval reports
 ```
 
 ## Round 3: the three promised improvements, delivered
@@ -215,7 +213,7 @@ docs/submission/     PDFs for Rounds 2 and 3, and the form answers
 | Hindi and multilingual understanding | Live: Hindi, Marathi and mixed script | `indic.py` |
 | Scope-change guard | Live | `scope.py`, `POST /scope-check`, Scope tab |
 
-What changed from the plan, and why: [docs/CHANGES.md](docs/CHANGES.md). Submission: [docs/submission/Outliers_BriefReady_Round3.pdf](docs/submission/Outliers_BriefReady_Round3.pdf).
+What changed from the plan, and why: [docs/CHANGES.md](docs/CHANGES.md).
 
 ## Roadmap
 
@@ -226,8 +224,6 @@ What changed from the plan, and why: [docs/CHANGES.md](docs/CHANGES.md). Submiss
 | 3. March 2027 | Questions, answer page and change requests in Hindi and Marathi script; then Gujarati, reading only | Clients who do not write in English | A Hindi speaker can finish the answer page without help |
 | 4. April 2027 | A quote page from the agreed checklist, using the freelancer's own rates and GST | Freelancers who quote by hand | A quote can be sent without opening another app |
 | 5. After that, if users ask | Optional accounts: shared packs, questions on every device, history per client | Agencies of 2 to 10 people | Starts only if at least 3 teams ask for it in step 1 |
-
-What each step needs is on page 12 of the Round 3 PDF.
 
 ## Honest notes
 
