@@ -108,6 +108,12 @@ export function RequestPane({
         <Highlighted text={request} items={byDoc.get(0) ?? []} activeId={activeId} onHover={onHover} onSelect={onSelect} className="text-[1.12rem] leading-[1.85]" />
       </div>
 
+      {replies.length === 0 && items.every((i) => i.label === "missing") ? (
+        <p className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm">
+          <b className="font-semibold">This message has no project details yet.</b> Send the client the questions, or start a new request with the message where they describe the work.
+        </p>
+      ) : null}
+
       {replies.map((r, n) => (
         <div key={n} className="border-l-2 border-border pl-4">
           <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">

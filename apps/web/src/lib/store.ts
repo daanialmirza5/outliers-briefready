@@ -106,7 +106,9 @@ export const useStore = create<State>()(
       usualOpen: false,
       saveUsual: (q) =>
         set((s) => {
-          const others = s.usual.filter((x) => x.key !== q.key);
+          // saving the same question again updates it instead of asking it twice
+          const same = (x: UsualQuestion) => x.project_type === q.project_type && x.question.trim().toLowerCase() === q.question.trim().toLowerCase();
+          const others = s.usual.filter((x) => x.key !== q.key && !same(x));
           return { usual: [...others, q].slice(-MAX_USUAL) };
         }),
       removeUsual: (key) => set((s) => ({ usual: s.usual.filter((x) => x.key !== key) })),
