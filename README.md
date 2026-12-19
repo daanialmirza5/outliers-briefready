@@ -217,14 +217,17 @@ What changed from the plan, and why: [docs/CHANGES.md](docs/CHANGES.md).
 
 ## Roadmap
 
+The two weakest points come first: no testing with real users yet, and a scope guard that finds 67% of new work.
+
 | When | What | For whom | Done when |
 |---|---|---|---|
-| 1. January 2027 | Sessions with 5 working freelancers; a new test set from real messages they agree to share, anonymised | Freelancers who get jobs on WhatsApp | The results table in [docs/USER-TESTING.md](docs/USER-TESTING.md) is filled and first-run scores on real messages are published |
-| 2. February 2027 | Scope guard: AI suggests new work the rules miss, marked "check this", behind the same quote check | Freelancers with an agreed job | Recall is 85% or more on a fresh set of 40 messages, with precision no lower than 77% |
-| 3. March 2027 | Questions, answer page and change requests in Hindi and Marathi script; then Gujarati, reading only | Clients who do not write in English | A Hindi speaker can finish the answer page without help |
-| 4. April 2027 | A quote page from the agreed checklist, using the freelancer's own rates and GST | Freelancers who quote by hand | A quote can be sent without opening another app |
-| 5. After that, if users ask | Optional accounts: shared packs, questions on every device, history per client | Agencies of 2 to 10 people | Starts only if at least 3 teams ask for it in step 1 |
+| **January 2027** | **Test with real users.** Five sessions on freelancers' own client messages, and a new test set from messages they agree to share, anonymised | Freelancers who get work on WhatsApp | The results in [docs/USER-TESTING.md](docs/USER-TESTING.md) and the first scores on real messages are published |
+| **February 2027** | **Catch more extra work.** AI suggests new work that the rules miss, with the same exact-quote check | Freelancers with an agreed job | 85% of new work is found, with flags at least as accurate as today (77%) |
+| **March 2027** | **Reply in the client's language.** Questions and the answer page in Hindi and Marathi script, checked by native speakers | Clients who do not write in English | A Hindi speaker completes the answer page without help |
+| **April 2027** | **From brief to quote.** A quote page built from the agreed checklist, with the freelancer's own rates and GST | Freelancers who write quotes by hand | A quote can be sent without opening another app |
+| **Later** | **Small agencies.** Optional accounts, shared question packs and client history | Teams of 2 to 10 | Starts only if at least 3 teams ask for it |
 
+One rule never changes: nothing enters a brief without the client's own words behind it.
 ## Honest notes
 
 - **Test data:** all test requests in this repo are written examples, not real client messages.
