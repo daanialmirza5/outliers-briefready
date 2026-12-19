@@ -11,8 +11,8 @@ prompts:
   - file://prompt.py:extraction_prompt
 
 providers:
-  - id: openai:chat:llama-3.3-70b-versatile
-    label: groq-llama-3.3-70b
+  - id: openai:chat:openai/gpt-oss-120b
+    label: groq-gpt-oss-120b
     config:
       apiBaseUrl: https://api.groq.com/openai/v1
       apiKeyEnvar: GROQ_API_KEY

@@ -18,6 +18,7 @@ import httpx
 
 log = logging.getLogger(__name__)
 TIMEOUT = float(os.getenv("LLM_TIMEOUT", "20"))
+GROQ_MODELS = "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b"
 
 
 @dataclass(frozen=True)
@@ -33,7 +34,9 @@ def providers() -> list[Provider]:
     if k := os.getenv("GEMINI_API_KEY"):
         out.append(Provider("gemini", "https://generativelanguage.googleapis.com/v1beta/openai", os.getenv("GEMINI_MODEL", "gemini-2.5-flash"), k))
     if k := os.getenv("GROQ_API_KEY"):
-        out.append(Provider("groq", "https://api.groq.com/openai/v1", os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"), k))
+        # comma-separated: each model has its own free-tier quota, so a rate-limited one hands over to the next
+        for model in os.getenv("GROQ_MODEL", GROQ_MODELS).split(","):
+            out.append(Provider("groq", "https://api.groq.com/openai/v1", model.strip(), k))
     if k := os.getenv("ANTHROPIC_API_KEY"):
         out.append(Provider("anthropic", "https://api.anthropic.com/v1", os.getenv("ANTHROPIC_MODEL", "claude-haiku-4-5"), k))
     if base := os.getenv("OLLAMA_BASE_URL"):
