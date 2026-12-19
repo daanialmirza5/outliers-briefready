@@ -310,6 +310,14 @@ try {
     await q.waitForFunction(() => document.body.innerText.includes('Agreed v2'), { timeout: 20000 });
     await ctx.close();
   });
+  await step('pasted HTML: the visible text is reviewed, tags and scripts are not', async () => {
+    const { ctx, q } = await freshPage('html');
+    await analyzeIn(q, '<div><p>Website for my <b>bakery</b>.</p><p>Budget is Rs&nbsp;25,000 &amp; live by <span style="color:red">15 January</span>.</p></div><script>var x = "budget 10 lakh"</script>');
+    const brief = await q.$eval('.ProseMirror', (e) => e.innerText);
+    for (const want of ['Budget range: Rs 25,000', 'Launch date: By 15 January', 'Business & audience: Bakery']) if (!brief.includes(want)) throw new Error('brief lacks ' + want);
+    if (/<p>|nbsp|10 lakh/.test(brief)) throw new Error('markup reached the brief');
+    await ctx.close();
+  });
   await step('mobile layout renders', async () => {
     await p.setViewport({ width: 390, height: 844, isMobile: true });
     await new Promise((r) => setTimeout(r, 500));
