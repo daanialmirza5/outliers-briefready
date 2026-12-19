@@ -12,12 +12,14 @@ import json
 import logging
 import os
 import re
+import time
 from dataclasses import dataclass
 
 import httpx
 
 log = logging.getLogger(__name__)
-TIMEOUT = float(os.getenv("LLM_TIMEOUT", "20"))
+TIMEOUT = float(os.getenv("LLM_TIMEOUT", "10"))  # one model
+BUDGET = float(os.getenv("LLM_BUDGET", "12"))  # all models together; the web app stops waiting after 28 s
 GROQ_MODELS = "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b"
 
 
@@ -59,10 +61,18 @@ def _parse_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
-def chat_json(system: str, user: str) -> tuple[dict, str]:
-    """Return (parsed JSON, provider name). Raises RuntimeError if all providers fail."""
+def chat_json(system: str, user: str, budget: float = BUDGET) -> tuple[dict, str]:
+    """Return (parsed JSON, provider name). Raises RuntimeError if all providers fail or the time budget runs out.
+
+    The budget covers every model together, so slow providers end in a rules-only brief, not in an error page.
+    """
     errors = []
+    deadline = time.monotonic() + budget
     for p in providers():
+        left = deadline - time.monotonic()
+        if left < 1:
+            errors.append("out of time")
+            break
         try:
             body = {
                 "model": p.model,
@@ -75,7 +85,7 @@ def chat_json(system: str, user: str) -> tuple[dict, str]:
                 f"{p.base_url}/chat/completions",
                 headers={"Authorization": f"Bearer {p.api_key}", "Content-Type": "application/json"},
                 json=body,
-                timeout=TIMEOUT,
+                timeout=httpx.Timeout(min(TIMEOUT, left), connect=min(3.0, left)),
             )
             r.raise_for_status()
             content = r.json()["choices"][0]["message"]["content"]

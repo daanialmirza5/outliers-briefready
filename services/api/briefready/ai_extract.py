@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 
 from .graph import DecisionGraph
-from .llm import chat_json
+from .llm import BUDGET, chat_json
 from .models import Item, Label, Source
 from .pii import unmask
 from .verify import verify_quote
@@ -66,7 +66,8 @@ def ai_extract(
     feedback: list[str] | None = None,
 ) -> tuple[list[Item], list[str], str]:
     """Return (verified items, rejected quotes, provider)."""
-    data, provider = chat_json(SYSTEM, _user_prompt(masked, graph, type_key, feedback))
+    # the second try, for rejected quotes, gets half the time: the first answer is already usable
+    data, provider = chat_json(SYSTEM, _user_prompt(masked, graph, type_key, feedback), BUDGET / 2 if feedback else BUDGET)
     items: list[Item] = []
     rejected: list[str] = []
     known = {d.key for d in graph.pack(type_key)}

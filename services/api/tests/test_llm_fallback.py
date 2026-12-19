@@ -32,3 +32,30 @@ def test_every_model_failing_is_reported_so_the_pipeline_uses_rules(groq_only, m
     monkeypatch.setattr(llm.httpx, "post", lambda url, **kw: reply(429))
     with pytest.raises(RuntimeError, match="all AI providers failed"):
         llm.chat_json("s", "u")
+
+def test_slow_models_stop_at_the_time_budget(groq_only, monkeypatch):
+    clock = [0.0]
+    waits = []
+
+    def stalled(url, timeout, **kw):
+        waits.append(timeout.read)
+        clock[0] += timeout.read
+        raise httpx.ReadTimeout("stalled")
+
+    monkeypatch.setattr(llm.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(llm.httpx, "post", stalled)
+    with pytest.raises(RuntimeError, match="out of time"):
+        llm.chat_json("s", "u", 12)
+    assert sum(waits) <= 12 and len(waits) == 2
+
+
+def test_a_stalled_ai_still_gives_a_rules_brief(groq_only, monkeypatch):
+    from briefready.pipeline import analyze
+
+    def stalled(url, **kw):
+        raise httpx.ReadTimeout("stalled")
+
+    monkeypatch.setattr(llm.httpx, "post", stalled)
+    monkeypatch.delenv("BRIEFREADY_DISABLE_AI", raising=False)
+    r = analyze("Website for my cafe. Budget Rs 25,000.")
+    assert r.meta.mode == "rules" and r.counts.confirmed >= 1

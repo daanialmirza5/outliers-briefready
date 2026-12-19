@@ -20,6 +20,6 @@ from briefready import ai_extract
 def test_restating_the_job_is_not_a_business_goal(graph, monkeypatch, value, kept):
     text = "Need this for my cafe soon"
     item = {"field": "goal", "label": "confirmed", "value": value, "quote": "Need this for my cafe"}
-    monkeypatch.setattr(ai_extract, "chat_json", lambda s, u: ({"items": [item]}, "test"))
+    monkeypatch.setattr(ai_extract, "chat_json", lambda s, u, b: ({"items": [item]}, "test"))
     items, rejected, _ = ai_extract.ai_extract(text, text, {}, graph, "website")
     assert bool(items) is kept and not rejected
