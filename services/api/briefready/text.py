@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 
@@ -11,9 +12,28 @@ CLAUSE_BREAK = re.compile(r"[.!?;\n]|,(?=\s)|\s[-–—]\s")
 MAX_QUOTE = 140
 
 
+# Only real HTML tags count, so "budget < 50k" or "<home, menu>" in a message is left alone.
+_BLOCK = r"address|article|blockquote|body|br|div|dd|dl|dt|footer|h[1-6]|head|header|hr|html|li|main|ol|p|section|table|tbody|td|th|thead|tr|ul"
+_INLINE = r"a|abbr|b|center|code|em|font|i|img|link|mark|meta|s|small|span|strong|sub|sup|title|u"
+_HIDDEN = re.compile(r"<(script|style|title)\b[^<>]*>.*?</\1\s*>|<!--.*?-->|<!doctype[^<>]*>", re.I | re.S)
+_BLOCK_TAG = re.compile(rf"</?(?:{_BLOCK})(?:\s[^<>]*)?/?>", re.I)
+_INLINE_TAG = re.compile(rf"</?(?:{_INLINE})(?:\s[^<>]*)?/?>", re.I)
+
+
+def strip_html(text: str) -> str:
+    """Keep the visible text of pasted HTML (an email's source, a web page). Plain messages are returned unchanged."""
+    if not (_HIDDEN.search(text) or _BLOCK_TAG.search(text) or _INLINE_TAG.search(text)):
+        return text
+    text = _HIDDEN.sub("\n", text)
+    text = _INLINE_TAG.sub("", _BLOCK_TAG.sub("\n", text))
+    lines = (line.strip() for line in html.unescape(text).split("\n"))
+    return "\n".join(line for line in lines if line)
+
+
 def clean_input(text: str) -> str:
-    """Normalise unicode and line endings without changing visible meaning."""
-    text = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
+    """Normalise unicode and line endings, and drop HTML markup, without changing visible meaning."""
+    text = strip_html(text.replace("\r\n", "\n").replace("\r", "\n"))
+    text = unicodedata.normalize("NFC", text)
     text = text.replace(" ", " ").replace("​", "")
     return text.strip()
 
