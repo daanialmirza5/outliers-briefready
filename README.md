@@ -1,5 +1,7 @@
 # BriefReady
 
+[![CI](https://github.com/daanialmirza5/outliers-briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/daanialmirza5/outliers-briefready/actions/workflows/ci.yml)
+
 Turn a vague client request into a clear brief you can trust.
 
 Paste a message like *"Need a modern website for my cafe quickly, budget is flexible"*. BriefReady shows:
